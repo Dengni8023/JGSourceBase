@@ -8,6 +8,7 @@
 
 #import "JGSKeyboardConstants.h"
 #import "JGSCategory+UIColor.h"
+#import "JGSBaseUtils.h"
 
 FOUNDATION_EXTERN UIColor * const JGSKeyboardToolBarColor(void) {
     return JGSColorRGB(253, 253, 253); // 系统键盘截图取色
@@ -125,7 +126,7 @@ NSDictionary<NSString *, NSDictionary<NSString *, NSNumber *> *> *JGSKeyboardKey
 
 CGFloat const JGSKeyboardKeyInterSpacing(void) {
     
-    BOOL isPortrait = UIInterfaceOrientationIsPortrait([UIApplication sharedApplication].statusBarOrientation);
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
     NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
     
@@ -137,7 +138,7 @@ CGFloat const JGSKeyboardKeyInterSpacing(void) {
 
 CGFloat const JGSKeyboardKeyLineSpacing(void) {
     
-    BOOL isPortrait = UIInterfaceOrientationIsPortrait([UIApplication sharedApplication].statusBarOrientation);
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
     NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
     
@@ -149,7 +150,7 @@ CGFloat const JGSKeyboardKeyLineSpacing(void) {
 
 CGFloat const JGSKeyboardKeyWidthHeightRatio(void) {
     
-    BOOL isPortrait = UIInterfaceOrientationIsPortrait([UIApplication sharedApplication].statusBarOrientation);
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
     NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
     
@@ -161,58 +162,57 @@ CGFloat const JGSKeyboardKeyWidthHeightRatio(void) {
 
 NSDictionary *JGSKeyboardSizeInfo(void) {
     
-    static NSMutableDictionary<NSString *, NSString *> *sizeInfo = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
+    // 折叠设备折叠/展开、分屏、旋转后窗口尺寸与安全区均会变化，此处不做缓存，每次按当前窗口实时计算
+    UIWindow *window = JGSKeyWindow();
+    UIEdgeInsets safeAreaInsets = window.safeAreaInsets;
+    CGSize screenSize = window.bounds.size;
+    if (screenSize.width <= 0 || screenSize.height <= 0) {
+        screenSize = JGSWindowSize();
+    }
+    if (screenSize.width <= 0 || screenSize.height <= 0) {
+        screenSize = CGSizeMake(375, 667); // 无窗口场景兜底尺寸
+    }
+    
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
+    NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
+    NSDictionary *itemSpacingInfo = JGSKeyboardInterItemSpacing();
+    NSDictionary *lineSpacingInfo = JGSKeyboardLineSpacing();
+    NSDictionary *whRatioInfo = JGSKeyboardKeyWHRatio();
+    
+    CGFloat protraitWidth = MIN(screenSize.width, screenSize.height); // 竖屏左右不做处理
+    CGFloat landscapeWidth = MAX(screenSize.width, screenSize.height); // 横屏左右安全区处理
+    if (isPortrait) {
+        landscapeWidth -= (safeAreaInsets.top + safeAreaInsets.bottom);
+    }
+    else {
+        landscapeWidth -= (safeAreaInsets.left + safeAreaInsets.right);
+    }
+    NSDictionary<NSString *, NSNumber *> *keyboardWidthInfo = @{
+        @"Portrait": @(protraitWidth),
+        @"Landscape": @(MAX(landscapeWidth, 0))
+    };
+    
+    NSMutableDictionary<NSString *, NSString *> *sizeInfo = @{}.mutableCopy;
+    [keyboardWidthInfo enumerateKeysAndObjectsUsingBlock:^(NSString * _Nonnull key, NSNumber * _Nonnull obj, BOOL * _Nonnull stop) {
         
-        UIEdgeInsets safeAreaInsets = UIEdgeInsetsZero;
-        if (@available(iOS 11.0, *)) {
-            UIWindow *window = [UIApplication sharedApplication].keyWindow ?: [UIApplication sharedApplication].windows.firstObject;
-            safeAreaInsets = window.safeAreaInsets;
-        }
+        NSString *orientation = key;
+        CGFloat itemSpacing = [itemSpacingInfo[device][orientation] floatValue];
+        CGFloat lineSpacing = [lineSpacingInfo[device][orientation] floatValue];
+        CGFloat whRatio = [whRatioInfo[device][orientation] floatValue];
         
-        CGSize screenSize = [UIScreen mainScreen].bounds.size;
-        UIInterfaceOrientation statusBarOrientation = [UIApplication sharedApplication].statusBarOrientation;
-        NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
-        NSDictionary *itemSpacingInfo = JGSKeyboardInterItemSpacing();
-        NSDictionary *lineSpacingInfo = JGSKeyboardLineSpacing();
-        NSDictionary *whRatioInfo = JGSKeyboardKeyWHRatio();
+        CGFloat keyboardWidth = obj.floatValue;
+        CGFloat itemWidth = floor((keyboardWidth - itemSpacing * JGSKeyboardMaxItemsInLine) / JGSKeyboardMaxItemsInLine);
+        CGFloat itemHeight = floor(itemWidth / whRatio);
+        CGFloat keyboardHeight = lineSpacing + (itemHeight + lineSpacing) * JGSKeyboardLinesNumber;
+        //if ([orientation isEqualToString:@"Portrait"]) {
+        //    if (isPortrait) {
+        //        keyboardHeight += safeAreaInsets.bottom * 0.5;
+        //    }
+        //}
         
-        CGFloat protraitWidth = MIN(screenSize.width, screenSize.height); // 竖屏左右不做处理
-        CGFloat landscapeWidth = MAX(screenSize.width, screenSize.height); // 竖屏左右安全区处理
-        if (UIInterfaceOrientationIsPortrait(statusBarOrientation)) {
-            landscapeWidth -= (safeAreaInsets.top + safeAreaInsets.bottom);
-        }
-        else {
-            landscapeWidth -= (safeAreaInsets.left + safeAreaInsets.right);
-        }
-        NSDictionary<NSString *, NSNumber *> *keyboardWidthInfo = @{
-            @"Portrait": @(protraitWidth),
-            @"Landscape": @(landscapeWidth)
-        };
-        
-        sizeInfo = @{}.mutableCopy;
-        [keyboardWidthInfo enumerateKeysAndObjectsUsingBlock:^(NSString * _Nonnull key, NSNumber * _Nonnull obj, BOOL * _Nonnull stop) {
-            
-            NSString *orientation = key;
-            CGFloat itemSpacing = [itemSpacingInfo[device][orientation] floatValue];
-            CGFloat lineSpacing = [lineSpacingInfo[device][orientation] floatValue];
-            CGFloat whRatio = [whRatioInfo[device][orientation] floatValue];
-            
-            CGFloat keyboardWidth = obj.floatValue;
-            CGFloat itemWidth = floor((keyboardWidth - itemSpacing * JGSKeyboardMaxItemsInLine) / JGSKeyboardMaxItemsInLine);
-            CGFloat itemHeight = floor(itemWidth / whRatio);
-            CGFloat keyboardHeight = lineSpacing + (itemHeight + lineSpacing) * JGSKeyboardLinesNumber;
-            //if ([orientation isEqualToString:@"Portrait"]) {
-            //    if (UIInterfaceOrientationIsPortrait(statusBarOrientation)) {
-            //        keyboardHeight += safeAreaInsets.bottom * 0.5;
-            //    }
-            //}
-            
-            CGSize size = CGSizeMake(keyboardWidth, ceil(keyboardHeight));
-            sizeInfo[orientation] = NSStringFromCGSize(size);
-        }];
-    });
+        CGSize size = CGSizeMake(keyboardWidth, ceil(keyboardHeight));
+        sizeInfo[orientation] = NSStringFromCGSize(size);
+    }];
     
     return sizeInfo;
 }

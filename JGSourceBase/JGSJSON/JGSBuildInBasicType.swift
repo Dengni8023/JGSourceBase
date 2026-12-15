@@ -165,9 +165,7 @@ extension String: JGSBuildInBasicType {
             // JSON Object -> String
             if JSONSerialization.isValidJSONObject(object) {
                 var options: JSONSerialization.WritingOptions = [.sortedKeys]
-                if #available(iOS 13.0, *) {
-                    options.insert(.withoutEscapingSlashes)
-                }
+                options.insert(.withoutEscapingSlashes)
                 if let _data = try? JSONSerialization.data(withJSONObject: object, options: options),
                    let json = String(data: _data, encoding: .utf8) {
                     return json

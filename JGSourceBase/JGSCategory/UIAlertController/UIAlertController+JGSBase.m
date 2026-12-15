@@ -31,14 +31,22 @@ static NSPointerArray *jg_ShowingAlertControllers = nil;
 + (UIWindow *)jg_SysAlertWindow {
     
     UIApplication *app = [UIApplication sharedApplication];
+    UIWindow *keyWindow = JGSKeyWindow();
     UIWindow *sysAlertWindow = objc_getAssociatedObject(app, &kJGSSysAlertControllerWindowKey);
+    
+    // 折叠设备折叠/展开、多场景切换后，弹窗窗口可能仍挂在旧场景上，需要重新创建
+    if (sysAlertWindow && keyWindow.windowScene && sysAlertWindow.windowScene != keyWindow.windowScene) {
+        sysAlertWindow.hidden = YES;
+        sysAlertWindow = nil;
+    }
+    
     if (!sysAlertWindow) {
         
-        sysAlertWindow = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-        if (@available(iOS 13.0, *)) {
-            if (app.keyWindow.windowScene) {
-                sysAlertWindow = [[UIWindow alloc] initWithWindowScene:app.keyWindow.windowScene];
-            }
+        if (keyWindow.windowScene) {
+            sysAlertWindow = [[UIWindow alloc] initWithWindowScene:keyWindow.windowScene];
+        }
+        if (!sysAlertWindow) {
+            sysAlertWindow = [[UIWindow alloc] initWithFrame:keyWindow ? keyWindow.bounds : CGRectMake(0, 0, 375, 667)];
         }
         sysAlertWindow.windowLevel = UIWindowLevelAlert;
         

@@ -1,95 +1,76 @@
 <!--
  * @Author: 梅继高
  * @Date: 2021-01-12 21:25:08
- * @LastEditTime: 2023-03-13 21:33:25
- * @LastEditors: 梅继高
- * @Description: README.md
- * @FilePath: /JGSourceBase/README.md
+ * @LastEditTime: 2026-12-13 22:00:00
+ * @LastEditors: Dengni8023
+ * @Description: README.md（DocC 文档概览，权威说明见仓库根目录 README.md）
+ * @FilePath: /JGSourceBase/JGSourceBase/JGSourceBase.docc/README.md
 -->
 # JGSourceBase
 
-JGSourceCode通用功能模块：iOS项目常用功能（UIAlertController、Reachability、Loading-HUD、Toast-HUD）；自定义安全键盘。
+`JGSourceCode` 通用功能模块：`iOS` 项目常用功能（`UIAlertController`、`Reachability`、`Loading-HUD`、`Toast-HUD`、设备信息与折叠适配、钥匙串、加解密、`JSON` 转换、应用完整性校验）；自定义安全键盘。
 
-功能包括：
+> 本文档为 `DocC` 概览，安装细节、`subspec` 依赖、示例工程说明以仓库根目录 `README.md` 为准。
 
-#### Base - 通用定义、功能模块、iOS项目常用功能
+## 环境要求
 
->
-1. 常用宏定义、常用警告消除、SwizzledMethod的严谨实现
-2. 通用日志控制功能
-3. 字符串、URL常用方法
-4. Block循环引用常用定义weak、strong快捷处理
-5. NSDictionary便捷取指定类型值方法
-6. NSJSONSerialization便捷方法封装
-7. UIColor便捷方法封装
-	
-#### AlertController - 系统UIAlertController便捷方法封装(原项目：JGActionSheetAlert/JGAlertController)
+| 项目 | 要求 |
+| --- | --- |
+| `iOS` 最低支持版本 | `iOS 15.0`（`JGSourceBase.h` 编译期校验，不区分 `Xcode` 版本） |
+| `Xcode` / SDK | `Xcode 26.0+`（`iOS 26 SDK` 起，编译期校验） |
+| 高版本适配 | `Xcode 27` / `iOS 27` / `iPhone Duo` 条件编译隔离，`Xcode 26` 下自动降级编译 |
+| `CocoaPods` | `>= 1.10` |
+| 语言 | `Objective-C` / `Swift` 混编，纯 `OC` 工程需配置 `Bridging-Header` |
 
-	原项目：JGActionSheetAlert => https://github.com/dengni8023/JGActionSheetAlert.git
-	原项目：JGAlertController => https://github.com/dengni8023/JGAlertController.git
+## 模块概览
 
->
-1. UIAlertController便捷方法封装
-	
-#### Reachability - 网络状态监听(原项目：JGNetworkReachability)
+| `subspec` | 内容 |
+| --- | --- |
+| `Base` | 宏定义、警告消除、`SwizzledMethod`、日志、字符串/`URL` 工具、文件工具、窗口/屏幕安全取值、库总头文件 |
+| `Category` | `NSArray`、`NSData`、`NSDate`、`NSDictionary`、`NSNumber`、`NSSet`、`NSString`、`NSURL`、`UIAlertController`、`UIApplication`、`UIColor`、`UIImage`、`DispatchQueue` 等分类 |
+| `DataStorage` | `Keychain` 读写、`UserDefaults` 统一入口 |
+| `Device` | 设备型号映射、安全区、全面屏、越狱检测、折叠设备姿态与铰链监听 |
+| `Encryption` | `AES`、`RSA`、`SHA256`、`Base64` |
+| `HUD` | `Loading HUD`、`Toast HUD` |
+| `IntegrityCheck` | 应用资源完整性校验：构建期记录脚本 + 运行期异步比对 |
+| `JSON` | `JGSJSON`：`JSON` 与模型互转 |
+| `Reachability` | 网络状态获取与多监听者监听 |
+| `SecurityKeyboard` | 自定义安全键盘（字母/数字/符号/身份证号键盘、输入内容内存加密） |
 
-	原项目：JGNetworkReachability => https://github.com/dengni8023/JGNetworkReachability.git
+## 引入方式
 
->
-1. 网络状态获取、监听，支持多监听者
-	
-#### HUD - Loading-HUD、Toast-HUD显示
+```ruby
+# 全量引入
+pod 'JGSourceBase'
 
->
-1. 显示Loading HUD方法封装
-2. 显示Toast HUD方法封装
+# 按需引入
+pod 'JGSourceBase/Device'
+pod 'JGSourceBase/SecurityKeyboard'
+```
 
-#### SecurityKeyboard - 自定义安全键盘
+## 折叠设备（`iPhone Duo`）适配
 
->
-1. 字母键盘支持单字母大小写切换、选中大写
-2. 符号键盘支持与数字混合展示，支持全角、半角字符
-3. 数字键盘支持随机/非随机
+`iOS 27.1` 起接入系统铰链能力（`UIHingeInteraction` / `UIHingeStatus`），以 `__has_include` + `@available` 双重保护，低版本系统与非折叠设备自动降级。
 
-## 使用方法
+```objc
+[JGSDevice startObservingPostureChanges];          // 开启姿态监听
+JGSDevicePosture posture = [JGSDevice currentPosture];
+// JGSDevicePostureUnknown / Folded / ExpandedPortrait / ExpandedLandscape
+```
 
-##### 基础功能模块、UIAlertController便捷封装功能
+1. 折叠、展开、旋转、窗口尺寸变化时发送 `JGSDevicePostureDidChangeNotification`
+2. 安全区、全面屏、键盘尺寸、设备信息不再单例缓存，折叠/展开后实时更新
+3. 库内已统一替换 `UIScreen.mainScreen`、`UIApplication.keyWindow`、`statusBarOrientation` 等废弃/多场景下不准确的 `API`
+4. 示例工程：折叠态、展开态竖屏与直板机一致使用单栏 UI；展开态横屏使用 `UISplitViewController` 左右分屏，并支持通栏/分列两种导航栏样式
 
-	pod 'JGSourceBase'
+## 相关文档
 
-##### 网络状态监听模块
+- 版本更新记录：<doc:CHANGELOG>
+- 开源许可：<doc:LICENSE>
+- 安全键盘设计说明：仓库 `JGSourceBase/JGSSecurityKeyboard/README.md`
+- 应用完整性校验说明：仓库 `JGSourceBase/JGSIntegrityCheck/README.md`
 
-	pod 'JGSourceBase/Reachability'
+## 仓库开源地址
 
-##### HUD（Loading、Toast）功能
-
-	pod 'JGSourceBase/HUD'
-    
-##### 自定义安全键盘
-
-	pod 'JGSourceBase/SecurityKeyboard'
-
-
-## Podfile引入subpec注意事项
-
-	# 以下两种方式因直接使用 subspec ，未引入 JGSourceBase ，JGSourceBase.h文件不会引入
-	pod 'JGSourceBase', :subspecs => ['HUD/LoadingHUD']
-	pod 'JGSourceBase/HUD/LoadingHUD'
-	
-	# 一般方式
-	pod 'JGSourceBase' # 默认安装基础subspec
-	pod 'JGSourceBase/HUD/LoadingHUD'
-
-# 仓库开源地址
 GitHub: [https://github.com/dengni8023/JGSourceBase](https://github.com/dengni8023/JGSourceBase)
 OSChina: [https://gitee.com/dengni8023/JGSourceBase](https://gitee.com/dengni8023/JGSourceBase)
-
-# Swift混编处理
-
-本工具组件使用了OC和Swift混编，针对纯OC项目，需要配置Bridging-Header，否则编译报错，配置路径：
-
-```
-Target -> Build Setting -> Swift Compiler - general 修改 Object-c Bridging Header
-```
-
-或者创建任意空Swift类文件，Xcode将提示是否创建Bridge文件，选择是，Xcode将自动创建并配置

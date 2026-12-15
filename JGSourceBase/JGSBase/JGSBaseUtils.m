@@ -146,3 +146,117 @@ FOUNDATION_EXTERN void JGSRuntimeSwizzledClassMethod(Class cls, SEL originSelect
 }
 
 @end
+
+#pragma mark - 多场景、折叠设备兼容
+UIWindow * _Nullable JGSKeyWindow(void) {
+    
+    UIApplication *app = [UIApplication sharedApplication];
+    
+    // 1. 前台 Scene：Active 优先，其次 Inactive
+    // 折叠设备折叠/展开、多场景切换时，当前场景可能短暂处于 inactive 状态，一并纳入查找
+    NSMutableArray<UIWindowScene *> *windowScenes = [NSMutableArray array];
+    for (UIScene *scene in app.connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]]) {
+            [windowScenes addObject:(UIWindowScene *)scene];
+        }
+    }
+    
+    NSMutableArray<UIWindowScene *> *foregroundScenes = [NSMutableArray array];
+    for (UIWindowScene *windowScene in windowScenes) {
+        if (windowScene.activationState == UISceneActivationStateForegroundActive) {
+            [foregroundScenes addObject:windowScene];
+        }
+    }
+    for (UIWindowScene *windowScene in windowScenes) {
+        if (windowScene.activationState == UISceneActivationStateForegroundInactive) {
+            [foregroundScenes addObject:windowScene];
+        }
+    }
+    
+    // 2. 前台 Scene 中可见的 key window（含系统弹窗、键盘输入窗；多场景下需遍历全部前台 Scene）
+    for (UIWindowScene *windowScene in foregroundScenes) {
+        for (UIWindow *window in windowScene.windows) {
+            if (window.isKeyWindow && !window.isHidden) {
+                return window;
+            }
+        }
+    }
+    
+    // 3. 前台 Scene 下可见的 normal 层窗口（排除键盘、系统弹窗等）
+    for (UIWindowScene *windowScene in foregroundScenes) {
+        for (UIWindow *window in windowScene.windows) {
+            if (window.windowLevel == UIWindowLevelNormal && !window.isHidden) {
+                return window;
+            }
+        }
+    }
+    
+    // 4. 所有 Scene 中任意可见的 key window（Scene 处于后台/过渡态时兜底）
+    for (UIWindowScene *windowScene in windowScenes) {
+        for (UIWindow *window in windowScene.windows) {
+            if (window.isKeyWindow && !window.isHidden) {
+                return window;
+            }
+        }
+    }
+    
+    // 5. 所有 Scene 中任意可见的 normal 层窗口
+    for (UIWindowScene *windowScene in windowScenes) {
+        for (UIWindow *window in windowScene.windows) {
+            if (window.windowLevel == UIWindowLevelNormal && !window.isHidden) {
+                return window;
+            }
+        }
+    }
+    
+    // 6. 兼容未接入 UIScene 生命周期的工程（AppDelegate.window）
+    UIWindow *delegateWindow = app.delegate.window;
+    if (delegateWindow && !delegateWindow.isHidden) {
+        return delegateWindow;
+    }
+    
+    // 走到这里说明 App 当前没有任何可用窗口，属于异常状态
+    return nil;
+}
+
+CGFloat JGSDisplayScale(void) {
+    
+    UIWindow *window = JGSKeyWindow();
+    if (window) {
+        return window.windowScene.screen.scale ?: window.screen.scale;
+    }
+    
+    JGSSuppressWarning_DeprecatedDeclarations({
+        return [UIScreen mainScreen].scale;
+    });
+}
+
+CGSize JGSWindowSize(void) {
+    
+    UIWindow *window = JGSKeyWindow();
+    if (window) {
+        return window.bounds.size;
+    }
+    
+    JGSSuppressWarning_DeprecatedDeclarations({
+        return [UIScreen mainScreen].bounds.size;
+    });
+}
+
+UIInterfaceOrientation JGSInterfaceOrientation(void) {
+    UIWindowScene *windowScene = JGSKeyWindow().windowScene;
+    if (windowScene) {
+        return windowScene.interfaceOrientation;
+    }
+    
+    // 无窗口场景时，以竖屏为默认方向（折叠设备折叠态及直板机默认均为竖屏）
+    return UIInterfaceOrientationPortrait;
+}
+
+BOOL JGSInterfaceOrientationIsPortrait(void) {
+    return UIInterfaceOrientationIsPortrait(JGSInterfaceOrientation());
+}
+
+BOOL JGSInterfaceOrientationIsLandscape(void) {
+    return UIInterfaceOrientationIsLandscape(JGSInterfaceOrientation());
+}

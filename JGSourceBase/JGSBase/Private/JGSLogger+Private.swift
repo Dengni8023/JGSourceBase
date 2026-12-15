@@ -49,15 +49,12 @@ internal extension JGSLogDescription {
         case let validJsonObj where JSONSerialization.isValidJSONObject(validJsonObj):
             
             var options: JSONSerialization.WritingOptions = [.sortedKeys, .prettyPrinted]
-            if #available(iOS 13.0, *) {
-                options.insert(.withoutEscapingSlashes)
-            }
+            options.insert(.withoutEscapingSlashes)
             
             // key升序整理、格式化输出、禁用正斜杠"/"前增加反斜杠"\"转译
             var retDesc = ""
             if let data = try? JSONSerialization.data(withJSONObject: validJsonObj, options: options) {
                 retDesc = String(data: data, encoding: .utf8) ?? "JGSLog JSONSerialization error"
-                retDesc = retDesc.replacingOccurrences(of: "\\/", with: "/") // Below iOS 13
             }
             
             if retDesc.count == 0 {

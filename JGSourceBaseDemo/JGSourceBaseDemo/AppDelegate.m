@@ -36,36 +36,15 @@
     // 应用启动设置及数据处理
     [self application:application launchingWithOptions:launchOptions];
     
-    // 如果不需要支持 iPpad 多场景，且需要支持 iOS13 以下系统
-    // 可以删除 Info.plist 中 Application Scene Manifest 配置字段
-    // 并移除本文件中 UISceneSession lifecycle 相关方法
-    // 1. - (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options
-    // 2. - (void)application:(UIApplication *)application didDiscardSceneSessions:(NSSet<UISceneSession *> *)sceneSessions
-    if (@available(iOS 13.0, *)) {
-        // 需要 Info.plist 文件中配置 Application Scene Manifest 字段，字段说明：
-        // Enable Multiple Windows：如果需要多场景（窗口），需要把此值设为YES，否则无法使用多场景，多场景目前仅限 Pad OS
-        // 且 Application Session Role 下至少一项默认启动场景完整，配置值说明：
-        // Configuration Name: 配置名，可理解为场景的标识符（必填项）
-        // Delegate Class Name: 场景对应的代理对象类，每新建一个场景，都会创建一个新的代理对象（必填项）
-        // Storyboard Name: 场景将自动生成此Storyboard里的Initial View Controller（默认视图控制器），如不设置，则需要在Scene Delegate里创建UIWindow和UIViewController对象（选填项）
-        // Class Name: 自定义UIScene子类，默认为UIWindowScene，一般不需要更改（选填项）
-        // ⚠️ 必填项 Configuration Name, Delegate Class Name 必须与以下方法内参数保持一致：
-        // - (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options
-        return YES;
-    }
-    
-    CGRect screenBounds = [UIScreen mainScreen].bounds;
-    CGSize screenSize = screenBounds.size;
-    self.window = [[UIWindow alloc] initWithFrame:screenBounds];
-    
-    JGSLog(@"Screen Size: %@x%@@%@x, @%@x", @(screenSize.height), @(screenSize.width), @([UIScreen mainScreen].scale), @([UIScreen mainScreen].nativeScale));
-    JGSLog(@"APP Window: %@", self.window);
-    
-    ViewController *vcT = [[ViewController alloc] init];
-    JGSDemoNavigationController *nav = [[JGSDemoNavigationController alloc] initWithRootViewController:vcT];
-    self.window.rootViewController = nav;
-    [self.window makeKeyAndVisible];
-    
+    // 应用统一使用 UIScene 生命周期，需在 Info.plist 中配置 Application Scene Manifest 字段，字段说明：
+    // Enable Multiple Windows：如果需要多场景（窗口），需要把此值设为YES，否则无法使用多场景，多场景目前仅限 Pad OS
+    // 且 Application Session Role 下至少一项默认启动场景完整，配置值说明：
+    // Configuration Name: 配置名，可理解为场景的标识符（必填项）
+    // Delegate Class Name: 场景对应的代理对象类，每新建一个场景，都会创建一个新的代理对象（必填项）
+    // Storyboard Name: 场景将自动生成此Storyboard里的Initial View Controller（默认视图控制器），如不设置，则需要在Scene Delegate里创建UIWindow和UIViewController对象（选填项）
+    // Class Name: 自定义UIScene子类，默认为UIWindowScene，一般不需要更改（选填项）
+    // ⚠️ 必填项 Configuration Name, Delegate Class Name 必须与以下方法内参数保持一致：
+    // - (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options
     return YES;
 }
 

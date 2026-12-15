@@ -10,13 +10,14 @@
 #import <Availability.h>
 
 // 最低版本限制处理
-#if __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ < __IPHONE_12_0
-#error "JGSourceBase uses features only available in iOS SDK 12.0 and later."
+#if __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ < __IPHONE_15_0
+#error "JGSourceBase uses features only available in iOS SDK 15.0 and later."
 #endif
 
-// Xcode最低版本要求
-#if __IPHONE_OS_VERSION_MAX_ALLOWED < __IPHONE_18_0
-#error "JGSourceBase needs Xcode 16.0 or later."
+// Xcode最低版本要求（Xcode 26.0 / iOS 26 SDK）
+// Xcode 27、iOS 27、折叠设备（iPhone Duo）适配代码均通过条件编译隔离，Xcode 26 下自动降级编译
+#if __IPHONE_OS_VERSION_MAX_ALLOWED < __IPHONE_26_0
+#error "JGSourceBase needs Xcode 26.0 or later."
 #endif
 
 //! Project version number for JGSourceBase.

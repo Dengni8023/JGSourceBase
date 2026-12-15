@@ -23,6 +23,31 @@ typedef NS_ENUM(uint, JGSDeviceJailbroken) {
     JGSDeviceJailbrokenIsBroken = 'Brok',
 };
 
+/// 设备姿态（折叠设备 iPhone Duo）
+/// 说明：非折叠设备（含直板机、iPad）统一返回 JGSDevicePostureUnknown，
+/// 业务侧无需判断设备类型，直接按非 Unknown 处理折叠/展开逻辑即可
+typedef NS_ENUM(NSInteger, JGSDevicePosture) {
+    JGSDevicePostureUnknown = 0,        // 未知（非折叠设备、或尚无法获取铰链状态）
+    JGSDevicePostureFolded,             // 折叠态（外屏、铰链闭合）
+    JGSDevicePostureExpandedPortrait,   // 展开态竖屏（内屏、竖屏）
+    JGSDevicePostureExpandedLandscape,  // 展开态横屏（内屏、横屏）
+};
+
+/// 铰链状态，取值与系统 UIHingeStatus 一致
+typedef NS_ENUM(NSInteger, JGSDeviceHingeStatus) {
+    JGSDeviceHingeStatusUnknown = -1,       // 未知（非折叠设备、未监听或系统版本过低）
+    JGSDeviceHingeStatusClosed = 1,         // 折叠
+    JGSDeviceHingeStatusPartiallyOpen = 2,  // 半展开（悬停）
+    JGSDeviceHingeStatusFullyOpen = 3,      // 完全展开
+};
+
+/// 设备姿态变化通知
+/// 折叠设备折叠/展开、旋转屏幕、窗口尺寸变化时发送；object 为 nil，userInfo 携带最新姿态信息
+/// userInfo[@"posture"] -> NSNumber(JGSDevicePosture)
+/// userInfo[@"hingeStatus"] -> NSNumber(铰链状态，未知时为 -1)
+/// userInfo[@"hingeAngle"] -> NSNumber(铰链角度，弧度)
+FOUNDATION_EXTERN NSNotificationName const JGSDevicePostureDidChangeNotification;
+
 @interface JGSDevice : NSObject
 
 #pragma mark - APP
@@ -85,8 +110,13 @@ typedef NS_ENUM(uint, JGSDeviceJailbroken) {
 /// 获取iphone手机的自定义名称
 + (NSString *)deviceName;
 /// 获取设备信息（设备类型及版本号）
+/// 模拟器下返回形如 "iPhone Simulator (arm64)" 的描述信息
 + (NSString *)deviceMachine;
+/// 获取设备的真实机型标识（如 "iPhone19,4"、"iPad13,1"）
+/// 真机取自 uname().machine；模拟器取自环境变量 SIMULATOR_MODEL_IDENTIFIER，可准确识别模拟的机型
++ (NSString *)deviceMachineIdentifier;
 /// 获取iphone手机的Model
+/// 依据机型标识在 JGSiOSDeviceList.json 中查找对应产品名（如 iPhone Duo），未命中时回退 deviceMachine
 + (NSString *)deviceModel;
 
 + (NSString *)ipAddress:(BOOL)preferIPv4; // 获取设备IP地址
@@ -95,6 +125,28 @@ typedef NS_ENUM(uint, JGSDeviceJailbroken) {
 + (UIEdgeInsets)safeAreaInsets; // safeAreaInsets
 + (BOOL)isFullScreen; // 刘海屏（全面屏）判断
 + (BOOL)systemVersionBelow:(NSString *)cmp; // 判断手机系统版本是否低于某个版本
+
+#pragma mark - 折叠设备（iPhone Duo）
+/// 是否为折叠设备（iPhone Duo 等带铰链的 iPhone）
+/// 依据系统 UIHingeInteraction（iOS 27.1+）与设备类型判断，iPad 多窗口等带铰链设备返回 NO
++ (BOOL)isFoldableDevice;
+/// 当前系统是否提供铰链状态接口（iOS 27.1+ 且非 iPad/visionOS）
++ (BOOL)isHingeAvailable;
+/// 当前设备姿态，非折叠设备返回 JGSDevicePostureUnknown
++ (JGSDevicePosture)currentPosture;
+/// 当前铰链状态
++ (JGSDeviceHingeStatus)currentHingeStatus;
+/// 当前铰链角度（弧度），未知或不可用时返回 0
++ (CGFloat)currentHingeAngle;
+/// 姿态文案，便于日志与调试展示
++ (NSString *)postureString;
+
+/// 开始监听铰链状态（需在窗口创建之后调用）
+/// 监听后折叠/展开、旋转、窗口尺寸变化均会发送 JGSDevicePostureDidChangeNotification
+/// 非折叠设备调用无副作用，仅开始监听窗口尺寸变化
++ (void)startObservingPostureChanges;
+/// 停止监听
++ (void)stopObservingPostureChanges;
 
 #pragma mark - NetworkStatus
 + (BOOL)networkReachable;

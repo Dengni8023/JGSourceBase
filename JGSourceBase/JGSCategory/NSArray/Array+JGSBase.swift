@@ -11,46 +11,48 @@ import Foundation
 public
 extension Array {
     
-    func jg_object<T: JGSTransformable>(at index: Int) -> T? {
-        guard index >= 0 && index < count else { return nil }
-        return T.jg_transform(from: self[index])
-    }
-    
     func jg_object<T>(at index: Int) -> T? {
         guard index >= 0 && index < count else { return nil }
-        return (self[index] as? T)
+        let element = self[index]
+        if let value = element as? T {
+            return value
+        }
+        if let transformableType = T.self as? JGSTransformable.Type {
+            return transformableType.jg_transform(from: element) as? T
+        }
+        return nil
     }
     
     func jg_string(at index: Int) -> String? {
-        return jg_object<String>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_number(at index: Int) -> NSNumber? {
-        return jg_object<NSNumber>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_int(at index: Int) -> Int? {
-        return jg_object<Int>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_float(at index: Int) -> Float? {
-        return jg_object<Float>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_double(at index: Int) -> Double? {
-        return jg_object<Double>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_bool(at index: Int) -> Bool? {
-        return jg_object<Bool>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_dict<K, V>(at index: Int) -> Dictionary<K, V>? {
-        return jg_object<Dictionary<K, V>>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_array<T>(at index: Int) -> Array<T>? {
-        return jg_object<Array<T>>(at: index)
+        return jg_object(at: index)
     }
     
     func jg_set<T>(at index: Int) -> Set<T>? {

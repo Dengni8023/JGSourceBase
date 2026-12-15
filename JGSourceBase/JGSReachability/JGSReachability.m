@@ -338,28 +338,17 @@ static void JGSNetworkReachabilityReleaseCallback(const void *info) {
             
             // 因iOS系统SDK版本问题，iOS 14.0无5G相关定义
             // 此处最低要求iOS 14.1版本
-            if (@available(iOS 14.1, *)) {
-                [tmp addEntriesFromDictionary:@{
-                    CTRadioAccessTechnologyNRNSA: @(JGSWWANType5G), // New Radio，新无线(5G)
-                    CTRadioAccessTechnologyNR: @(JGSWWANType5G), // 5G NR的非独立组网（NSA）模式
-                }];
-            }
+            [tmp addEntriesFromDictionary:@{
+                CTRadioAccessTechnologyNRNSA: @(JGSWWANType5G), // New Radio，新无线(5G)
+                CTRadioAccessTechnologyNR: @(JGSWWANType5G), // 5G NR的非独立组网（NSA）模式
+            }];
             
             wwanInfoDict = tmp.copy;
         });
         
         // 获取手机网络类型
         CTTelephonyNetworkInfo *info = [[CTTelephonyNetworkInfo alloc] init];
-        NSString *currentStatus = nil;
-        
-        if (@available(iOS 12.0, *)) {
-            currentStatus = info.serviceCurrentRadioAccessTechnology.allValues.firstObject;
-        } else {
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-            currentStatus = info.currentRadioAccessTechnology;
-#pragma clang diagnostic pop
-        }
+        NSString *currentStatus = info.serviceCurrentRadioAccessTechnology.allValues.firstObject;
         
         if (currentStatus.length > 0 && [wwanInfoDict.allKeys containsObject:currentStatus]) {
             type = [wwanInfoDict[currentStatus] integerValue];

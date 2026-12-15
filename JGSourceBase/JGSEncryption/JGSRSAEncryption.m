@@ -393,15 +393,14 @@
         return NULL;
     }
     
-    SecTrustResultType result;
-    if (SecTrustEvaluate(trust, &result) != noErr) {
+    if (!SecTrustEvaluateWithError(trust, NULL)) {
         CFRelease(cert);
         CFRelease(policy);
         CFRelease(trust);
         return NULL;
     }
     
-    SecKeyRef publicKeyRef = SecTrustCopyPublicKey(trust);
+    SecKeyRef publicKeyRef = SecTrustCopyKey(trust);
     
     CFRelease(cert);
     CFRelease(policy);

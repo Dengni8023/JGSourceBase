@@ -14,10 +14,15 @@
 #import "JGSHUDDemoVC.h"
 #import "JGSReachabilityDemoVC.h"
 #import "JGSKeyboardDemoVC.h"
+#import "JGSDemoAdaptiveRootViewController.h"
 #import <AdSupport/ASIdentifierManager.h>
 #import "JGSourceBaseDemo-Swift.h"
 #import <objc/runtime.h>
 @import JGSourceBase;
+
+// 分屏导航栏样式开关所在的列表位置
+static NSInteger const JGSDemoSplitStyleSection = 2;
+static NSInteger const JGSDemoSplitStyleRow = 0;
 
 @interface ViewController ()
 
@@ -36,18 +41,13 @@
 	self.subTitle = [NSString stringWithFormat:@"%@ (%@)", version, build];
     
     UIImage *logo = [JGSBaseUtils imageInResourceBundle:@"source_logo-29"];
-    if (@available(iOS 14.0, *)) {
-        JGSWeakSelf
-        UIAction *toSwiftDemoAction = [UIAction actionWithTitle:@"Swift Demo" image:logo identifier:nil handler:^(__kindof UIAction * _Nonnull action) {
-            JGSStrongSelf
-            [self jumpToSwiftDemo:action];
-        }];
-        UIMenu *menu = [UIMenu menuWithTitle:@"页面导航" children:@[toSwiftDemoAction]];
-        self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithImage:logo menu:menu];
-    } else {
-        // Fallback on earlier versions
-        self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"ToSwift" style:UIBarButtonItemStylePlain target:self action:@selector(jumpToSwiftDemo:)];
-    }
+    JGSWeakSelf
+    UIAction *toSwiftDemoAction = [UIAction actionWithTitle:@"Swift Demo" image:logo identifier:nil handler:^(__kindof UIAction * _Nonnull action) {
+        JGSStrongSelf
+        [self jumpToSwiftDemo:action];
+    }];
+    UIMenu *menu = [UIMenu menuWithTitle:@"页面导航" children:@[toSwiftDemoAction]];
+    self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithImage:logo menu:menu];
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -111,6 +111,11 @@
 			JGSDemoTableRowMake(@"Reachability", nil, @selector(jumpToReachabilityDemo:)),
 			JGSDemoTableRowMake(@"Security Keyboard", nil, @selector(jumpToKeyboardDemo:)),
 		]),
+		// 分屏布局（折叠设备展开态横屏）
+		JGSDemoTableSectionMake(@" 分屏布局",
+		@[
+			JGSDemoTableRowMake(@"分屏导航栏样式", nil, @selector(showSplitNavigationBarStyle:))
+		]),
 	];
 }
 
@@ -120,6 +125,9 @@
     UITableViewCell *cell = [super tableView:tableView cellForRowAtIndexPath:indexPath];
     if (indexPath.section == 0 && indexPath.row == 0) {
         cell.textLabel.text = [cell.textLabel.text stringByAppendingFormat:@"（type: %@）", @(JGSLogger.mode)];
+    }
+    else if (indexPath.section == JGSDemoSplitStyleSection && indexPath.row == JGSDemoSplitStyleRow) {
+        cell.textLabel.text = [NSString stringWithFormat:@"分屏导航栏样式：%@", [self jg_splitNavigationBarStyleDescription]];
     }
     
     return cell;
@@ -131,7 +139,7 @@
     JGSDemoShowConsoleLog(self, @"%@", sender);
 #if __has_include("JGSourceBaseDemo-Swift.h")
     SwiftViewController *swiftCtr = [[SwiftViewController alloc] init];
-    [self.navigationController pushViewController:swiftCtr animated:YES];
+    [self jg_pushViewController:swiftCtr];
 #endif
 }
 
@@ -171,7 +179,7 @@
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             
             JGSStrongSelf
-            JGSDemoShowConsoleLog(self, @"key: %p", [UIApplication sharedApplication].keyWindow);
+            JGSDemoShowConsoleLog(self, @"key: %p", JGSKeyWindow());
             JGSDemoShowConsoleLog(self, @"window: %p", [UIApplication sharedApplication].delegate.window);
             
 #ifdef JGSCategory_UIApplication_h
@@ -190,37 +198,37 @@
 - (void)jumpToCategoryDemo:(NSIndexPath *)indexPath {
 	
     JGSCategoryDemoVC *vcT = [[JGSCategoryDemoVC alloc] init];
-    [self.navigationController pushViewController:vcT animated:YES];
+    [self jg_pushViewController:vcT];
 }
 
 - (void)jumpToDataStorageDemo:(NSIndexPath *)indexPath {
 	
     JGSDataStorageDemoVC *vcT = [[JGSDataStorageDemoVC alloc] init];
-    [self.navigationController pushViewController:vcT animated:YES];
+    [self jg_pushViewController:vcT];
 }
 
 - (void)jumpToDeviceDemo:(NSIndexPath *)indexPath {
 
 	JGSDeviceDemoVC *vcT = [[JGSDeviceDemoVC alloc] init];
-	[self.navigationController pushViewController:vcT animated:YES];
+	[self jg_pushViewController:vcT];
 }
 
 - (void)jumpToEncryptionDemo:(NSIndexPath *)indexPath {
 	
     JGSEncryptionDemoVC *vcT = [[JGSEncryptionDemoVC alloc] init];
-    [self.navigationController pushViewController:vcT animated:YES];
+    [self jg_pushViewController:vcT];
 }
 
 - (void)jumpToHudDemo:(NSIndexPath *)indexPath {
 
     JGSHUDDemoVC *vcT = [[JGSHUDDemoVC alloc] init];
-    [self.navigationController pushViewController:vcT animated:YES];
+    [self jg_pushViewController:vcT];
 }
 
 - (void)jumpToReachabilityDemo:(NSIndexPath *)indexPath {
 	
 	JGSReachabilityDemoVC *vcT = [[JGSReachabilityDemoVC alloc] init];
-	[self.navigationController pushViewController:vcT animated:YES];
+	[self jg_pushViewController:vcT];
     
 #ifdef JGSReachability_h
     static dispatch_once_t onceToken;
@@ -245,7 +253,53 @@
 - (void)jumpToKeyboardDemo:(NSIndexPath *)indexPath {
     
     JGSKeyboardDemoVC *vcT = [[JGSKeyboardDemoVC alloc] init];
-    [self.navigationController pushViewController:vcT animated:YES];
+    [self jg_pushViewController:vcT];
+}
+
+#pragma mark - Split Navigation Bar Style
+- (JGSDemoAdaptiveRootViewController *)jg_adaptiveRootViewController {
+    
+    UIViewController *viewController = self.parentViewController;
+    while (viewController) {
+        if ([viewController isKindOfClass:[JGSDemoAdaptiveRootViewController class]]) {
+            return (JGSDemoAdaptiveRootViewController *)viewController;
+        }
+        viewController = viewController.parentViewController;
+    }
+    return nil;
+}
+
+- (NSString *)jg_splitNavigationBarStyleDescription {
+    
+    JGSDemoAdaptiveRootViewController *rootViewController = [self jg_adaptiveRootViewController];
+    BOOL unified = rootViewController ? rootViewController.usesUnifiedNavigationBar : YES;
+    return unified ? @"统一通栏" : @"左右分别";
+}
+
+- (void)showSplitNavigationBarStyle:(NSIndexPath *)indexPath {
+    
+    JGSDemoShowConsoleLog(self, @"");
+    
+    JGSDemoAdaptiveRootViewController *rootViewController = [self jg_adaptiveRootViewController];
+    if (!rootViewController) {
+        JGSDemoShowConsoleLog(self, @"未找到自适应根容器，无法切换分屏导航栏样式");
+        return;
+    }
+    
+    NSArray<NSString *> *styles = @[@"统一通栏导航栏", @"左右分别展示"];
+    JGSWeakSelf
+    [UIAlertController jg_actionSheetWithTitle:@"分屏导航栏样式" message:@"折叠设备展开态横屏左右分屏时生效" cancel:@"取消" others:styles action:^(UIAlertController * _Nonnull alert, NSInteger idx) {
+        
+        JGSStrongSelf
+        if (idx == alert.jg_cancelIdx) {
+            return;
+        }
+        
+        NSInteger selIdx = idx - alert.jg_firstOtherIdx;
+        rootViewController.usesUnifiedNavigationBar = (selIdx == 0);
+        JGSDemoShowConsoleLog(self, @"分屏导航栏样式：%@", styles[selIdx]);
+        [self.tableView reloadData];
+    }];
 }
 
 #pragma mark - End

@@ -26,7 +26,7 @@
 - (instancetype)initWithType:(JGSKeyboardKeyType)type text:(NSString *)text frame:(CGRect)frame {
     
     // 微调按钮宽度，防止小数点像素值导致导致边缘出现异常线条
-    CGFloat scale = [UIScreen mainScreen].scale;
+    CGFloat scale = JGSDeviceScale;
     frame.size.width = round(frame.size.width * scale) / scale;
     frame.size.height = round(frame.size.height * scale) / scale;
     

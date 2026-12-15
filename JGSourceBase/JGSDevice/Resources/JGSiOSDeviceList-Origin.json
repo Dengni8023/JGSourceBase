@@ -214,6 +214,13 @@
           "iPad16,1",
           "iPad16,2"
         ]
+      },
+      {
+        "Generation": "iPad mini (A20 Pro)",
+        "Identifier": [
+          "iPad19,1",
+          "iPad19,2"
+        ]
       }
     ],
     "iPad Pro": [
@@ -642,6 +649,25 @@
         "Generation": "iPhone 17e",
         "Identifier": [
           "iPhone18,5"
+        ]
+      },
+      {
+        "Generation": "iPhone 18 Pro",
+        "Identifier": [
+          "iPhone19,2"
+        ]
+      },
+      {
+        "Generation": "iPhone 18 Pro Max",
+        "Identifier": [
+          "iPhone19,3",
+          "iPhone19,7"
+        ]
+      },
+      {
+        "Generation": "iPhone Duo",
+        "Identifier": [
+          "iPhone19,4"
         ]
       }
     ],

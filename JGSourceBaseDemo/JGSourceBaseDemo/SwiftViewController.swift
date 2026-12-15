@@ -23,17 +23,11 @@ class SwiftViewController: JGSDViewController {
         self.subTitle = "\(version) (\(build))"
         
         let logo = JGSBaseUtils.image(inResourceBundle: "source_logo-29")
-        if #available(iOS 14.0, *) {
-
-            let toSwiftDemoAction = UIAction(title: "Objecive-C Demo", image:logo, identifier:nil) { [weak self] action in
-                self?.jumpToOCDemo(action)
-            }
-            let menu = UIMenu(title:"页面导航", children: [toSwiftDemoAction])
-            self.navigationItem.leftBarButtonItem = UIBarButtonItem(image:logo, menu:menu)
-        } else {
-            // Fallback on earlier versions
-            self.navigationItem.leftBarButtonItem = UIBarButtonItem(title: "ToOC", style:.plain, target:self, action: #selector(jumpToOCDemo))
+        let toSwiftDemoAction = UIAction(title: "Objecive-C Demo", image:logo, identifier:nil) { [weak self] action in
+            self?.jumpToOCDemo(action)
         }
+        let menu = UIMenu(title:"页面导航", children: [toSwiftDemoAction])
+        self.navigationItem.leftBarButtonItem = UIBarButtonItem(image:logo, menu:menu)
     }
     
     override func tableSectionData() -> [JGSDemoTableSectionData] {

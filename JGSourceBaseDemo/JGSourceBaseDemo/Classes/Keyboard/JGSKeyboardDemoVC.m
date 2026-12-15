@@ -138,11 +138,7 @@
     secPwdInputView.randomNumPad = (accountInputShow % 2 == 0);
     secPwdInputView.enableHighlightedWhenTap = NO;
     self.secPwdInput.inputView = secPwdInputView;
-    if (@available(iOS 12.0, *)) {
-        self.secPwdInput.textContentType = UITextContentTypeNewPassword;
-    } else if (@available(iOS 11.0, *)) {
-        self.secPwdInput.textContentType = UITextContentTypePassword;
-    }
+    self.secPwdInput.textContentType = UITextContentTypeNewPassword;
 
     self.secPwdFullInput = fields[3];
     self.secPwdFullInput.placeholder = @"安全键盘加密输入-全角";
@@ -153,13 +149,6 @@
     secPwdFullInputView.randomNumPad = (accountInputShow % 2 == 1);
     secPwdFullInputView.enableFullAngle = YES;
     self.secPwdFullInput.inputView = secPwdFullInputView;
-    if (@available(iOS 12.0, *)) {
-        self.secPwdInput.textContentType = UITextContentTypeNewPassword;
-    } else if (@available(iOS 11.0, *)) {
-        self.secPwdInput.textContentType = UITextContentTypePassword;
-    } else if (@available(iOS 10.0, *)) {
-        self.secPwdFullInput.textContentType = UITextContentTypeNickname;
-    }
 
     fields[4].placeholder = @"纯数字键盘";
     JGSSecurityKeyboard *inputView4 = [JGSSecurityKeyboard numberKeyboardWithTextField:fields[4] title:@"数字键盘"];

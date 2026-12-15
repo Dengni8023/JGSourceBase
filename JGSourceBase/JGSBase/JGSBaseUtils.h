@@ -23,9 +23,33 @@ NS_ASSUME_NONNULL_BEGIN
 // 设备相关宏定义
 #pragma mark - 设备相关宏定义
 #define JGSIsPadDevice     ([[[UIDevice currentDevice] model] rangeOfString:@"iPad"].length > 0) // 判断是否为iPad设备
-#define JGSIsPadUI         (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) // 判断是否为iPad界面
-#define JGSDeviceScale     [UIScreen mainScreen].scale // 获取设备的分辨率倍数
+#define JGSIsPadUI         ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad) // 判断是否为iPad界面
+#define JGSDeviceScale     JGSDisplayScale() // 获取当前窗口所在屏幕的分辨率倍数
 #define JGSMinimumPoint    (1.f / JGSDeviceScale) // 计算最小显示点单位
+
+// 多场景、折叠设备兼容
+#pragma mark - 多场景、折叠设备兼容
+/// 当前活跃场景的KeyWindow
+/// iOS 13 之后应用可能处于多场景状态，折叠设备（iPhone Duo）折叠/展开时窗口与屏幕尺寸均会变化，
+/// [UIApplication sharedApplication].keyWindow 在此时可能为空或指向非当前场景窗口，统一使用该方法获取
+/// 查找优先级：前台 Scene（Active 优先，其次 Inactive）的可见 KeyWindow → 前台 Scene 可见 normal 层窗口 →
+/// 所有 Scene 可见 KeyWindow → 所有 Scene 可见 normal 层窗口 → AppDelegate.window
+/// @return 当前活跃场景的KeyWindow，无可用窗口时返回 nil
+FOUNDATION_EXTERN UIWindow * _Nullable JGSKeyWindow(void);
+
+/// 当前窗口所在屏幕的scale
+/// iOS 26 起 UIScreen.mainScreen 已废弃，折叠设备存在内外屏，统一通过当前窗口获取
+FOUNDATION_EXTERN CGFloat JGSDisplayScale(void);
+
+/// 当前窗口尺寸（折叠设备折叠/展开、分屏时均为当前实际可用尺寸）
+FOUNDATION_EXTERN CGSize JGSWindowSize(void);
+
+/// 当前界面方向
+/// iOS 13 之后 [UIApplication sharedApplication].statusBarOrientation 已废弃，且折叠设备支持任意窗口尺寸，
+/// 统一通过当前KeyWindow所在场景获取界面方向
+FOUNDATION_EXTERN UIInterfaceOrientation JGSInterfaceOrientation(void);
+FOUNDATION_EXTERN BOOL JGSInterfaceOrientationIsPortrait(void);
+FOUNDATION_EXTERN BOOL JGSInterfaceOrientationIsLandscape(void);
 
 // 常用警告消除宏定义
 #pragma mark - 常用警告消除宏定义

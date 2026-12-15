@@ -100,10 +100,30 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
     [self.textView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(self.tableView.mas_bottom);
         make.height.mas_equalTo(0);
-        make.left.bottom.right.mas_equalTo(self.view);
+        // 分屏模式下右侧视图为全宽绘制，按安全区布局避免内容被左侧列表遮挡
+        make.left.bottom.right.mas_equalTo(self.view.mas_safeAreaLayoutGuide);
     }];
 	
 	self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"清理日志" style:UIBarButtonItemStylePlain target:self action:@selector(clenDebugAreaText:)];
+    [self jg_updateClearLogBarButtonItem];
+}
+
+- (void)jg_updateClearLogBarButtonItem {
+    
+    // 分屏左列宽度有限，文字按钮与版本副标题会挤压标题，紧凑模式改用图标按钮并仅保留主标题
+    BOOL compact = self.jg_detailNavigationController != nil;
+    BOOL isCompactItem = self.navigationItem.rightBarButtonItem.image != nil;
+    if (compact == isCompactItem) {
+        return;
+    }
+    
+    if (compact) {
+        UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"trash"] style:UIBarButtonItemStylePlain target:self action:@selector(clenDebugAreaText:)];
+        item.accessibilityLabel = @"清理日志";
+        self.navigationItem.rightBarButtonItem = item;
+    } else {
+        self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"清理日志" style:UIBarButtonItemStylePlain target:self action:@selector(clenDebugAreaText:)];
+    }
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -125,7 +145,7 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
             break;
     }
 	
-    BOOL isPortrait = UIInterfaceOrientationIsPortrait([UIApplication sharedApplication].statusBarOrientation);
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     [self.textView mas_updateConstraints:^(MASConstraintMaker *make) {
         make.height.mas_equalTo(self.textView.isHidden ? 0 : (isPortrait ? 180 : 120));
     }];
@@ -149,13 +169,24 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
 	}
 	
 	self.navigationItem.titleView = self.subTitle.length > 0 ? self.titleView : self.titleLabel;
+    
+    [self jg_updateClearLogBarButtonItem];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    
+    // 分屏左列由根容器手动挂载，不一定会回调 viewWillAppear:，此处兜底更新导航栏按钮样式
+    [self jg_updateClearLogBarButtonItem];
 }
 
 - (void)viewSafeAreaInsetsDidChange {
     [super viewSafeAreaInsetsDidChange];
     
+    // textView 已相对 safeAreaLayoutGuide 布局，内边距只需保留固定留白，
+    // 再叠加安全区宽度会导致分屏右侧（safeArea.left 为左列宽度）文本被推出可视区域
     UIEdgeInsets inset = self.view.safeAreaInsets;
-    UIEdgeInsets contentInset = UIEdgeInsetsMake(6, inset.left + 16, inset.bottom + 6, inset.right + 16);
+    UIEdgeInsets contentInset = UIEdgeInsetsMake(6, 16, inset.bottom + 6, 16);
     self.textView.contentInset = contentInset;
 }
 
@@ -375,6 +406,32 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
         id (*func)(id, SEL, NSIndexPath *, JGSDemoViewController *) = (void *)imp;
         func(object, rowData.selector, indexPath, self);
     }
+}
+
+#pragma mark - Navigation
+- (void)jg_pushViewController:(UIViewController *)viewController {
+    [self jg_pushViewController:viewController animated:YES];
+}
+
+- (void)jg_pushViewController:(UIViewController *)viewController animated:(BOOL)animated {
+    
+    if (!viewController) {
+        return;
+    }
+    
+    // 分屏模式：功能页面展示在右侧详情导航栈
+    UINavigationController *navigationController = self.jg_detailNavigationController ?: self.navigationController;
+    if (!navigationController) {
+        JGSLog(@"%@ 未处于导航控制器中，无法跳转 %@", NSStringFromClass([self class]), NSStringFromClass([viewController class]));
+        return;
+    }
+    
+    // 右侧详情已展示同类页面时不再重复入栈
+    if (navigationController != self.navigationController && [navigationController.topViewController isKindOfClass:[viewController class]]) {
+        return;
+    }
+    
+    [navigationController pushViewController:viewController animated:animated];
 }
 
 #pragma mark - Console

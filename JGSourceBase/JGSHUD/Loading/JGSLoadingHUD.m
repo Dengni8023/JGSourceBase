@@ -7,6 +7,7 @@
 //
 
 #import "JGSLoadingHUD.h"
+#import "JGSBaseUtils.h"
 
 @implementation JGSLoadingHUD
 
@@ -24,7 +25,7 @@
 }
 
 + (void)showLoadingHUD:(NSString *)message inView:(UIView *)inView {
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showLoadingHUDWithMessage:message];
 }
 
@@ -42,7 +43,7 @@
 }
 
 + (void)showIndicatorLoadingHUD:(NSString *)message inView:(UIView *)inView {
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showLoadingHUDWithType:JGSHUDTypeIndicator message:message];
 }
 
@@ -60,7 +61,7 @@
 }
 
 + (void)showSpinningLoadingHUD:(NSString *)message inView:(UIView *)inView {
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showLoadingHUDWithType:JGSHUDTypeSpinningCircle message:message];
 }
 
@@ -70,7 +71,7 @@
 }
 
 + (void)showLoadingHUD:(JGSHUDType)type message:(NSString *)message inView:(UIView *)inView {
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showLoadingHUDWithType:type message:message];
 }
 
@@ -82,12 +83,12 @@
 }
 
 + (void)hideLoadingInView:(UIView *)inView {
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_hideLoading];
 }
 
 + (void)hideAllLoadingInView:(UIView *)inView {
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_hideAllLoading];
 }
 

@@ -84,20 +84,14 @@
         _titleLabel.text = title;
         
         // 标题居中显示
-        if (@available(iOS 11.0, *)) {
-            
-            CGFloat layoutDefaultLowPriority = UILayoutPriorityDefaultLow - 1;
-            CGFloat layoutDefaultHighPriority = UILayoutPriorityDefaultHigh - 1;
+        CGFloat layoutDefaultLowPriority = UILayoutPriorityDefaultLow - 1;
+        CGFloat layoutDefaultHighPriority = UILayoutPriorityDefaultHigh - 1;
 
-            _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-            [_titleLabel setContentHuggingPriority:layoutDefaultLowPriority forAxis:UILayoutConstraintAxisVertical];
-            [_titleLabel setContentHuggingPriority:layoutDefaultLowPriority forAxis:UILayoutConstraintAxisHorizontal];
-            [_titleLabel setContentCompressionResistancePriority:layoutDefaultHighPriority forAxis:UILayoutConstraintAxisVertical];
-            [_titleLabel setContentCompressionResistancePriority:layoutDefaultHighPriority forAxis:UILayoutConstraintAxisHorizontal];
-        }
-        else {
-            _titleLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        }
+        _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        [_titleLabel setContentHuggingPriority:layoutDefaultLowPriority forAxis:UILayoutConstraintAxisVertical];
+        [_titleLabel setContentHuggingPriority:layoutDefaultLowPriority forAxis:UILayoutConstraintAxisHorizontal];
+        [_titleLabel setContentCompressionResistancePriority:layoutDefaultHighPriority forAxis:UILayoutConstraintAxisVertical];
+        [_titleLabel setContentCompressionResistancePriority:layoutDefaultHighPriority forAxis:UILayoutConstraintAxisHorizontal];
         
         self.customView = _titleLabel;
     }
@@ -122,7 +116,7 @@
 - (instancetype)initWithTitle:(NSString *)title {
     
     // 初始化传入frame，避免自动布局警告
-    self = [super initWithFrame:CGRectMake(0, 0, CGRectGetWidth([UIScreen mainScreen].bounds), JGSKeyboardToolbarHeight)];
+    self = [super initWithFrame:CGRectMake(0, 0, JGSWindowSize().width, JGSKeyboardToolbarHeight)];
     if (self) {
         
         self.title = title;
@@ -140,11 +134,7 @@
     if (_fixedSpaceItem == nil) {
         
         _fixedSpaceItem = [[JGSKeyboardToolbarItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
-        if (@available(iOS 10.0, *)) {
-            _fixedSpaceItem.width = 6;
-        } else {
-            _fixedSpaceItem.width = 20;
-        }
+        _fixedSpaceItem.width = 6;
     }
     
     return _fixedSpaceItem;

@@ -33,6 +33,9 @@
 		D4075BBA2863315D00E4BFEA /* JGSCategoryDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B942863315D00E4BFEA /* JGSCategoryDemoVC.m */; };
 		D4075BBB2863315D00E4BFEA /* JGSReachabilityDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B972863315D00E4BFEA /* JGSReachabilityDemoVC.m */; };
 		D4075BBC2863315D00E4BFEA /* JGSDeviceDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B9B2863315D00E4BFEA /* JGSDeviceDemoVC.m */; };
+		D4B0A1C22E3000000000A001 /* JGSDemoAdaptiveRootViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */; };
+		D4B0A1C22E3000000000A002 /* JGSDemoSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */; };
+		D4B0A1C22E3000000000A003 /* JGSDemoDetailViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */; };
 		D4075BBD2863315D00E4BFEA /* JGSDataStorageDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B9E2863315D00E4BFEA /* JGSDataStorageDemoVC.m */; };
 		D4075BBE2863315D00E4BFEA /* JGSDemoTableData.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075BA22863315D00E4BFEA /* JGSDemoTableData.m */; };
 		D4075BBF2863315D00E4BFEA /* JGSDemoViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075BA32863315D00E4BFEA /* JGSDemoViewController.m */; };
@@ -267,6 +270,12 @@
 		D4075B982863315D00E4BFEA /* JGSReachabilityDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSReachabilityDemoVC.h; sourceTree = "<group>"; };
 		D4075B9A2863315D00E4BFEA /* JGSDeviceDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDeviceDemoVC.h; sourceTree = "<group>"; };
 		D4075B9B2863315D00E4BFEA /* JGSDeviceDemoVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDeviceDemoVC.m; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B001 /* JGSDemoAdaptiveRootViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoAdaptiveRootViewController.h; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoAdaptiveRootViewController.m; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B003 /* JGSDemoSplitViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoSplitViewController.h; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoSplitViewController.m; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B005 /* JGSDemoDetailViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoDetailViewController.h; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoDetailViewController.m; sourceTree = "<group>"; };
 		D4075B9D2863315D00E4BFEA /* JGSDataStorageDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDataStorageDemoVC.h; sourceTree = "<group>"; };
 		D4075B9E2863315D00E4BFEA /* JGSDataStorageDemoVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDataStorageDemoVC.m; sourceTree = "<group>"; };
 		D4075BA02863315D00E4BFEA /* JGSDemoTableData.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoTableData.h; sourceTree = "<group>"; };
@@ -452,6 +461,8 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D4B41BF52ECC4D8700E37ADF /* Dispatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Dispatch;
 			sourceTree = "<group>";
 		};
@@ -570,9 +581,23 @@
 				D4075BA72863315D00E4BFEA /* HUD */,
 				D4075BA42863315D00E4BFEA /* Keyboard */,
 				D4075B962863315D00E4BFEA /* Reachability */,
+				D4B0A1C22E3000000000C001 /* Split */,
 			);
 			name = Classes;
 			path = JGSourceBaseDemo/Classes;
+			sourceTree = "<group>";
+		};
+		D4B0A1C22E3000000000C001 /* Split */ = {
+			isa = PBXGroup;
+			children = (
+				D4B0A1C22E3000000000B001 /* JGSDemoAdaptiveRootViewController.h */,
+				D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */,
+				D4B0A1C22E3000000000B003 /* JGSDemoSplitViewController.h */,
+				D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */,
+				D4B0A1C22E3000000000B005 /* JGSDemoDetailViewController.h */,
+				D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */,
+			);
+			path = Split;
 			sourceTree = "<group>";
 		};
 		D4075B822863315D00E4BFEA /* Encryption */ = {
@@ -1486,6 +1511,9 @@
 				D4075BBD2863315D00E4BFEA /* JGSDataStorageDemoVC.m in Sources */,
 				D4075BB62863315D00E4BFEA /* JGSNSDateDemoVC.m in Sources */,
 				D4214A192942DC0500CEFACB /* SceneDelegate.m in Sources */,
+				D4B0A1C22E3000000000A001 /* JGSDemoAdaptiveRootViewController.m in Sources */,
+				D4B0A1C22E3000000000A002 /* JGSDemoSplitViewController.m in Sources */,
+				D4B0A1C22E3000000000A003 /* JGSDemoDetailViewController.m in Sources */,
 				D4D0369E2885071200BA8FAE /* JGSNSDataDemoVC.m in Sources */,
 				D4075BB52863315D00E4BFEA /* JGSNSObjectDemoVC.m in Sources */,
 				D4075BBF2863315D00E4BFEA /* JGSDemoViewController.m in Sources */,
@@ -1842,7 +1870,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -1902,7 +1930,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;

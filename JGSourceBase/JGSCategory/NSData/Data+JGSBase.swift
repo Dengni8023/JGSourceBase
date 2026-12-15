@@ -8,7 +8,6 @@
 
 import Foundation
 import CryptoKit
-import CommonCrypto
 
 public
 extension Data {
@@ -137,75 +136,20 @@ extension Data {
     // MARK: - HASH
     private func jg_hash(_ type: JGSHASHStringType, _ style: JGSStringCaseStyle) -> String {
         
-        if #available(iOS 13.0, *) {
-            let digest: any Digest = {
-                switch type {
-                case .md5:
-                    return Insecure.MD5.hash(data: self)
-                case .SHA128:
-                    return Insecure.SHA1.hash(data: self)
-                case .SHA256:
-                    return SHA256.hash(data: self)
-                case .SHA384:
-                    return SHA384.hash(data: self)
-                case .SHA512:
-                    return SHA512.hash(data: self)
-                @unknown default:
-                    return SHA512.hash(data: self)
-                }
-            }()
-            
-            let hash = digest.map { String(format: Bool.random() ? "%02hhx" : "%02hhX", $0) }.joined()
-            switch style {
-            case .lowercase:
-                return hash.lowercased()
-            case .uppercase:
-                return hash.uppercased()
-            case .randomCase:
-                return hash
-            @unknown default:
-                return hash
-            }
-        }
-        
-        let digest = {
+        let digest: any Digest = {
             switch type {
             case .md5:
-                var digest = [UInt8](repeating: 0, count: Int(CC_MD5_DIGEST_LENGTH))
-                _ = withUnsafeBytes { bytes in
-                    CC_MD5(bytes.baseAddress, CC_LONG(count), &digest)
-                }
-                return digest
+                return Insecure.MD5.hash(data: self)
             case .SHA128:
-                var digest = [UInt8](repeating: 0, count: Int(CC_SHA1_DIGEST_LENGTH))
-                _ = withUnsafeBytes { bytes in
-                    CC_SHA1(bytes.baseAddress, CC_LONG(count), &digest)
-                }
-                return digest
+                return Insecure.SHA1.hash(data: self)
             case .SHA256:
-                var digest = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
-                _ = withUnsafeBytes { bytes in
-                    CC_SHA256(bytes.baseAddress, CC_LONG(count), &digest)
-                }
-                return digest
+                return SHA256.hash(data: self)
             case .SHA384:
-                var digest = [UInt8](repeating: 0, count: Int(CC_SHA384_DIGEST_LENGTH))
-                _ = withUnsafeBytes { bytes in
-                    CC_SHA384(bytes.baseAddress, CC_LONG(count), &digest)
-                }
-                return digest
+                return SHA384.hash(data: self)
             case .SHA512:
-                var digest = [UInt8](repeating: 0, count: Int(CC_SHA512_DIGEST_LENGTH))
-                _ = withUnsafeBytes { bytes in
-                    CC_SHA512(bytes.baseAddress, CC_LONG(count), &digest)
-                }
-                return digest
+                return SHA512.hash(data: self)
             @unknown default:
-                var digest = [UInt8](repeating: 0, count: Int(CC_SHA512_DIGEST_LENGTH))
-                _ = withUnsafeBytes { bytes in
-                    CC_SHA512(bytes.baseAddress, CC_LONG(count), &digest)
-                }
-                return digest
+                return SHA512.hash(data: self)
             }
         }()
         

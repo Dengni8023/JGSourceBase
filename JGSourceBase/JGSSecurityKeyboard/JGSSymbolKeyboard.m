@@ -217,7 +217,7 @@
     
     // 水平方向：边距 = 间隔 * 0.5
     CGFloat itemWidth = floor(keyboardWidth / maxItemsCnt - itemSpacing);
-    if (UIInterfaceOrientationIsLandscape([UIApplication sharedApplication].statusBarOrientation)) {
+    if (JGSInterfaceOrientationIsLandscape()) {
         // 边距 = 间隔
         itemWidth = floor((keyboardWidth - itemSpacing) / maxItemsCnt - itemSpacing);
     }
@@ -345,7 +345,7 @@
     
     // 水平方向：边距 = 间隔 * 0.5
     CGFloat itemWidth = floor(keyboardWidth / maxItemsCnt - itemSpacing);
-    if (UIInterfaceOrientationIsLandscape([UIApplication sharedApplication].statusBarOrientation)) {
+    if (JGSInterfaceOrientationIsLandscape()) {
         // 边距 = 间隔
         itemWidth = floor((keyboardWidth - itemSpacing) / maxItemsCnt - itemSpacing);
     }

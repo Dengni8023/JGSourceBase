@@ -21,11 +21,27 @@
 #import <net/if.h>
 #import <ifaddrs.h>
 
+#if __has_include(<UIKit/UIHingeInteraction.h>)
+#import <UIKit/UIHingeInteraction.h>
+#endif
+
 #define JGS_IOS_NET_CELLULAR    @"pdp_ip0"
 #define JGS_IOS_NET_WIFI        @"en0"
 #define JGS_IOS_NET_VPN         @"utun0"
 #define JGS_IP_ADDR_IPv4        @"ipv4"
 #define JGS_IP_ADDR_IPv6        @"ipv6"
+
+NSNotificationName const JGSDevicePostureDidChangeNotification = @"JGSDevicePostureDidChangeNotification";
+
+// 折叠设备铰链实时状态
+static JGSDeviceHingeStatus jgs_hingeStatus = JGSDeviceHingeStatusUnknown;
+static CGFloat jgs_hingeAngle = 0;
+static BOOL jgs_hingeDetected = NO;
+static id jgs_hingeInteraction = nil;
+static __weak UIWindow *jgs_hingeWindow = nil;
+static BOOL jgs_postureObserving = NO;
+static JGSDevicePosture jgs_lastPosture = JGSDevicePostureUnknown;
+static CGSize jgs_lastWindowSize = {0, 0};
 
 @implementation JGSDevice
 
@@ -179,45 +195,36 @@
 #pragma mark - Device
 + (NSDictionary<NSString *,id> *)deviceInfo {
     
-    static NSDictionary *deviceInfo = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        BOOL isFullScreen = [self isFullScreen];
-        UIEdgeInsets insets = [self safeAreaInsets];
-        deviceInfo = @{
-            @"device": @{
-                @"id": [self deviceId],
-            },
-            @"edgeInsets": @{
-                @"top": @(isFullScreen ? MAX(MAX(insets.top, insets.bottom), MAX(insets.left, insets.right)) : 20),
-                @"left": @(0),
-                @"bottom": @(isFullScreen ? 34 : 0),
-                @"right": @(0),
-            },
-            @"constant": @{
-                @"navigationBarHeight": @(44),
-                @"tabBarHeight": @(49),
-            },
-        };
-    });
-    
-    return deviceInfo;
+    // 折叠设备折叠/展开时安全区、窗口尺寸均会变化，此处不再做单例缓存
+    UIEdgeInsets insets = [self safeAreaInsets];
+    return @{
+        @"device": @{
+            @"id": [self deviceId],
+        },
+        @"edgeInsets": @{
+            @"top": @(insets.top),
+            @"left": @(insets.left),
+            @"bottom": @(insets.bottom),
+            @"right": @(insets.right),
+        },
+        @"constant": @{
+            @"navigationBarHeight": @(44),
+            @"tabBarHeight": @(49),
+        },
+        @"foldable": @([self isFoldableDevice]),
+        @"posture": [self postureString],
+        @"windowSize": NSStringFromCGSize(JGSKeyWindow().bounds.size),
+    };
 }
 
 + (UIEdgeInsets)safeAreaInsets {
     
-    static UIEdgeInsets instance;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        
-        if (@available(iOS 11.0, *)) {
-            // keyWindow有时候会获取不到
-            instance = [UIApplication sharedApplication].windows.firstObject.safeAreaInsets;
-        } else {
-            instance = UIEdgeInsetsZero;
-        }
-    });
-    return instance;
+    // 折叠设备折叠/展开、旋转后安全区变化，每次实时获取
+    UIWindow *window = JGSKeyWindow();
+    if (!window) {
+        return UIEdgeInsetsZero;
+    }
+    return window.safeAreaInsets;
 }
 
 + (NSString *)idfa {
@@ -237,18 +244,16 @@
         deviceIDFA = [[[ASIdentifierManager sharedManager] advertisingIdentifier] UUIDString];
         
         // iOS14获取idfa需要申请权限，否则其他系统权限发生变化时，获取的idfa也会变化
-        if (@available(iOS 14.0, *)) {
-            // Privacy - Tracking Usage Description
-            NSString *trackDes = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"NSUserTrackingUsageDescription"];
-            if (trackDes.length > 0 && [ATTrackingManager trackingAuthorizationStatus] == ATTrackingManagerAuthorizationStatusNotDetermined) {
-                dispatch_semaphore_t semaphore = dispatch_semaphore_create(0); // 创建信号量
-                // iOS 15及以后在applicationDidBecomeActive之前，request弹窗不显示
-                [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
-                    deviceIDFA = [[[ASIdentifierManager sharedManager] advertisingIdentifier] UUIDString];
-                    dispatch_semaphore_signal(semaphore); // 发送信号
-                }];
-                dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);  // 等待
-            }
+        // Privacy - Tracking Usage Description
+        NSString *trackDes = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"NSUserTrackingUsageDescription"];
+        if (trackDes.length > 0 && [ATTrackingManager trackingAuthorizationStatus] == ATTrackingManagerAuthorizationStatusNotDetermined) {
+            dispatch_semaphore_t semaphore = dispatch_semaphore_create(0); // 创建信号量
+            // iOS 15及以后在applicationDidBecomeActive之前，request弹窗不显示
+            [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
+                deviceIDFA = [[[ASIdentifierManager sharedManager] advertisingIdentifier] UUIDString];
+                dispatch_semaphore_signal(semaphore); // 发送信号
+            }];
+            dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);  // 等待
         }
         
         if ([deviceIDFA hasPrefix:@"00000000"]) {
@@ -259,13 +264,11 @@
     });
     
     if (deviceIDFA.length == 0) {
-        if (@available(iOS 14.0, *)) {
-            NSString *trackDes = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"NSUserTrackingUsageDescription"];
-            if (trackDes.length > 0 && [ATTrackingManager trackingAuthorizationStatus] == ATTrackingManagerAuthorizationStatusNotDetermined) {
-                // idfa无效时保证下次能够再次进入request弹窗逻辑
-                // 因iOS 15及以后在applicationDidBecomeActive之前，request弹窗不显示
-                onceToken = 0;
-            }
+        NSString *trackDes = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"NSUserTrackingUsageDescription"];
+        if (trackDes.length > 0 && [ATTrackingManager trackingAuthorizationStatus] == ATTrackingManagerAuthorizationStatusNotDetermined) {
+            // idfa无效时保证下次能够再次进入request弹窗逻辑
+            // 因iOS 15及以后在applicationDidBecomeActive之前，request弹窗不显示
+            onceToken = 0;
         }
     }
     
@@ -353,6 +356,29 @@
     return machine;
 }
 
++ (NSString *)deviceMachineIdentifier {
+    
+    static NSString *identifier = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        
+        // 模拟器: 系统通过环境变量提供被模拟机型的真实标识（如 iPhone19,4）
+        NSString *simulatorIdentifier = [NSProcessInfo processInfo].environment[@"SIMULATOR_MODEL_IDENTIFIER"];
+        if (simulatorIdentifier.length > 0) {
+            identifier = simulatorIdentifier;
+            return;
+        }
+        
+        // 真机: uname().machine 即为机型标识
+        struct utsname systemInfo;
+        uname( &systemInfo );
+        
+        identifier = [NSString stringWithCString:systemInfo.machine encoding:NSUTF8StringEncoding];
+    });
+    
+    return identifier ?: @"";
+}
+
 + (NSDictionary<NSString *, NSString *> *)decryptedJGSDeviceListFile:(NSData *)fileData fileName:(NSString *)fileName {
     
     if (fileData.length == 0) {
@@ -397,7 +423,7 @@
         NSDictionary *deviceNamesByCode = [self decryptedJGSDeviceListFile:jsonData fileName:fileName];
         
         // 当前运行设备信息，参考 JGSiOSDeviceList.json
-        NSDictionary *deviceInfo = [deviceNamesByCode isKindOfClass:[NSDictionary class]] ? [deviceNamesByCode objectForKey:[self deviceMachine]] : nil;
+        NSDictionary *deviceInfo = [deviceNamesByCode isKindOfClass:[NSDictionary class]] ? [deviceNamesByCode objectForKey:[self deviceMachineIdentifier]] : nil;
         instance = [deviceInfo isKindOfClass:[NSDictionary class]] ? deviceInfo : nil;
         JGSPrivateLog(@"device info: %@", instance);
     });
@@ -469,14 +495,9 @@
 
 + (BOOL)isFullScreen {
     
-    static BOOL isFull = NO;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        
-        UIEdgeInsets insets = [self safeAreaInsets];
-        isFull = ((insets.top > 0 && insets.bottom > 0) || (insets.left > 0 && insets.right > 0));
-    });
-    return isFull;
+    // 折叠设备折叠/展开时安全区变化，不做缓存
+    UIEdgeInsets insets = [self safeAreaInsets];
+    return ((insets.top > 0 && insets.bottom > 0) || (insets.left > 0 && insets.right > 0));
 }
 
 + (BOOL)systemVersionBelow:(NSString *)cmp {
@@ -504,6 +525,183 @@
         BOOL result = ([[[UIDevice currentDevice] systemVersion] compare:cmp options:NSNumericSearch] == NSOrderedAscending);
         return result;
     }
+}
+
+#pragma mark - 折叠设备（iPhone Duo）
++ (BOOL)isHingeAvailable {
+    
+    // 仅 iPhone（含折叠设备 iPhone Duo），iPad 多窗口、visionOS 不在此列
+    if ([UIDevice currentDevice].userInterfaceIdiom != UIUserInterfaceIdiomPhone) {
+        return NO;
+    }
+    
+#if __has_include(<UIKit/UIHingeInteraction.h>)
+    if (@available(iOS 27.1, *)) {
+        // iOS 27.1 起系统提供铰链状态接口，具体设备是否带铰链需以回调的 hinge 对象为准
+        return NSClassFromString(@"UIHingeInteraction") != nil;
+    }
+#endif
+    return NO;
+}
+
++ (BOOL)isFoldableDevice {
+    
+    // 系统仅在实际支持铰链的设备上回调有效 hinge 对象
+    return [self isHingeAvailable] && jgs_hingeDetected;
+}
+
++ (JGSDevicePosture)currentPosture {
+    
+    if (![self isFoldableDevice]) {
+        return JGSDevicePostureUnknown;
+    }
+    
+    // 铰链闭合即折叠态，与外屏尺寸、方向无关
+    if (jgs_hingeStatus == JGSDeviceHingeStatusClosed) {
+        return JGSDevicePostureFolded;
+    }
+    
+    // 展开态（含半展开悬停态）：按当前窗口尺寸判断横竖屏
+    CGSize size = JGSKeyWindow().bounds.size;
+    if (size.width <= 0 || size.height <= 0) {
+        return JGSInterfaceOrientationIsLandscape() ? JGSDevicePostureExpandedLandscape : JGSDevicePostureExpandedPortrait;
+    }
+    return size.width > size.height ? JGSDevicePostureExpandedLandscape : JGSDevicePostureExpandedPortrait;
+}
+
++ (JGSDeviceHingeStatus)currentHingeStatus {
+    return jgs_hingeStatus;
+}
+
++ (CGFloat)currentHingeAngle {
+    return jgs_hingeAngle;
+}
+
++ (NSString *)postureString {
+    
+    switch ([self currentPosture]) {
+        case JGSDevicePostureFolded:
+            return @"Folded";
+            
+        case JGSDevicePostureExpandedPortrait:
+            return @"ExpandedPortrait";
+            
+        case JGSDevicePostureExpandedLandscape:
+            return @"ExpandedLandscape";
+            
+        default:
+            return @"Unknown";
+    }
+}
+
+static void JGSDeviceNotifyPostureIfNeeded(BOOL force) {
+    
+    JGSDevicePosture posture = [JGSDevice currentPosture];
+    CGSize size = JGSKeyWindow().bounds.size;
+    
+    BOOL changed = force || posture != jgs_lastPosture || !CGSizeEqualToSize(size, jgs_lastWindowSize);
+    jgs_lastPosture = posture;
+    jgs_lastWindowSize = size;
+    if (!changed) {
+        return;
+    }
+    
+    NSDictionary *userInfo = @{
+        @"posture": @(posture),
+        @"hingeStatus": @(jgs_hingeStatus),
+        @"hingeAngle": @(jgs_hingeAngle),
+    };
+    [[NSNotificationCenter defaultCenter] postNotificationName:JGSDevicePostureDidChangeNotification object:nil userInfo:userInfo];
+}
+
++ (void)startObservingPostureChanges {
+    
+    if (!jgs_postureObserving) {
+        jgs_postureObserving = YES;
+        [[UIDevice currentDevice] beginGeneratingDeviceOrientationNotifications];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(jg_applicationDidBecomeActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(jg_deviceOrientationDidChange:) name:UIDeviceOrientationDidChangeNotification object:nil];
+    }
+    
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_1 && __has_include(<UIKit/UIHingeInteraction.h>)
+    if (@available(iOS 27.1, *)) {
+        if ([self isHingeAvailable]) {
+            
+            // 窗口可能尚未创建，或KeyWindow发生切换，此处做挂载与重新挂载处理
+            UIWindow *window = JGSKeyWindow();
+            if (!window || (jgs_hingeInteraction && jgs_hingeWindow == window)) {
+                return;
+            }
+            
+            if (jgs_hingeInteraction && jgs_hingeWindow) {
+                [jgs_hingeWindow removeInteraction:jgs_hingeInteraction];
+            }
+            
+            jgs_hingeInteraction = [[UIHingeInteraction alloc] initWithUpdateHandler:^(UIHingeInteraction * _Nonnull interaction, UIHingeInteractionUpdate * _Nonnull update) {
+                
+                UIHinge *hinge = update.hinge;
+                if (hinge) {
+                    jgs_hingeDetected = YES;
+                    jgs_hingeStatus = (JGSDeviceHingeStatus)hinge.status;
+                    jgs_hingeAngle = hinge.angle;
+                } else {
+                    // 离开提供铰链状态的视图层级
+                    jgs_hingeStatus = JGSDeviceHingeStatusUnknown;
+                    jgs_hingeAngle = 0;
+                }
+                
+                JGSPrivateLog(@"hinge status: %@, angle: %@", @(jgs_hingeStatus), @(jgs_hingeAngle));
+                JGSDeviceNotifyPostureIfNeeded(NO);
+            }];
+            [window addInteraction:jgs_hingeInteraction];
+            jgs_hingeWindow = window;
+        }
+    }
+#endif
+    
+    // 非折叠设备仅监听窗口尺寸/方向变化，用于姿态通知
+    JGSDeviceNotifyPostureIfNeeded(YES);
+}
+
++ (void)stopObservingPostureChanges {
+    
+    if (jgs_postureObserving) {
+        jgs_postureObserving = NO;
+        [[NSNotificationCenter defaultCenter] removeObserver:self name:UIApplicationDidBecomeActiveNotification object:nil];
+        [[NSNotificationCenter defaultCenter] removeObserver:self name:UIDeviceOrientationDidChangeNotification object:nil];
+        [[UIDevice currentDevice] endGeneratingDeviceOrientationNotifications];
+    }
+    
+#if __has_include(<UIKit/UIHingeInteraction.h>)
+    if (@available(iOS 27.1, *)) {
+        if (jgs_hingeInteraction && jgs_hingeWindow) {
+            [jgs_hingeWindow removeInteraction:jgs_hingeInteraction];
+        }
+        jgs_hingeInteraction = nil;
+    }
+#endif
+    
+    jgs_hingeWindow = nil;
+    jgs_hingeDetected = NO;
+    jgs_hingeStatus = JGSDeviceHingeStatusUnknown;
+    jgs_hingeAngle = 0;
+    jgs_lastPosture = JGSDevicePostureUnknown;
+    jgs_lastWindowSize = CGSizeZero;
+}
+
++ (void)jg_applicationDidBecomeActive:(NSNotification *)noti {
+    
+    // 场景/窗口切换后重新挂载铰链监听
+    [self startObservingPostureChanges];
+    JGSDeviceNotifyPostureIfNeeded(NO);
+}
+
++ (void)jg_deviceOrientationDidChange:(NSNotification *)noti {
+    
+    // 折叠/展开、旋转后延迟一帧获取，等待窗口尺寸更新完成
+    dispatch_async(dispatch_get_main_queue(), ^{
+        JGSDeviceNotifyPostureIfNeeded(NO);
+    });
 }
 
 #pragma mark - NetworkStatus

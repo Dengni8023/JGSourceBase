@@ -8,6 +8,7 @@
 
 #import "SceneDelegate.h"
 #import "ViewController.h"
+#import "JGSDemoAdaptiveRootViewController.h"
 @import JGSourceBase;
 
 @interface SceneDelegate ()
@@ -26,14 +27,40 @@
     if (windowScene) {
         
         self.window = [[UIWindow alloc] initWithWindowScene:windowScene];
-        self.window.frame = windowScene.screen.bounds;
+        // 折叠设备折叠/展开、分屏时窗口尺寸均会变化，使用场景坐标空间尺寸初始化
+        self.window.frame = windowScene.coordinateSpace.bounds;
         
-        ViewController *vcT = [[ViewController alloc] init];
-        JGSDemoNavigationController *nav = [[JGSDemoNavigationController alloc] initWithRootViewController:vcT];
-        self.window.rootViewController = nav;
+        // 根容器按设备姿态自适应：折叠态、展开态竖屏、直板机为单栏，展开态横屏为左右分屏
+        JGSDemoAdaptiveRootViewController *rootViewController = [[JGSDemoAdaptiveRootViewController alloc] initWithListViewControllerFactory:^UIViewController * _Nonnull {
+            return [[ViewController alloc] init];
+        }];
+        self.window.rootViewController = rootViewController;
         [self.window makeKeyAndVisible];
+        
+        // 开始监听铰链状态，折叠/展开、旋转时更新布局
+        [JGSDevice startObservingPostureChanges];
     }
 }
+
+- (void)windowScene:(UIWindowScene *)windowScene didUpdateEffectiveGeometry:(UIWindowSceneGeometry *)previousEffectiveGeometry API_AVAILABLE(ios(26.0)) {
+    
+    JGSLog(@"effective geometry: %@, posture: %@", NSStringFromCGRect(windowScene.effectiveGeometry.coordinateSpace.bounds), [JGSDevice postureString]);
+    
+    if ([self.window.rootViewController isKindOfClass:[JGSDemoAdaptiveRootViewController class]]) {
+        [(JGSDemoAdaptiveRootViewController *)self.window.rootViewController refreshLayoutAnimated:YES];
+    }
+}
+
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_0
+- (UIInterfaceOrientationMask)supportedInterfaceOrientationsForWindowScene:(UIWindowScene *)windowScene API_AVAILABLE(ios(27.0)) {
+    
+    // 折叠设备折叠态、展开态均需支持横竖屏切换（展开态横屏进入分屏布局），保持与 Info.plist 一致
+    if ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        return UIInterfaceOrientationMaskAll;
+    }
+    return UIInterfaceOrientationMaskAllButUpsideDown;
+}
+#endif
 
 
 - (void)sceneDidDisconnect:(UIScene *)scene {

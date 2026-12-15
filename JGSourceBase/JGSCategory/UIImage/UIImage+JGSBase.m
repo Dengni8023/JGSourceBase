@@ -25,7 +25,7 @@ CGFloat JGSDegreesToRadians(CGFloat degrees) { return degrees * M_PI / 180.f; }
     CGFloat width = MAX(1, size.width);
     CGFloat height = MAX(1, size.height);
     CGRect rect = CGRectMake(0, 0, width, height);
-    UIGraphicsBeginImageContextWithOptions(rect.size, NO, [UIScreen mainScreen].scale);
+    UIGraphicsBeginImageContextWithOptions(rect.size, NO, JGSDeviceScale);
     CGContextRef context = UIGraphicsGetCurrentContext();
     CGContextSetFillColorWithColor(context, [color CGColor]);
     CGContextFillRect(context, rect);
@@ -301,7 +301,7 @@ CGFloat JGSDegreesToRadians(CGFloat degrees) { return degrees * M_PI / 180.f; }
     
     CGRect clipRect = CGRectMake(0, 0, newWidth, newHeight);
     
-    UIGraphicsBeginImageContextWithOptions(clipRect.size, NO, [UIScreen mainScreen].scale);
+    UIGraphicsBeginImageContextWithOptions(clipRect.size, NO, JGSDeviceScale);
     [self drawInRect:clipRect];
     UIImage *newImg = UIGraphicsGetImageFromCurrentImageContext();
     UIGraphicsEndImageContext();
@@ -405,7 +405,7 @@ CGFloat JGSDegreesToRadians(CGFloat degrees) { return degrees * M_PI / 180.f; }
     
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     // REV @sp 最后一个参数可能有问题
-    CGContextRef ctx = CGBitmapContextCreate(pixelsData, width, height, 8, width * 4, space, kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
+    CGContextRef ctx = CGBitmapContextCreate(pixelsData, width, height, 8, width * 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
     CGImageRef cgImg = CGBitmapContextCreateImage(ctx);
     CGContextRelease(ctx);
     CGColorSpaceRelease(space);
@@ -435,7 +435,7 @@ CGFloat JGSDegreesToRadians(CGFloat degrees) { return degrees * M_PI / 180.f; }
     CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
     
     // Create a bitmap graphics context with the sample buffer data
-    CGContextRef context = CGBitmapContextCreate(baseAddress, width, height, 8, bytesPerRow, colorSpace, kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst);
+    CGContextRef context = CGBitmapContextCreate(baseAddress, width, height, 8, bytesPerRow, colorSpace, (CGBitmapInfo)kCGBitmapByteOrder32Little | (CGBitmapInfo)kCGImageAlphaPremultipliedFirst);
     // Create a Quartz image from the pixel data in the bitmap graphics context
     CGImageRef quartzImage = CGBitmapContextCreateImage(context);
     // Unlock the pixel buffer
@@ -467,7 +467,7 @@ CGFloat JGSDegreesToRadians(CGFloat degrees) { return degrees * M_PI / 180.f; }
     
     CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
     // REV @sp 最后一个参数可能有问题
-    CGContextRef context = CGBitmapContextCreate(orgPixel, pixWidth, pixHeight, bitsPerComponent, bytesPerRow, colorSpace, kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
+    CGContextRef context = CGBitmapContextCreate(orgPixel, pixWidth, pixHeight, bitsPerComponent, bytesPerRow, colorSpace, (CGBitmapInfo)kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
     CGContextDrawImage(context, CGRectMake(0, 0, pixWidth, pixHeight), self.CGImage);
     CGContextRelease(context);
     CGColorSpaceRelease(colorSpace);

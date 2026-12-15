@@ -1,95 +1,263 @@
 <!--
  * @Author: 梅继高
  * @Date: 2021-01-12 21:25:08
- * @LastEditTime: 2023-03-13 21:33:25
- * @LastEditors: 梅继高
+ * @LastEditTime: 2026-12-13 21:45:00
+ * @LastEditors: Dengni8023
  * @Description: README.md
  * @FilePath: /JGSourceBase/README.md
 -->
 # JGSourceBase
 
-JGSourceCode通用功能模块：iOS项目常用功能（UIAlertController、Reachability、Loading-HUD、Toast-HUD）；自定义安全键盘。
+`JGSourceCode` 通用功能模块：`iOS` 项目常用功能（`UIAlertController`、`Reachability`、`Loading-HUD`、`Toast-HUD`、设备信息与折叠适配、钥匙串与`UserDefaults`、加解密、`JSON` 转换、应用完整性校验）；自定义安全键盘。
 
-功能包括：
+## 环境要求
 
-#### Base - 通用定义、功能模块、iOS项目常用功能
+| 项目 | 要求 |
+| --- | --- |
+| `iOS` 最低支持版本 | `iOS 15.0`（`JGSourceBase.h` 中通过 `__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__` 编译期校验，低于该版本直接 `#error`） |
+| `Xcode` / SDK | `Xcode 26.0+`（`iOS 26 SDK` 起；`__IPHONE_OS_VERSION_MAX_ALLOWED` 编译期校验，低于该版本直接 `#error`） |
+| 高版本适配 | `Xcode 27` / `iOS 27` / 折叠设备（`iPhone Duo`）相关代码全部通过条件编译隔离，`Xcode 26` 下自动降级编译；部署版本不区分 `Xcode` 版本，统一为 `iOS 15.0` |
+| `CocoaPods` | `>= 1.10` |
+| 语言 | `Objective-C` / `Swift` 混编（纯 `OC` 工程需配置 `Bridging-Header`，见下文） |
 
->
-1. 常用宏定义、常用警告消除、SwizzledMethod的严谨实现
-2. 通用日志控制功能
-3. 字符串、URL常用方法
-4. Block循环引用常用定义weak、strong快捷处理
-5. NSDictionary便捷取指定类型值方法
-6. NSJSONSerialization便捷方法封装
-7. UIColor便捷方法封装
-	
-#### AlertController - 系统UIAlertController便捷方法封装(原项目：JGActionSheetAlert/JGAlertController)
+> `1.4.7` 起最低支持版本保持 `iOS 15.0`，最低支持 `Xcode 26.0+`（`Xcode 27` / `iOS 27` / `iPhone Duo` 适配经条件编译隔离），并按 `iOS 27` SDK 清理了全部已废弃`API`；高版本能力通过 `__IPHONE_OS_VERSION_MAX_ALLOWED`、`__has_include` 编译期条件编译与运行时 `@available` 隔离，`Xcode 26` 下自动降级编译（详见 [CHANGELOG](JGSourceBase/JGSourceBase.docc/CHANGELOG.md)）。
 
-	原项目：JGActionSheetAlert => https://github.com/dengni8023/JGActionSheetAlert.git
-	原项目：JGAlertController => https://github.com/dengni8023/JGAlertController.git
+## 功能模块
 
->
-1. UIAlertController便捷方法封装
-	
-#### Reachability - 网络状态监听(原项目：JGNetworkReachability)
+### Base - 通用定义、功能模块、`iOS` 项目常用功能
 
-	原项目：JGNetworkReachability => https://github.com/dengni8023/JGNetworkReachability.git
+1. 常用宏定义、常用警告消除、`SwizzledMethod` 的严谨实现
+2. 通用日志控制功能（`JGSLog`，可配置日志模式、级别、是否使用 `NSLog`、单条长度限制与截断方式）
+3. 字符串、`URL` 常用方法
+4. `Block` 循环引用常用定义 `weak`、`strong` 快捷处理
+5. `NSDictionary` 便捷取指定类型值方法
+6. `NSJSONSerialization` 便捷方法封装
+7. `UIColor` 便捷方法封装
+8. 窗口、屏幕相关安全取值接口（`JGSKeyWindow()`、`JGSDisplayScale()`、`JGSWindowSize()`、`JGSInterfaceOrientation()`），替代 `UIScreen.mainScreen`、`keyWindow`、`statusBarOrientation` 等在多场景（分屏、折叠、多窗口）下不准确的`API`
+9. 文件工具（`JGSFileUtils`）
 
->
+### Category - 系统类便捷分类
+
+`NSArray`、`NSData`、`NSDate`、`NSDictionary`、`NSNumber`、`NSObject`、`NSSet`、`NSString`、`NSURL`、`UIAlertController`、`UIApplication`、`UIColor`、`UIImage`、`DispatchQueue` 等常用扩展。
+
+### DataStorage - 本地数据存储
+
+1. `Keychain` 便捷读写封装：保存、读取、删除（`JGSKeychainUtils`）
+2. `UserDefaults` 统一入口（`JGSUserDefaults`，`NSUserDefaults` 子类，便于业务统一标识与按需扩展）
+
+### Device - 设备信息与折叠设备适配
+
+1. 设备型号、系统版本、屏幕尺寸、安全区、是否全面屏、越狱检测等基础信息
+2. 设备型号映射基于本地资源文件（`JGSiOSDeviceList.json` 及其加密产物 `JGSiOSDeviceList.json.sec`），支持在线更新
+3. 设备标识：`deviceMachine`（`iPhone19,4` 形式）、`deviceMachineIdentifier`（模拟器取 `SIMULATOR_MODEL_IDENTIFIER`，真机取 `uname().machine`）
+4. **折叠设备（`iPhone Duo`）能力**：`isFoldableDevice`、`isHingeAvailable`、`currentPosture`、`currentHingeStatus`、`currentHingeAngle`、`postureString`
+5. 折叠/展开/旋转/窗口尺寸变化监听：`startObservingPostureChanges`、`stopObservingPostureChanges`，变化时发送 `JGSDevicePostureDidChangeNotification`
+6. 设备信息、安全区、全面屏、键盘尺寸等不再单例缓存，折叠/展开后实时更新
+
+### Encryption - 加解密
+
+1. `AES` 加解密（`JGSAESEncryption`）：`Data`、`String`、文件，支持 `AES-128` / `AES-256`
+2. `RSA` 加解密（`JGSRSAEncryption`）
+3. 文件 `Hash`（`SHA256`，`MD5` / `SHA128` 已标记废弃）与 `Base64` 编解码（`JGSEncryption`）
+
+### HUD - `Loading-HUD`、`Toast-HUD` 显示
+
+1. 显示 `Loading HUD` 方法封装
+2. 显示 `Toast HUD` 方法封装
+
+### IntegrityCheck - 应用完整性校验（资源文件校验）
+
+1. 打包阶段脚本自动记录 `.app` 包内资源文件 `SHA256` 与 `Info.plist` 内容
+2. 运行阶段异步比对，识别资源替换、配置篡改、重打包
+3. 支持五类黑白名单配置，适配应用商店重签名场景
+
+详见 [使用手册](JGSourceBase/JGSIntegrityCheck/README.md)。
+
+### JSON - `JSON` 与模型互转（`Swift`）
+
+`JGSJSON` 提供轻量 `JSON` 解析与模型互转：内置基础类型（数值、`Bool`、`String`、`URL`、集合、可选值）、`NS` 桥接类型（`NSString`、`NSNumber`、`NSArray`、`NSDictionary` 等）转换，并支持 `RawRepresentable`、`Comparable`、`Measurable`、`JGSTransformable` 等自定义类型按需接入。
+
+### Reachability - 网络状态监听
+
 1. 网络状态获取、监听，支持多监听者
-	
-#### HUD - Loading-HUD、Toast-HUD显示
 
->
-1. 显示Loading HUD方法封装
-2. 显示Toast HUD方法封装
+### SecurityKeyboard - 自定义安全键盘
 
-#### SecurityKeyboard - 自定义安全键盘
-
->
 1. 字母键盘支持单字母大小写切换、选中大写
 2. 符号键盘支持与数字混合展示，支持全角、半角字符
 3. 数字键盘支持随机/非随机
+4. 输入内容内存加密存储（整体 `AES` 加密或逐字符加密），禁止复制、粘贴
+
+详见 [设计说明](JGSourceBase/JGSSecurityKeyboard/README.md)。
+
+## 目录结构
+
+```
+JGSourceBase
+├── JGSourceBase              # 库源码
+│   ├── JGSBase               # 基础定义、日志、文件、窗口工具
+│   ├── JGSCategory           # 系统类分类
+│   ├── JGSDataStorage        # UserDefaults / Keychain
+│   ├── JGSDevice             # 设备信息、折叠设备适配（含设备清单资源）
+│   ├── JGSEncryption         # AES / RSA / Hash
+│   ├── JGSHUD                # Loading / Toast
+│   ├── JGSIntegrityCheck     # 应用完整性校验（含打包脚本、文档）
+│   ├── JGSJSON               # JSON 转换
+│   ├── JGSReachability       # 网络状态
+│   ├── JGSSecurityKeyboard   # 自定义安全键盘（含设计文档）
+│   ├── JGSourceBase.docc     # DocC 文档（README、CHANGELOG、LICENSE）
+│   └── JGSourceBase.h        # 库总头文件
+├── JGSourceBaseDemo          # 示例工程
+├── JGCommandLine             # 设备清单维护等命令行工具
+├── JGSScripts                # 构建脚本（完整性校验、隐私 API 扫描等）
+├── JGSourceBase.bundle       # 资源 Bundle
+└── JGSourceBase.podspec      # Pod 配置
+```
 
 ## 使用方法
 
-##### 基础功能模块、UIAlertController便捷封装功能
+### `Podfile` 引入
 
-	pod 'JGSourceBase'
+```ruby
+# 方式一：全量引入（podspec 未指定 default_subspecs，默认安装全部 subspec）
+pod 'JGSourceBase'
 
-##### 网络状态监听模块
+# 方式二：按需引入，只装用到的模块
+pod 'JGSourceBase/Base'                # 基础宏、日志、窗口/屏幕工具
+pod 'JGSourceBase/Category'            # 系统类分类（依赖 Base、JSON）
+pod 'JGSourceBase/DataStorage'         # UserDefaults、Keychain
+pod 'JGSourceBase/Device'              # 设备信息、折叠设备适配
+pod 'JGSourceBase/Encryption'          # AES、RSA、Hash
+pod 'JGSourceBase/HUD'                 # Loading、Toast（依赖 MBProgressHUD）
+pod 'JGSourceBase/IntegrityCheck'      # 应用完整性校验
+pod 'JGSourceBase/JSON'                # JSON 转换
+pod 'JGSourceBase/Reachability'        # 网络状态监听
+pod 'JGSourceBase/SecurityKeyboard'    # 自定义安全键盘
+```
 
-	pod 'JGSourceBase/Reachability'
+可用 `subspec`：`Base`、`Category`、`DataStorage`、`Device`、`Encryption`、`HUD`、`IntegrityCheck`、`JSON`、`Reachability`、`SecurityKeyboard`。
 
-##### HUD（Loading、Toast）功能
+`subspec` 间依赖（`pod` 自动解析，无需重复声明）：`Category` → `Base` + `JSON`；`Encryption` → `Category`；`DataStorage` → `Encryption`；`Device` → `Category` + `Reachability`；`HUD` → `Category`（+ `MBProgressHUD >= 1.2.0`）；`IntegrityCheck` → `Encryption`；`SecurityKeyboard` → `Category`。
 
-	pod 'JGSourceBase/HUD'
-    
-##### 自定义安全键盘
+### `Podfile` 引入 `subspec` 注意事项
 
-	pod 'JGSourceBase/SecurityKeyboard'
+```ruby
+# 只引入指定模块（推荐方式，按需安装）
+pod 'JGSourceBase', :subspecs => ['Base', 'Category', 'HUD']
+# 等价写法
+pod 'JGSourceBase/Base'
+pod 'JGSourceBase/Category'
+pod 'JGSourceBase/HUD'
+```
 
+1. 只指定部分 `subspec` 时，`pod` 仅安装所选模块及其依赖；库总头文件 `JGSourceBase.h` 属于 `Base`，而所有模块最终都依赖 `Base`（经 `Category`），因此 `#import <JGSourceBase/JGSourceBase.h>` 仍可用，未安装模块的头文件会通过 `__has_include` 自动跳过
+2. `JGSourceBase.bundle` 中的 `JGSiOSDeviceList.json.sec`、`JGSIntegrityCheckRecordResourcesHash.sh` 会随 `Base` 一起打包，构建脚本 `RemoveUnInstalledJGSResource` 会在未安装 `Device` / `IntegrityCheck` 时自动移除对应资源，避免冗余
+3. 未指定 `subspec` 的 `pod 'JGSourceBase'` 会安装全部模块（含 `MBProgressHUD` 依赖），仅需基础功能时建议显式指定 `subspec`
 
-## Podfile引入subpec注意事项
+### 源码 / `Framework` 引入
 
-	# 以下两种方式因直接使用 subspec ，未引入 JGSourceBase ，JGSourceBase.h文件不会引入
-	pod 'JGSourceBase', :subspecs => ['HUD/LoadingHUD']
-	pod 'JGSourceBase/HUD/LoadingHUD'
-	
-	# 一般方式
-	pod 'JGSourceBase' # 默认安装基础subspec
-	pod 'JGSourceBase/HUD/LoadingHUD'
+将 `JGSourceBase` 目录整体拖入工程，或自行打包 `Framework`，同时需保证 `JGSourceBase.bundle` 资源随包发布（设备型号映射、完整性校验脚本等资源位于该 `Bundle` 内）。
 
-# 仓库开源地址
+## 折叠设备（`iPhone Duo`）适配
+
+`iOS 27.1` 起系统提供铰链能力（`UIHingeInteraction` / `UIHingeStatus`），库内以 `__has_include(<UIKit/UIHingeInteraction.h>)` + `@available` 双重保护接入，低版本系统、非折叠设备上自动降级，业务侧无需判断设备类型。
+
+```objc
+#import <JGSourceBase/JGSourceBase.h>
+
+// 1. 启动时开启姿态监听
+[JGSDevice startObservingPostureChanges];
+
+// 2. 监听姿态变化
+[[NSNotificationCenter defaultCenter] addObserver:self
+                                         selector:@selector(devicePostureDidChange:)
+                                             name:JGSDevicePostureDidChangeNotification
+                                           object:nil];
+
+// 3. 按姿态调整 UI
+- (void)devicePostureDidChange:(NSNotification *)notification {
+    // 非折叠设备（直板机、iPad）恒为 JGSDevicePostureUnknown
+    switch ([JGSDevice currentPosture]) {
+        case JGSDevicePostureFolded:            // 折叠态（外屏）
+        case JGSDevicePostureExpandedPortrait:  // 展开态竖屏（内屏）
+            break; // 沿用单栏（直板机）UI
+        case JGSDevicePostureExpandedLandscape: // 展开态横屏（内屏）
+            break; // 使用 UISplitViewController 左右分屏
+        case JGSDevicePostureUnknown:
+        default:
+            break;
+    }
+}
+```
+
+要点：
+
+1. `JGSDevice.currentPosture` 综合铰链状态与窗口宽高判定，`JGSDevice.currentHingeStatus` / `currentHingeAngle` 可获取原始铰链数据（角度为弧度）
+2. 折叠、展开、旋转、窗口尺寸变化均会触发通知；姿态未变化时不会重复发送
+3. 展开态横屏下 `safeAreaInsets.top` 为 `0`、状态栏以 `overlay` 形式浮于右上角，无法通过安全区避让，自定义顶部栏需自行预留状态栏高度（`JGSWindowSize()` 与 `JGSDevice.safeAreaInsets` 实时取值）
+4. 多场景（`UIScene`）下窗口、屏幕、方向信息以 `JGSKeyWindow()` / `JGSWindowSize()` / `JGSInterfaceOrientation()` 为准，勿直接使用 `UIScreen.mainScreen`、`UIApplication.keyWindow`、`statusBarOrientation`
+
+### Demo 分屏布局与导航栏样式
+
+`JGSourceBaseDemo` 演示了完整的自适应方案（`Classes/Split/`）：
+
+| 设备形态 | 布局 | 导航栏 |
+| --- | --- | --- |
+| 折叠态（外屏） | 单栏（普通直板机 UI） | 顶部单条导航栏，与直板机一致从屏幕顶端开始 |
+| 展开态竖屏 | 单栏（普通直板机 UI） | 顶部单条导航栏 |
+| 展开态横屏 | `UISplitViewController` 双列，左列功能列表 + 右列详情 | 通栏 / 左右分列（可切换） |
+| 普通直板机 | 单栏（普通直板机 UI） | 顶部单条导航栏 |
+
+分屏导航栏支持两种样式，通过 `JGSDemoAdaptiveRootViewController.usesUnifiedNavigationBar` 切换（`NSUserDefaults` 持久化，键 `JGSDemoUnifiedSplitNavigationBar`），Demo 首页「分屏布局 - 导航栏样式」入口可实时切换：
+
+- `YES`（默认）：顶部一条横跨左右两列的通栏导航栏，两列自身导航栏隐藏，样式与直板机一致
+- `NO`：左右两列分别展示各自导航控制器的导航栏
+
+> 通栏导航实现要点：`splitViewController.view` 保持全屏（不可整体下移，否则破坏两列安全区计算），通过 `additionalSafeAreaInsets.top = 导航栏总高度` 让子控制器内容避让，并将通栏导航栏 `bringSubviewToFront`。
+>
+> 分屏右列控制器按全宽绘制、由 `safeAreaInsets.left` 裁切显示，其内容必须相对 `view.safeAreaLayoutGuide` 布局，否则会被左列遮挡。
+
+折叠设备外屏（折叠态）的状态栏为**悬浮样式**：`safeAreaInsets.top` 为 `0`、状态栏浮于右上角，`UINavigationBar` 的背景不会延伸到屏幕顶端，顶部会露出一条与导航栏不同色的空隙。Demo 以「导航栏顶部与 `safeAreaInsets.top` 的差值」判断是否存在该空隙，并用导航栏同色背景补齐，因此外屏与普通直板机一样表现为导航栏贴顶；直板机上二者差值为 `0`，不会重复绘制。
+
+普通直板机（非折叠设备）可通过启动参数 `-JGSForceSplitLayout YES` 强制进入分屏布局，便于在模拟器中调试。
+
+## 示例工程
+
+`JGSourceBaseDemo` 覆盖全部子模块的调用示例，可直接 `Xcode` 运行：
+
+```bash
+cd JGSourceBaseDemo
+pod install        # 或执行仓库根目录 PodInstall.sh
+open JGSourceBaseDemo.xcworkspace
+```
+
+折叠设备调试：`Xcode` 中选择 `iPhone Duo` 模拟器（`iPhone19,4`），通过设备菜单旋转/折叠外屏观察布局切换。
+
+## 文档
+
+| 文档 | 说明 |
+| --- | --- |
+| [CHANGELOG](JGSourceBase/JGSourceBase.docc/CHANGELOG.md) | 版本更新记录 |
+| [安全键盘设计说明](JGSourceBase/JGSSecurityKeyboard/README.md) | 键盘布局、输入加密方案、类结构说明 |
+| [应用完整性校验](JGSourceBase/JGSIntegrityCheck/README.md) | 校验方案、脚本配置、黑白名单说明 |
+| [完整性校验专利技术交底书](JGSourceBase/JGSIntegrityCheck/专利申请技术交底书.md) | 方案技术特征与实施步骤 |
+| [LICENSE](JGSourceBase/JGSourceBase.docc/LICENSE.md) | MIT 开源协议 |
+
+## 仓库开源地址
+
 GitHub: [https://github.com/dengni8023/JGSourceBase](https://github.com/dengni8023/JGSourceBase)
 OSChina: [https://gitee.com/dengni8023/JGSourceBase](https://gitee.com/dengni8023/JGSourceBase)
 
-# Swift混编处理
+## `Swift` 混编处理
 
-本工具组件使用了OC和Swift混编，针对纯OC项目，需要配置Bridging-Header，否则编译报错，配置路径：
+本工具组件使用了 `OC` 和 `Swift` 混编，针对纯 `OC` 项目，需要配置 `Bridging-Header`，否则编译报错，配置路径：
 
 ```
-Target -> Build Setting -> Swift Compiler - general 修改 Object-c Bridging Header
+Target -> Build Setting -> Swift Compiler - General -> Objective-C Bridging Header
 ```
 
-或者创建任意空Swift类文件，Xcode将提示是否创建Bridge文件，选择是，Xcode将自动创建并配置
+或者创建任意空 `Swift` 类文件，`Xcode` 将提示是否创建 `Bridge` 文件，选择是，`Xcode` 将自动创建并配置。
+
+## License
+
+`MIT`，详见 [LICENSE](JGSourceBase/JGSourceBase.docc/LICENSE.md)。

@@ -144,8 +144,8 @@ static NSPointerArray *JGSToastStack = nil;
         [tipsBtn setTitle:[NSString stringWithFormat:@"  %@", message] forState:UIControlStateNormal];
         [tipsBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
         [tipsBtn setImage:icon forState:UIControlStateNormal];
-        tipsBtn.enabled = NO;
-        tipsBtn.adjustsImageWhenDisabled = NO;
+        // 仅关闭交互，避免禁用态使图片变灰（原 adjustsImageWhenDisabled 已弃用）
+        tipsBtn.userInteractionEnabled = NO;
         hud.customView = tipsBtn;
         
         [self jg_CustomizeToasatHudStyle:hud position:position];
@@ -166,10 +166,7 @@ static NSPointerArray *JGSToastStack = nil;
     
     CGFloat width = CGRectGetWidth(self.frame);
     CGFloat height = CGRectGetHeight(self.frame);
-    UIEdgeInsets safeInsets = UIEdgeInsetsZero;
-    if (@available(iOS 11.0, *)) {
-        safeInsets = self.safeAreaInsets;
-    }
+    UIEdgeInsets safeInsets = self.safeAreaInsets;
     
     hud.minSize = CGSizeMake(width / 4.f, width / 4.f / 5.f);
     hud.margin = 6;

@@ -1,7 +1,7 @@
 <!--
  * @Author: 梅继高
  * @Date: 2021-12-07 21:07:27
- * @LastEditTime: 2025-06-17 16:40:57
+ * @LastEditTime: 2026-12-13 22:10:00
  * @LastEditors: Dengni8023
  * @Description: 
  * @FilePath: /JGSourceBase/JGSourceBase/JGSSecurityKeyboard/README.md
@@ -13,9 +13,49 @@
 
 [TOC]
 
-## `JGSourceBase`自定义安全键盘设计
+## 1. 快速使用
 
-`iOS`自定义安全键盘需要修改输入框的`inputView`属性为`JGSSecurityKeyboard`实例，该属性一般在文本框初始化时指定。
+`iOS` 自定义安全键盘需要将输入框的 `inputView` 属性设置为 `JGSSecurityKeyboard` 实例，一般在输入框初始化时指定。
+
+```objc
+#import <JGSourceBase/JGSourceBase.h>
+
+JGSSecurityKeyboard *keyboard = [JGSSecurityKeyboard keyboardWithTextInput:textField title:@"请输入登录密码"];
+// 键盘属性配置（可选，均有默认值）
+keyboard.aesEncryptInputCharByChar = YES; // 输入内容逐字符 AES 加密后存入内存，默认 NO（整体加密）
+keyboard.randomPad = NO;                  // 字母/符号键盘是否随机布局，默认 NO
+keyboard.randomNumPad = YES;              // 数字键盘是否随机布局，默认 YES
+keyboard.enableFullAngle = NO;            // 是否支持全角符号输入，默认 NO
+textField.inputView = keyboard;
+
+// 获取原始输入内容（secureTextEntry 时 textField.text 返回 "•" 掩码）
+NSString *originText = textField.jg_securityOriginText;
+```
+
+键盘类型及创建方式：
+
+| 键盘类型 | 创建方法 | 说明 |
+| --- | --- | --- |
+| 通用（字母 + 符号） | `+ keyboardWithTextInput:title:` / `+ keyboardWithTextField:title:` | 支持字母、符号（可与数字混合）键盘切换，`title` 非空时顶部显示 `JGSKeyboardToolbar` |
+| 数字 | `+ numberKeyboardWithTextInput:title:` | 仅数字 `0-9`，支持随机布局 |
+| 身份证 | `+ idCardKeyboardWithTextInput:title:` | 数字 `0-9` 与 `X`，用于中国居民身份证号输入 |
+
+> ⚠️ 建议在 `AppDelegate` 中禁止第三方键盘，避免输入内容不受控：
+>
+> ```objc
+> - (BOOL)application:(UIApplication *)application
+> shouldAllowExtensionPointIdentifier:(UIApplicationExtensionPointIdentifier)extensionPointIdentifier {
+>     // 返回 NO 表示禁止该扩展点；com.apple.keyboard-service 为第三方键盘扩展点，禁止后仅可使用系统键盘
+>     if ([extensionPointIdentifier isEqualToString:@"com.apple.keyboard-service"]) {
+>         return NO;
+>     }
+>     return YES;
+> }
+> ```
+
+多个输入框共用键盘时，建议每个输入框使用独立实例（键盘持有 `textInput` 弱引用，并在 `layoutSubviews` 中按输入框 `inputView` 类型刷新布局）。
+
+## 2. `JGSourceBase`自定义安全键盘设计
 
 ```mermaid
 flowchart LR
@@ -37,39 +77,7 @@ flowchart LR
 	end
 ```
 
-```mermaid
-flowchart LR
-	subgraph SafeKeyboardInit[安全软件盘随机布局]
-		start(键盘初始化) --> 键盘按键[keyboardKeys] --> sortKeys[键位排序+分组] --> addKeys[按键位添加按键] --> drawKeys[drawRect<br/>绘制展示图形内容的功能按钮] --> stop(完成随机布局)
-
-		subgraph 键盘按键
-			boardType{键盘类型} -->|英文字符键盘| charKeys[a-z] --> boardKeys[键盘输入按键]
-			boardType{键盘类型} -->|数字输入<br/>中国居民身份证输入| numKeys[0-9] --> boardKeys
-			boardType{键盘类型} -->|符号键盘| fullAngle{全半角} --是--> fullWithNum{是否混合数字} --是--> fullNumSym[数字+部分全角符号] --> boardKeys
-
-			fullWithNum --否--> fullSym[全角符号] --> boardKeys
-			fullAngle --否--> halfWithNum{是否混合数字} --是--> halfNumSym[数字+部分半角符号] --> boardKeys
-
-			halfWithNum --否--> halfSym[半角符号] --> boardKeys
-		end
-	end
-	
-```
-
-```mermaid
-flowchart LR
-	subgraph SafeKeyboardInputText[安全软件盘输入]
-		input[用户输入内容] --> keyboardInputText[keyboardInputText:] --> jg_keyboardInputText[jg_keyboardInputText<br/>输入组件delegate方法处理] --> JGSSwizzing_setText --> stop(完成输入)
-
-		subgraph JGSSwizzing_setText[hook系统组件setText:方法]
-			setJg_securityOriginText --> setText[逐字符替换输入内容<br/>填充文本框]
-
-			subgraph setJg_securityOriginText[jg_securityOriginText存储原始输入内容]
-				AES[AES加密原始内容] --加密后密文--> record[内存记录存储]
-			end
-		end
-	end
-```
+键盘随机布局流程：
 
 ```mermaid
 flowchart LR
@@ -112,6 +120,8 @@ flowchart LR
 	
 ```
 
+按键事件处理流程：
+
 ```mermaid
 flowchart LR
 	subgraph SafeKeyboardInput[安全软件盘输入]
@@ -133,29 +143,9 @@ flowchart LR
 	end
 ```
 
+键盘结构说明：
 
-```mermaid
-flowchart LR
-	subgraph SafeKeyboardInputText[安全软件盘输入文本处理]
-		input[用户输入] --> inputType{输入类型}
-		
-		inputType --> touch{点击} --> touchType{点击类型}
-		inputType --> doubleClick{双击}
-		inputType --> longPress{长按击}
-
-		touchType --touchesBegan--> beginKeyType{按键类型}
-		touchType --touchesMoved--> moveKeyType{按键类型}
-		touchType --touchesEnded--> keyType{按键类型}
-		touchType --touchesCancelled--> keyType{按键类型}
-
-		beginKeyType --shift[大小写切换]--> refreshKeyboard[Shift按键背景色切换<br/>英文字母大小写刷新展示] --> stop
-		moveKeyType --> moveInKey{点击位置是否在按键内} --是--> recordScreen[是否录屏] --是--> normalKey[按键还原]
-		recordScreen --否--> enableHighlightedWhenTap{键盘属性enableHighlightedWhenTap} --是--> highlightKey[按键高亮]
-		moveInKey{点击位置是否在按键内} --否--> normalKey
-	end
-```
-
-1. `JGSSecurityKeyboard`内布局设计包含：
+1. `JGSSecurityKeyboard` 内布局设计包含：
 	- 顶部工具：`JGSKeyboardToolbar`
 	
 	- 键盘输入区域：
@@ -171,21 +161,21 @@ flowchart LR
 		全（中文）半（英文）角符号输入：JGSSymbolKeyboard
 		```
 
-	- 监听设备转屏切换，更新键盘布局（此时进更新按键展示大小，键位不变）
+	- 监听设备转屏切换，更新键盘布局（此时仅更新按键展示大小，键位不变）
 
 2. 键盘输入安全设计：
 
-	- `JGSKeyboardKey`自定义按钮，继承自`UILabel`，接受用户的点击(`Touch`)、长按(`LongPressGesture`)、双击(`TapGesture`)操作，实现用户输入。
+	- `JGSKeyboardKey` 自定义按钮，继承自 `UILabel`，接受用户的点击（`Touch`）、长按（`LongPressGesture`）、双击（`TapGesture`）操作，实现用户输入。
 
 	- 键盘非功能键位随机布局，对要展示的按键标题进行随机排序后，布局键盘输入按键。
 	
 	- 为节省图片资源占用空间，使用图形绘制方式绘制展示为图形的功能按键。
 	
-	- 所有按键事件经由`[JGSBaseKeyboard keyboardKeyAction: event:]`传递到`[JGSSecurityKeyboard keyboardKeyAction: key: keyEvent:]`进行内容输入、功能切换处理，针对内容输入，经`[JGSSecurityKeyboard keyboardInputText:]`传递到系统组件扩展的自定义方法`[id<JGSSecurityKeyboardTextInput> jg_keyboardInputText:]`进行输入内容处理。
+	- 所有按键事件经由 `[JGSBaseKeyboard keyboardKeyAction: event:]` 传递到 `[JGSSecurityKeyboard keyboardKeyAction: key: keyEvent:]` 进行内容输入、功能切换处理；针对内容输入，经 `[JGSSecurityKeyboard keyboardInputText:]` 传递到系统组件扩展的自定义方法 `[id<JGSSecurityKeyboardTextInput> jg_keyboardInputText:]` 进行输入内容处理。
 	
-	- `[id<JGSSecurityKeyboardTextInput> jg_keyboardInputText:]`方法内部判断系统输入组件的`delegate`的各方法判断是否允许输入用户的输入，如需用户输入，则调用系统输入组件的`[id<JGSSecurityKeyboardTextInput> setText:]`方法进行后续处理。
+	- `[id<JGSSecurityKeyboardTextInput> jg_keyboardInputText:]` 方法内部通过输入组件 `delegate` 的各方法判断是否允许输入用户的输入，允许时调用系统输入组件的 `[id<JGSSecurityKeyboardTextInput> setText:]` 方法进行后续处理。
 	
-	- 使用`Method Swizzing`方案，在用户输入时`hook`系统组件的`setText:`方法将用户输入内容存入自定义属性`jg_securityOriginText`、同时对系统组件填充无意义字符`•`；在用户获取文本内容时`hook`系统组件的`text`方法返回填充的无意义字符。
+	- 使用 `Method Swizzing` 方案，在用户输入时 `hook` 系统组件的 `setText:` 方法将用户输入内容存入自定义属性 `jg_securityOriginText`，同时对系统组件填充无意义字符 `•`；获取文本内容时 `hook` 系统组件的 `text` 方法返回填充的无意义字符。
 
 	```
 	- (void)JGSSwizzing_setText:(NSString *)text {
@@ -204,7 +194,7 @@ flowchart LR
 
 	- (NSString *)JGSSwizzing_text {
 		
-		// textField.text 不能直接返回输入原始值，原始值通过 textField.jg_securityOriginText 获取，避免调试hook系统接口抓取输入原始值
+		// textField.text 不能直接返回输入原始值，原始值通过 textField.jg_securityOriginText 获取，避免调试 hook 系统接口抓取输入原始值
 		//if ([self.inputView isKindOfClass:[JGSSecurityKeyboard class]]) {
 		//    return self.jg_securityOriginText;
 		//}
@@ -212,7 +202,7 @@ flowchart LR
 	}
 	```
 	
-	- 系统输入组件自定义属性`jg_securityOriginText`，在`set`方法中进行输入内容的加密、内存记录存储；在`get`方法中对内存记录内容解密解密、返回给外部。
+	- 系统输入组件自定义属性 `jg_securityOriginText`，在 `set` 方法中进行输入内容的加密、内存记录存储；在 `get` 方法中对内存记录内容解密、返回给外部。
 
 	```
 	- (void)setJg_securityOriginText:(NSString *)jg_securityOriginText {
@@ -259,30 +249,30 @@ flowchart LR
 	}
 	```
 
-## 键盘布局设计思路
+## 3. 键盘布局设计思路
 
 1. 根据设备（`iPhone`/`iPad`）屏幕的宽、键盘输入按钮的宽高比、按键水平以及垂直方向的间隔，分别计算出设备横竖屏状态的键盘高度。
-2. 根据设备的`safeArea`、设备宽、键盘高，计算并缓存键盘输入区域的大小。
+2. 根据设备的 `safeArea`、设备宽、键盘高，计算并缓存键盘输入区域的大小。
 3. 键盘输入区域根据键盘显示区域大小、按键行、列展示情况计算每个按钮的布局。
-4. 每个按钮`JGSKeyboardKey`继承`UILabel`实现点击、长按、双击操作处理。
+4. 每个按钮 `JGSKeyboardKey` 继承 `UILabel` 实现点击、长按、双击操作处理。
 5. 应用旋转时更新键盘高度，对应键盘输入区域变化，按键重新布局。
-6. 键盘整体为自动布局，处理`SafeArea`边距等问题；键盘输入区域使用非自动布局，仅需要处理输入区域内部的布局计算处理。
+6. 键盘整体为自动布局，处理 `SafeArea` 边距等问题；键盘输入区域使用非自动布局，仅需要处理输入区域内部的布局计算处理。
 
-### 键盘转屏高度修改
+### 3.1 键盘转屏高度修改
 
 应用转屏时键盘布局适配关键在于键盘高度修改，键盘宽度系统自动根据屏幕宽度重新布局（键盘内部元素布局需开发处理）
 
 1. 自定义键盘初始化时必须指定大于0的高度，否则后续键盘不会展示，更新高度也不会生效。
 2. 键盘转屏需要监听系统通知进行键盘高度更新，可监听的通知包括：
 	
-		1、UIApplicationDidChangeStatusBarOrientationNotification
-		2、UIKeyboardWillChangeFrameNotification
-		3、UIKeyboardDidChangeFrameNotification
-		4、UIKeyboardWillShowNotification
+		1、UIKeyboardWillChangeFrameNotification
+		2、UIKeyboardDidChangeFrameNotification
+		3、UIKeyboardWillShowNotification
+		4、UIApplicationDidChangeStatusBarOrientationNotification（iOS 13 起多场景下已废弃，不再可靠）
 
 应用方向变化等导致键盘大小变化处理，需要考虑通知接收频率、及性能问题：
 
-> 仅监听 UIKeyboardWillChangeFrameNotification 即可实现修改键盘高度操作
+> 仅监听 `UIKeyboardWillChangeFrameNotification` 即可实现修改键盘高度操作
 > 
 > 通知执行顺序大概（键盘高度不实际更新是存在差异情况）如下：
 > 
@@ -290,7 +280,7 @@ flowchart LR
 > 
 > 2、UIKeyboardWillChangeFrameNotification：键盘弹出、应用转屏均会执行，如果收到通知不进行键盘高度更新，则仅执行一次，每更新一次则会重复执行一次
 > 
-> 3、UIKeyboardDidChangeFrameNotification：与keyboardWillChangeFrame配对执行，如果收到通知不进行键盘高度更新，则仅执行一次，每更新一次则会重复执行两次
+> 3、UIKeyboardDidChangeFrameNotification：与 keyboardWillChangeFrame 配对执行，如果收到通知不进行键盘高度更新，则仅执行一次，每更新一次则会重复执行两次
 > 
 > 4、UIKeyboardWillShowNotification：键盘弹出、应用转屏均会执行，如果收到通知不进行键盘高度更新，则仅执行一次，每更新一次则会重复执行一次
 	    
@@ -311,34 +301,46 @@ flowchart LR
 > <font color="red">综上，键盘高度更新在 UIKeyboardWillChangeFrameNotification 中进行最合适</font>
 	    
 
-`UIKeyboardWillShowNotification`中更新高度注意：
+`UIKeyboardWillShowNotification` 中更新高度注意：
 
 <font color="red">
 
-转屏时`UIKeyboardWillChangeFrameNotification`通知首次执行在`UIKeyboardDidChangeFrameNotification`通知之后
+转屏时 `UIKeyboardWillChangeFrameNotification` 通知首次执行在 `UIKeyboardDidChangeFrameNotification` 通知之后
 
-如仅在`UIKeyboardWillShowNotification`更新键盘高度，键盘转屏动画完成之后才会执行键盘高度更新操作，键盘高度变化不流畅
+如仅在 `UIKeyboardWillShowNotification` 更新键盘高度，键盘转屏动画完成之后才会执行键盘高度更新操作，键盘高度变化不流畅
 
 </font>
 
-### 键盘输入区域键盘、按键布局刷新
+### 3.2 键盘输入区域键盘、按键布局刷新
 
-由于键盘整体自动布局，键盘高度变化后，键盘输入区域`frame`会发生变化，根据键盘输入区域的整体大小、普通按钮的宽高比、功能按钮（键盘切换、符号切换、全半角切换、大小写切换、空格、删除、回车换行）宽度与普通按钮按照一定比例处理，计算各按钮的`frame`。
+由于键盘整体自动布局，键盘高度变化后，键盘输入区域 `frame` 会发生变化，根据键盘输入区域的整体大小、普通按钮的宽高比、功能按钮（键盘切换、符号切换、全半角切换、大小写切换、空格、删除、回车换行）宽度与普通按钮按照一定比例处理，计算各按钮的 `frame`。
 
-1. 初始化时大概计算一次个按钮的布局。
-2. 在键盘展示时、转屏等情况，在键盘的layoutSubviews方法中重新计算、更新键盘布局。
+1. 初始化时大概计算一次各按钮的布局。
+2. 在键盘展示时、转屏等情况，在键盘的 `layoutSubviews` 方法中重新计算、更新键盘布局。
 
-## `JGSourceBase`自定义安全键盘类说明
+### 3.3 折叠设备与多场景适配（`iOS 27`）
 
-1. JGSBaseKeyboard：键盘输入区域键盘的父类
-2. JGSKeyboardConstants：键盘布局、样式定义常、变量
-3. JGSKeyboardToolbar：键盘顶部工具条，在键盘有标题时显示
-4. JGSLetterKeyboard：英文字母输入键盘
-5. JGSNumberKeyboard：数字输入键盘，支持身份证号输入键盘
-6. JGSSecurityKeyboard：安全键盘入口文件
-7. JGSSymbolKeyboard：符号输入键盘
+自 `1.4.7` 起，键盘模块不再依赖 `UIScreen.mainScreen`、`statusBarOrientation` 等在多场景（`UIScene`）、折叠设备下不准确的 `API`：
 
-## 键盘效果图（iPhone XS）
+1. 键盘宽度取 `JGSWindowSize().width`，键盘尺寸计算使用 `JGSKeyWindow()` 所在窗口的 `safeAreaInsets`，应用分屏、多窗口时与当前窗口一致
+2. 横竖屏判断使用 `JGSInterfaceOrientation()`（取当前窗口场景的方向），替代 `statusBarOrientation`
+3. 键盘高度相关常量不再单例缓存，折叠/展开、转屏后按需重新计算
+4. 录屏状态判断：`iOS 17` 起使用 `UITraitCollection.sceneCaptureState`，低版本回退到 `UIScreen.isCaptured`，录屏时禁用按键点击高亮
+
+折叠设备（`iPhone Duo`）展开态横屏进入左右分屏时，键盘仅覆盖其所属窗口，高度按窗口宽度重新计算；折叠/展开、旋转均会触发 `UIKeyboardWillChangeFrameNotification`，键盘按上述规则自动更新高度，业务侧无需额外处理。
+
+## 4. `JGSourceBase`自定义安全键盘类说明
+
+1. `JGSBaseKeyboard`：键盘输入区域键盘的父类
+2. `JGSKeyboardConstants`：键盘布局、样式定义常量
+3. `JGSKeyboardToolbar`：键盘顶部工具条，在键盘有标题时显示
+4. `JGSLetterKeyboard`：英文字母输入键盘
+5. `JGSNumberKeyboard`：数字输入键盘，支持身份证号输入键盘
+6. `JGSSecurityKeyboard`：安全键盘入口文件
+7. `JGSSymbolKeyboard`：符号输入键盘
+8. `UITextInput+JGSSecurityKeyboard`：输入组件扩展，定义 `JGSSecurityKeyboardTextInput` 协议（`jg_securityOriginText`、`jg_keyboardInputText:` 等），并为 `UITextField`、`UITextView` 提供默认实现
+
+## 5. 键盘效果图（`iPhone XS`）
 
 <table>
 <tr>

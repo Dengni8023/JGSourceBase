@@ -137,11 +137,7 @@
         
         // 高版本系统外接扩展扩展/模拟器Mac键盘输入时会提示：Strong password，此处设置文本类型以屏蔽该提示
         if (textInput.isSecureTextEntry || textInput.textContentType == UITextContentTypePassword) {
-            if (@available(iOS 12.0, *)) {
-                textInput.textContentType = UITextContentTypeNewPassword;
-            } else if (@available(iOS 11.0, *)) {
-                textInput.textContentType = UITextContentTypePassword;
-            }
+            textInput.textContentType = UITextContentTypeNewPassword;
         }
         
         _keyboardOptions = options & (JGSKeyboardOptionLetter | JGSKeyboardOptionSymbol | JGSKeyboardOptionNumber | JGSKeyboardOptionIDCard);
@@ -153,7 +149,7 @@
             }
         }
         
-        BOOL isPortrait = UIInterfaceOrientationIsPortrait([UIApplication sharedApplication].statusBarOrientation);
+        BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
         NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
         NSString *sizeInfo = [JGSKeyboardSizeInfo() objectForKey:orientation];
         CGSize keyboardSize = CGSizeFromString(sizeInfo);
@@ -163,7 +159,7 @@
         
         // 此处做初步的键盘高度计算，精确高度待键盘展示时更新高度约束
         // 此处高度必须非0，否则键盘不会展示，高度更新无效
-        self.frame = CGRectMake(0, 0, CGRectGetWidth([UIScreen mainScreen].bounds), keyboardHeight);
+        self.frame = CGRectMake(0, 0, JGSWindowSize().width, keyboardHeight);
         
         //[self addViewElements];
     }
@@ -183,16 +179,13 @@
         return;
     }
     
-    BOOL isPortrait = UIInterfaceOrientationIsPortrait([UIApplication sharedApplication].statusBarOrientation);
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
     NSString *sizeInfo = [JGSKeyboardSizeInfo() objectForKey:orientation];
     CGSize keyboardSize = CGSizeFromString(sizeInfo);
     
-    UIEdgeInsets safeAreaInsets = UIEdgeInsetsZero;
-    if (@available(iOS 11.0, *)) {
-        UIWindow *window = [UIApplication sharedApplication].keyWindow ?: [UIApplication sharedApplication].windows.firstObject;
-        safeAreaInsets = window.safeAreaInsets;
-    }
+    // 折叠设备折叠/展开后底部安全区变化，实时按当前窗口获取
+    UIEdgeInsets safeAreaInsets = JGSKeyWindow().safeAreaInsets;
     
     CGFloat keyboardHeight = keyboardSize.height + safeAreaInsets.bottom;
     if (self.title.length > 0) {
@@ -281,28 +274,14 @@
         [self addSubview:obj];
         
         obj.translatesAutoresizingMaskIntoConstraints = NO;
-        if (@available(iOS 11.0, *)) {
-            
-            NSLayoutConstraint *leading = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeLeading relatedBy:NSLayoutRelationEqual toItem:self.safeAreaLayoutGuide attribute:NSLayoutAttributeLeading multiplier:1.f constant:0];
-            NSLayoutConstraint *top = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTop relatedBy:NSLayoutRelationEqual toItem:self attribute:NSLayoutAttributeTop multiplier:1.f constant:0];
-            if ([self.keyboardTool.superview isEqual:self]) {
-                top = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTop relatedBy:NSLayoutRelationEqual toItem:self.keyboardTool attribute:NSLayoutAttributeBottom multiplier:1.f constant:0];
-            }
-            NSLayoutConstraint *trailing = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTrailing relatedBy:NSLayoutRelationEqual toItem:self.safeAreaLayoutGuide attribute:NSLayoutAttributeTrailing multiplier:1.f constant:0];
-            NSLayoutConstraint *bottom = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeBottom relatedBy:NSLayoutRelationEqual toItem:self.safeAreaLayoutGuide attribute:NSLayoutAttributeBottom multiplier:1.f constant:0];
-            [self addConstraints:@[leading, top, trailing, bottom]];
+        NSLayoutConstraint *leading = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeLeading relatedBy:NSLayoutRelationEqual toItem:self.safeAreaLayoutGuide attribute:NSLayoutAttributeLeading multiplier:1.f constant:0];
+        NSLayoutConstraint *top = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTop relatedBy:NSLayoutRelationEqual toItem:self attribute:NSLayoutAttributeTop multiplier:1.f constant:0];
+        if ([self.keyboardTool.superview isEqual:self]) {
+            top = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTop relatedBy:NSLayoutRelationEqual toItem:self.keyboardTool attribute:NSLayoutAttributeBottom multiplier:1.f constant:0];
         }
-        else {
-            
-            NSLayoutConstraint *leading = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeLeading relatedBy:NSLayoutRelationEqual toItem:self attribute:NSLayoutAttributeLeading multiplier:1.f constant:0];
-            NSLayoutConstraint *top = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTop relatedBy:NSLayoutRelationEqual toItem:self attribute:NSLayoutAttributeTop multiplier:1.f constant:0];
-            if ([self.keyboardTool.superview isEqual:self]) {
-                top = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTop relatedBy:NSLayoutRelationEqual toItem:self.keyboardTool attribute:NSLayoutAttributeBottom multiplier:1.f constant:0];
-            }
-            NSLayoutConstraint *trailing = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTrailing relatedBy:NSLayoutRelationEqual toItem:self attribute:NSLayoutAttributeTrailing multiplier:1.f constant:0];
-            NSLayoutConstraint *bottom = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeBottom relatedBy:NSLayoutRelationEqual toItem:self attribute:NSLayoutAttributeBottom multiplier:1.f constant:0];
-            [self addConstraints:@[leading, top, trailing, bottom]];
-        }
+        NSLayoutConstraint *trailing = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeTrailing relatedBy:NSLayoutRelationEqual toItem:self.safeAreaLayoutGuide attribute:NSLayoutAttributeTrailing multiplier:1.f constant:0];
+        NSLayoutConstraint *bottom = [NSLayoutConstraint constraintWithItem:obj attribute:NSLayoutAttributeBottom relatedBy:NSLayoutRelationEqual toItem:self.safeAreaLayoutGuide attribute:NSLayoutAttributeBottom multiplier:1.f constant:0];
+        [self addConstraints:@[leading, top, trailing, bottom]];
     }];
     [self refreshKeyboardTool];
 }
@@ -495,22 +474,14 @@
 - (void)keyboardInputBeginDelete {
     
     [self.deleteTimer invalidate]; self.deleteTimer = nil;
-    if (@available(iOS 10.0, *)) {
-        JGSWeakSelf
-        self.deleteTimer = [NSTimer timerWithTimeInterval:0.05 repeats:YES block:^(NSTimer * _Nonnull timer) {
-            JGSStrongSelf
-            [self keyboardInputText:nil];
-        }];
-    } else {
-        self.deleteTimer = [NSTimer timerWithTimeInterval:0.05 target:self selector:@selector(keyboardInputDeleteTimer:) userInfo:nil repeats:YES];
-    }
+    JGSWeakSelf
+    self.deleteTimer = [NSTimer timerWithTimeInterval:0.05 repeats:YES block:^(NSTimer * _Nonnull timer) {
+        JGSStrongSelf
+        [self keyboardInputText:nil];
+    }];
     
     self.deleteTimer.fireDate = [NSDate distantPast];
     [[NSRunLoop mainRunLoop] addTimer:self.deleteTimer forMode:NSRunLoopCommonModes];
-}
-
-- (void)keyboardInputDeleteTimer:(NSTimer *)timer {
-    [self keyboardInputText:nil];
 }
 
 - (void)keyboardInputEndDelete {
@@ -542,7 +513,18 @@
 #pragma mark - Property
 - (BOOL)enableHighlightedWhenTap {
     
-    if ([[UIScreen mainScreen] isCaptured]) {
+    // iOS 17 起使用 UITraitCollection.sceneCaptureState 判断屏幕录制/镜像，UIScreen.isCaptured 已废弃
+    BOOL captured = NO;
+    UIWindow *window = JGSKeyWindow();
+    if (@available(iOS 17.0, *)) {
+        captured = window.traitCollection.sceneCaptureState == UISceneCaptureStateActive;
+    } else {
+        JGSSuppressWarning_DeprecatedDeclarations({
+            captured = [UIScreen mainScreen].isCaptured;
+        });
+    }
+    
+    if (captured) {
         return NO;
     }
     

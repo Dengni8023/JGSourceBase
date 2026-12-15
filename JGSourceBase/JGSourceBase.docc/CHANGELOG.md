@@ -2,7 +2,23 @@
 # `JGSourceBase`版本更新记录
 
 ---
-### V1.4.6 - 2026.01.xx
+### V1.4.7 - 2026.12.13
+
+本次为 `iOS 27` / `Xcode 27.2` 适配版本，重点解决折叠设备（`iPhone Duo`）及多场景（`UIScene`）下的兼容问题，最低适配版本统一为 `iOS 15.0`，最低支持 `Xcode 26.0`。
+
+1. 最低部署版本统一为 `iOS 15.0`（不区分 `Xcode 26` / `Xcode 27`），最低支持 `Xcode 26.0`（`iOS 26 SDK`）；`JGSourceBase.h` 增加最低版本、最低 `Xcode` 版本编译期校验，不满足时直接 `#error` 提示。`Xcode 27` / `iOS 27` / 折叠设备（`iPhone Duo`）适配全部通过 SDK 版本（`__IPHONE_OS_VERSION_MAX_ALLOWED`）、`__has_include` 条件编译隔离，`Xcode 26` 下自动降级编译
+2. `JGSDevice` 新增折叠设备（`iPhone Duo`）能力：`isFoldableDevice`、`isHingeAvailable`、`currentPosture`、`currentHingeStatus`、`currentHingeAngle`、`postureString`；新增 `JGSDevicePosture`、`JGSDeviceHingeStatus` 类型
+3. `JGSDevice` 新增姿态监听：`startObservingPostureChanges`、`stopObservingPostureChanges`，折叠/展开、旋转、窗口尺寸变化时发送 `JGSDevicePostureDidChangeNotification`（`userInfo` 携带姿态、铰链状态、铰链角度）；铰链能力基于 `UIHingeInteraction`，以 SDK 版本、`__has_include` 条件编译与 `@available(iOS 27.1, *)` 多重保护，低版本 `Xcode` / 系统自动降级
+4. 新增 `JGSDevice.deviceMachineIdentifier`：模拟器返回 `SIMULATOR_MODEL_IDENTIFIER`（如 `iPhone19,4`），真机返回 `uname().machine`；设备型号映射改为基于该标识，模拟器下可正确匹配
+5. `JGSBaseUtils` 新增窗口、屏幕、方向安全取值接口：`JGSKeyWindow()`、`JGSDisplayScale()`、`JGSWindowSize()`、`JGSInterfaceOrientation()`、`JGSInterfaceOrientationIsPortrait()`、`JGSInterfaceOrientationIsLandscape()`；`JGSDeviceScale` 调整为指向 `JGSDisplayScale()`
+6. 全面清理废弃 `API` 与多场景下不准确的取值方式：以 `JGSKeyWindow()` 替代 `UIApplication.keyWindow`、以 `JGSDisplayScale()` / `JGSWindowSize()` 替代 `UIScreen.mainScreen`、以 `JGSInterfaceOrientation()` 替代 `statusBarOrientation`、以 `sceneCaptureState` 替代 `UIScreen.isCaptured`、`JGSIsPadUI` 改用 `UIDevice.userInterfaceIdiom`；涉及安全键盘、`HUD`、`Toast`、`UIAlertController`、`UIImage` 等模块
+7. 取消设备信息、安全区、是否全面屏、键盘尺寸、系统弹窗窗口等单例缓存，折叠/展开、转屏、多窗口切换后实时更新
+8. `iOS` 设备清单更新：`iPhone 18 Pro`、`iPhone 18 Pro Max`、`iPhone Duo`、`iPad mini (A20 Pro)` 等已发布设备；资源文件同步重新加密
+9. `Demo` 新增设备形态自适应方案（`Classes/Split/`）：折叠态、展开态竖屏、普通直板机使用单栏 UI，展开态横屏使用 `UISplitViewController` 左右分屏；新增分屏导航栏样式开关（顶部通栏 / 左右分别展示，`NSUserDefaults` 持久化），并适配 `UIScene` 生命周期与新 `UIWindowScene` 几何变化回调
+10. `Demo` 单栏导航栏贴顶处理：折叠设备外屏状态栏为悬浮样式（`safeArea.top` 为 `0`、状态栏浮于右上），系统导航栏背景不延伸到屏幕顶端会露出一条空隙；按「导航栏顶部与 `safeArea.top` 的差值」用导航栏同色背景补齐，使外屏与普通直板机一致地从屏幕顶端展示导航栏，同时分屏仅在铰链完全展开时启用，避免外屏横屏误入分屏
+
+---
+### V1.4.6 - 2026.03.18
 
 1. `iOS`最低支持版本升级为`13.0`
 2. `Log`日志功能优化调整

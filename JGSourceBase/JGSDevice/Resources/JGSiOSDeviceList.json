@@ -314,6 +314,12 @@
   "iPad17,4" : {
     "Generation" : "iPad Pro 13-inch (M5)"
   },
+  "iPad19,1" : {
+    "Generation" : "iPad mini (A20 Pro)"
+  },
+  "iPad19,2" : {
+    "Generation" : "iPad mini (A20 Pro)"
+  },
   "iPhone3,1" : {
     "Generation" : "iPhone 4"
   },
@@ -493,6 +499,18 @@
   },
   "iPhone18,5" : {
     "Generation" : "iPhone 17e"
+  },
+  "iPhone19,2" : {
+    "Generation" : "iPhone 18 Pro"
+  },
+  "iPhone19,3" : {
+    "Generation" : "iPhone 18 Pro Max"
+  },
+  "iPhone19,4" : {
+    "Generation" : "iPhone Duo"
+  },
+  "iPhone19,7" : {
+    "Generation" : "iPhone 18 Pro Max"
   },
   "iPod4,1" : {
     "Generation" : "iPod touch (4th generation)"

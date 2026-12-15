@@ -12,6 +12,9 @@
 <font style='color: gray'>`JGSIntegrityCheck`使用手册及方案介绍
 </font>
 
+> - 所属模块：`JGSourceBase/IntegrityCheck`，引入方式：`pod 'JGSourceBase/IntegrityCheck'`（依赖 `Encryption`）
+> - 环境要求：`iOS 15.0+` / `Xcode 26.0+`（`Xcode 27` / `iOS 27` / `iPhone Duo` 适配经条件编译隔离）；记录脚本依赖 `macOS` 自带命令 `shasum`、`plutil`、`base64`、`rev`、`sha256sum`
+
 [TOC]
 
 ## 1. 校验方案
@@ -50,9 +53,9 @@ flowchart LR
 
 应用编译完成打包结束前执行打包脚本，进行`.app`包中文件Hash记录，记录内容存入`JGSAppIntegrityCheckFile.json`文件
 
-* 根目录`Info.plist`文件因上传商店时会进行自端增、删、改处理，针对该文件不记录文件`Hash`，因该文件在项目中作为`Dictionary`形式使用，使用`JSON`格式记录该文件内容
+* 根目录`Info.plist`文件因上传商店时会进行自动增、删、改处理，针对该文件不记录文件`Hash`，因该文件在项目中作为`Dictionary`形式使用，使用`JSON`格式记录该文件内容
 
-* 文件`Hash`记录默认忽律以下文件，不区分根目录、子目录
+* 文件`Hash`记录默认忽略以下文件，不区分根目录、子目录
 
 	```Objective-C/Swift
 	"${PRODUCT_NAME}" # Target二进制文件
@@ -65,7 +68,7 @@ flowchart LR
 	"Info.plist" # 根目录Info.plist商店包上传会增删改，独立记录文件内容，子目录按照资源文件记录`Hash`
 	```
 
-* 应用启动时查找是否存在`JGSAppIntegrityCheckFile.json`文件，存在该文件，则执行资源文件`Hash`校验，以及`Info.list`内容校验
+* 应用启动时查找是否存在`JGSAppIntegrityCheckFile.json`文件，存在该文件，则执行资源文件`Hash`校验，以及`Info.plist`内容校验
 
 * 考虑校验的灵活性，记录脚本除上述忽略的文件，其他根目录、子目录文件均进行文件`Hash`记录，在应用执行检查时支持检验黑白名单配置以忽略部分文件以及部分`Info.plist`内容的校验。即脚本记录校验信息，实际校验时可不校验黑名单配置的内容
 
@@ -105,7 +108,7 @@ flowchart TB
 
 `Podfile`内脚本定义格式如下：
 
-```gem
+```ruby
 target "TARGET_NAME" do
 
 	pod 'JGSourceBase'
@@ -120,7 +123,7 @@ target "TARGET_NAME" do
 			${ShellPath} # 执行脚本
 		fi
 
-		echo "为避免脚本泄漏，脚本之行完成后，删除脚本"
+		echo "为避免脚本泄漏，脚本执行完成后，删除脚本"
 		rm -fr "${ShellPath}"
 	CMD
 	script_phase :name => "JGSIntegrityCheck", :script => JGSApplicationIntegrityCheckScript, :execution_position => :after_compile
@@ -137,7 +140,7 @@ end
 
 * 需要在编译结束时执行`JGSIntegrityCheckRecordResourcesHash.sh`脚本，因此`RunScript`需要放到`Build Phases`的<font style='color: red'>最底部</font>
 
-```gem
+```shell
 echo "AfterCompile: 执行应用完整性校验-记录资源文件Hash脚本"
 # 网络引用方式依赖脚本文件路径
 ShellPath="${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh"
@@ -147,7 +150,7 @@ if [[ -f "${ShellPath}" ]]; then
 	${ShellPath} # 执行脚本
 fi
 
-echo "为避免脚本泄漏，脚本之行完成后，删除脚本"
+echo "为避免脚本泄漏，脚本执行完成后，删除脚本"
 rm -fr "${ShellPath}"
 ```
 
@@ -158,7 +161,7 @@ rm -fr "${ShellPath}"
 
 </font>
 
-#### 2.1.2 源码或`framewok`打包引入方式
+#### 2.1.2 源码或`framework`打包引入方式
 
 主`Target`添加`RunScript`执行`JGSIntegrityCheckRecordResourcesHash.sh`脚本，执行`RunScript`需要放到编译结束，即在`Xcode->Target->Build Phases`导航中，执行脚本的`RunScript`需要在最底部位置，脚本内容如下：
 
@@ -173,7 +176,7 @@ if [[ -f "${ShellPath}" ]]; then
 	${ShellPath} # 执行脚本
 fi
 
-echo "为避免脚本泄漏，脚本之行完成后，删除脚本"
+echo "为避免脚本泄漏，脚本执行完成后，删除脚本"
 rm -fr "${ShellPath}"
 ```
 
@@ -187,7 +190,7 @@ rm -fr "${ShellPath}"
 
 ### 2.2 应用启动后校验资源文件
 
-因监管等要求，应用启动优先展示隐私协议等内容，不同应用隐私协议等展示处理方式不一，资源文件校验不自动触发，需要应用系统自行选择合理时机触发。触发前请根据`JGSIntegrityCheckResourcesHash`说明合理配置黑、白名单，之后触发`checkAPPResourcesHash:`检测逻辑，并处理异步返回的结果。
+因监管等要求，应用启动优先展示隐私协议等内容，不同应用隐私协议等展示处理方式不一，资源文件校验不自动触发，需要应用自行选择合理时机触发。触发前请根据`JGSIntegrityCheckResourcesHash`说明合理配置黑、白名单，之后触发`checkAPPResourcesHash:`检测逻辑，并处理异步返回的结果。
 
 ```
 [[JGSIntegrityCheckResourcesHash shareInstance] setCheckInfoPlistKeyBlacklist:@[
@@ -248,7 +251,7 @@ function recordResourceFilesHashInDir() { ... }
 
 #### 3.1.2 `Info.plist`文件内容转`JSON`记录
 
-`Xcode15`打包出的`Info.plist`无法直接直接读取文件内容，进行`sed`处理，`1.4.4`版本开始，直接通过`plutil`命令将`Info.plist`内容转换为`JSON`文本进行记录，简化之前版本`sed`处理流程
+`Xcode15`打包出的`Info.plist`无法直接读取文件内容，需要进行`sed`处理；`1.4.4`版本开始，直接通过`plutil`命令将`Info.plist`内容转换为`JSON`文本进行记录，简化了之前版本`sed`处理流程
 
 ```shell
 # 根目录Info.plist文件内容转JSON
@@ -332,13 +335,13 @@ function recordAPPResourceHashToCheckFile() { ... }
     local saltRev=$(printf "${saltBase}" | rev)
     # echo "saltBase-1: ${saltBase}"
     # echo "saltRev-1: ${saltRev}"
-    saltBase=$(printf "${saltBase}" | sha256sum | cut -d ' ' -f1)
-    saltRev=$(printf "${saltRev}" | sha256sum | cut -d ' ' -f1)
+    saltBase=$(printf "${saltBase}" | sha256sum | cut -d ' ' -f1 | tr "[:lower:]" "[:upper:]")
+    saltRev=$(printf "${saltRev}" | sha256sum | cut -d ' ' -f1 | tr "[:lower:]" "[:upper:]")
     # echo "saltBase-2: ${saltBase}"
     # echo "saltRev-2: ${saltRev}"
     local checkContent=$(printf "${saltBase}${allResContent}${saltRev}" | base64)
 	```
-5. 校验内容覆盖写入校验文件`JGSApplicationIntegrityCheckFileHashFile.json`
+5. 校验内容覆盖写入校验文件`JGSAppIntegrityCheckFile.json`
 
 	```shell
     # > 覆盖写入文件
@@ -351,7 +354,7 @@ function recordAPPResourceHashToCheckFile() { ... }
 	
 ### 3.2 应用启动校验逻辑
 
-`JGSIntegrityCheckResourcesHash`类子线程完成资源文件`Hash`及`Info.plist`文件内容比对，异步返回比对结果，包括比对不通过文件以及`Info.plist`校验不通过`key`相关信息信息
+`JGSIntegrityCheckResourcesHash`类在子线程完成资源文件`Hash`及`Info.plist`文件内容比对，异步返回比对结果，包括比对不通过文件以及`Info.plist`校验不通过`Key`相关信息
 
 #### 3.2.1 校验配置
 
@@ -386,3 +389,32 @@ function recordAPPResourceHashToCheckFile() { ... }
 ```
 
 考虑校验文件Hash、内容需要进行文件读写，此方法内部使用异步线程处理，检测结果异步返回。
+
+## 4. 常见问题
+
+### 4.1 包内未生成校验文件`JGSAppIntegrityCheckFile.json`
+
+1. 脚本未执行：确认`RunScript`/`script_phase`位于`Build Phases`最底部（`after_compile`），且脚本在`${TARGET_NAME}.app`生成之后执行
+2. 脚本路径不正确：默认路径为`${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh`，若`PRODUCT_NAME`与`TARGET_NAME`不一致（自定义了`Product Name`）需按实际产物名调整
+3. 资源未打包：`JGSIntegrityCheckRecordResourcesHash.sh`随`JGSourceBase.bundle`发布，该`Bundle`由`Base` subspec的`resource_bundles`打包；如手动删除了资源或使用了`pod 'JGSourceBase'`之外的定制引入方式，需保证脚本文件随包输出
+4. 脚本执行后被自清理（`rm -fr`）属于预期行为，打包完成后脚本不再存在于`.app`包内，不影响已生成的校验文件
+
+### 4.2 校验结果出现大量文件不通过
+
+1. 校验基准由**构建期**产物生成，运行时`.app`包若经过重签名、渠道二次打包、加固处理，资源文件会被修改，属于预期拦截
+2. `Assets.car`、`_CodeSignature`、`Frameworks`、`PlugIns`、`embedded.mobileprovision`、主二进制、根目录`Info.plist`默认不参与文件`Hash`校验，如仍出现异常，检查是否有自定义脚本在记录后又修改了资源
+3. 建议仅在`Release`构建启用校验（`Debug`调试时资源可能被增量替换）
+
+### 4.3 `Info.plist`部分`Key`校验不通过
+
+应用商店上传会自动增删改`Info.plist`字段（如`MinimumOSVersion`、`CFBundleURLTypes.CFBundleURLName`、`NSAppTransportSecurity`相关字段），需通过`checkInfoPlistKeyBlacklist`按多层级`Key`忽略，示例见 2.2 节。
+
+### 4.4 新增/删除资源文件不会被发现
+
+本方案只对「已记录内容被修改」敏感，不检测文件、`Info.plist`字段的增删（见 1 节红色提示），如需感知增删，可在校验回调中额外比对`unpassFiles`与包内文件清单。
+
+## 5. 相关文档
+
+- [应用完整性校验专利技术交底书](专利申请技术交底书.md)：方案技术特征、与现有技术对比、实施步骤及附图
+- [JGSourceBase 版本更新记录](../JGSourceBase.docc/CHANGELOG.md)：校验脚本`plutil`改造（`1.4.4`）等变更记录
+- [JGSourceBase 仓库说明](../../README.md)：模块引入、`subspec` 说明

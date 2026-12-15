@@ -32,7 +32,8 @@
     
     [infoLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerY.mas_equalTo(self.tableView);
-        make.left.right.mas_equalTo(self.view).inset(16);
+        // 分屏模式下右侧视图为全宽绘制、由安全区裁切，内容必须相对安全区布局
+        make.left.right.mas_equalTo(self.view.mas_safeAreaLayoutGuide).inset(16);
         make.top.mas_greaterThanOrEqualTo(self.tableView).offset(0);
     }];
 #endif
@@ -55,6 +56,12 @@
         @"User-Agent system": [JGSDevice sysUserAgent],
         @"User-Agent custom": [JGSDevice appUserAgent],
         @"Device": [NSString stringWithFormat:@"%@ -> %@", [JGSDevice deviceMachine], [JGSDevice deviceModel]],
+        @"机型标识": [JGSDevice deviceMachineIdentifier],
+        @"折叠设备": [JGSDevice isFoldableDevice] ? @"YES" : @"NO",
+        @"设备姿态": [JGSDevice postureString],
+        @"铰链状态": @([JGSDevice currentHingeStatus]),
+        @"铰链角度": [NSString stringWithFormat:@"%.1f°", [JGSDevice currentHingeAngle] * 180.f / M_PI],
+        @"窗口尺寸": NSStringFromCGSize(JGSWindowSize()),
         @"device Id": [JGSDevice deviceId],
         @"device idfa": [JGSDevice idfa],
     };

@@ -7,6 +7,7 @@
 //
 
 #import "JGSToast.h"
+#import "JGSBaseUtils.h"
 
 @implementation JGSToast
 
@@ -33,7 +34,7 @@
 
 + (void)showToastWithMessage:(NSString *)message inView:(UIView *)inView position:(JGSToastPosition)position completion:(nullable void (^)(void))completion {
     
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showToastWithMessage:message position:position completion:completion];
 }
 
@@ -60,7 +61,7 @@
 
 + (void)showToastWithIcon:(UIImage *)icon inView:(UIView *)inView position:(JGSToastPosition)position completion:(nullable void (^)(void))completion {
     
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showToastWithImage:icon position:position completion:completion];
 }
 
@@ -83,7 +84,7 @@
 
 + (void)showToastWithIcon:(UIImage *)icon message:(NSString *)message inView:(UIView *)inView position:(JGSToastPosition)position completion:(void (^)(void))completion {
     
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_showToastWithIcon:icon message:message position:position completion:completion];
 }
 
@@ -98,13 +99,13 @@
 
 + (void)hideToastInView:(UIView *)inView {
     
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_hideToast];
 }
 
 + (void)hideAllToastInView:(UIView *)inView {
     
-    inView = inView ?: [UIApplication sharedApplication].keyWindow;
+    inView = inView ?: JGSKeyWindow();
     [inView jg_hideAllToast];
 }
 
