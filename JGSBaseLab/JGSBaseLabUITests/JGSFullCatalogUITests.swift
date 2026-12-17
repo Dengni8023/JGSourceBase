@@ -83,6 +83,11 @@ final class JGSFullCatalogUITests: XCTestCase {
         XCTAssertTrue(row.exists && row.isHittable, "应能滚动定位到页面行：\(row)")
     }
 
+    private func isSplitDetailVisible(tab: String) -> Bool {
+        let list = app.tables["list.\(tab)"]
+        return list.exists && list.isHittable && window.frame.width >= 600
+    }
+
     private func goBackIfNeeded(tab: String) {
         let list = app.tables["list.\(tab)"]
         guard !(list.exists && list.isHittable) else { return }
@@ -165,7 +170,11 @@ final class JGSFullCatalogUITests: XCTestCase {
         for page in pages {
             openPage(page)
 
-            XCTAssertTrue(app.buttons["tab.\(page.tab)"].exists, "\(page.id) 底部标签栏应保持可见")
+            if isSplitDetailVisible(tab: page.tab) {
+                XCTAssertTrue(app.buttons["tab.\(page.tab)"].exists, "\(page.id) 分屏通栏模式下 TabBar 应保持可见")
+            } else {
+                XCTAssertFalse(app.buttons["tab.\(page.tab)"].exists, "\(page.id) 单栏次级页应隐藏 TabBar")
+            }
             XCTAssertLessThanOrEqual(app.navigationBars.count, 2, "\(page.id) 不应出现多余导航栏")
             assertNoRawKeysOrNullLeaks(pageID: page.id)
 

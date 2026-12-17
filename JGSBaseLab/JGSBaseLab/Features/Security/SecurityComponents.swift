@@ -399,7 +399,7 @@ final class SecuritySegmentedView: UIView {
             .font: normalFont,
         ], for: .normal)
         segmentedControl.setTitleTextAttributes([
-            .foregroundColor: UIColor.white,
+            .foregroundColor: JGSTheme.onPrimary,
             .font: normalFont,
         ], for: .selected)
         segmentedControl.accessibilityIdentifier = identifier

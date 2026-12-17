@@ -15,6 +15,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         window.backgroundColor = JGSTheme.bgCanvas
         window.overrideUserInterfaceStyle = LabSettings.shared.appearance.interfaceStyle
+        window.tintColor = JGSTheme.brandPrimary
         window.rootViewController = JGSMainTabBarController()
         self.window = window
         window.makeKeyAndVisible()

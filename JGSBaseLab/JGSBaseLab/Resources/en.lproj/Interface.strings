@@ -56,9 +56,9 @@
 
 /* UI-09 */
 "case.UI-09.title" = "Hex color construction and invalid input";
-"case.UI-09.purpose" = "Verify RGB components of #4F46E5, alpha of 8-digit hex, and handling of various malformed hex inputs.";
-"case.UI-09.expected" = "#4F46E5 → RGB 79/70/229 (±1), #4F46E580 alpha ≈ 128/255; invalid hex returns nil without crashing.";
-"case.UI-09.pass" = "Passed: #4F46E5 → RGB %1$d/%2$d/%3$d";
+"case.UI-09.purpose" = "Verify RGB components of #2563EB, alpha of 8-digit hex, and handling of various malformed hex inputs.";
+"case.UI-09.expected" = "#2563EB → RGB 37/99/235 (±1), #2563EB80 alpha ≈ 128/255; invalid hex returns nil without crashing.";
+"case.UI-09.pass" = "Passed: #2563EB → RGB %1$d/%2$d/%3$d";
 "case.UI-09.fail" = "Failed items: %1$@";
 
 /* UI-10 */

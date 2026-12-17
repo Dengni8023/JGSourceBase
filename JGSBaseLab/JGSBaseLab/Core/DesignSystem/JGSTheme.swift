@@ -5,35 +5,40 @@ enum JGSTheme {
 
     // MARK: - Semantic Colors
 
-    static let bgCanvas = dynamic(light: 0xF5F6FA, dark: 0x0B0C2A)
-    static let bgCard = dynamic(light: 0xFFFFFF, dark: 0x15173A)
-    static let bgElevated = dynamic(light: 0xFFFFFF, dark: 0x1D2050)
-    static let bgHero = UIColor(hex: 0x0B0C2A)
+    // Neon navy palette derived from the updated app icon
+    // (deep navy #071026 canvas, cyan glow #7CE8FF circuit rings, magenta #D946EF traces).
+    static let bgCanvas = dynamic(light: 0xF3F6FF, dark: 0x050A1E)
+    static let bgCard = dynamic(light: 0xFFFFFF, dark: 0x0C1433)
+    static let bgElevated = dynamic(light: 0xFFFFFF, dark: 0x141E4A)
+    static let bgHero = UIColor(hex: 0x0A1238)
 
-    static let brandPrimary = dynamic(light: 0x4F46E5, dark: 0x6366F1)
-    static let brandSecondary = dynamic(light: 0x7C3AED, dark: 0x8B5CF6)
+    static let brandPrimary = dynamic(light: 0x2563EB, dark: 0x38BDF8)
+    static let brandSecondary = dynamic(light: 0x7C3AED, dark: 0xC084FC)
+    /// Foreground used on top of `brandPrimary` fills (buttons, selected segments).
+    static let onPrimary = dynamic(light: 0xFFFFFF, dark: 0x04101F)
 
-    static let textPrimary = dynamic(light: 0x111327, dark: 0xF2F3FF)
-    static let textSecondary = dynamic(light: 0x5C6079, dark: 0xA0A4C8)
-    static let textTertiary = dynamic(light: 0x8A8EA8, dark: 0x6F7398)
-    static let separator = dynamic(light: 0xE4E6F0, dark: 0x2A2D5C)
+    static let textPrimary = dynamic(light: 0x0B1638, dark: 0xEAF4FF)
+    static let textSecondary = dynamic(light: 0x47597E, dark: 0xA9C4E8)
+    static let textTertiary = dynamic(light: 0x8493B0, dark: 0x6E88B5)
+    static let separator = dynamic(light: 0xDCE4F5, dark: 0x1D2B58)
 
-    static let statePass = dynamic(light: 0x16A34A, dark: 0x22C55E)
+    static let statePass = dynamic(light: 0x15803D, dark: 0x4ADE80)
     static let stateFail = dynamic(light: 0xDC2626, dark: 0xF87171)
-    static let statePending = dynamic(light: 0xD97706, dark: 0xFBBF24)
+    static let statePending = dynamic(light: 0xB45309, dark: 0xFBBF24)
 
     /// Fixed light-on-dark colors for brand hero cards (readable in both color schemes).
-    static let heroTextPrimary = UIColor(hex: 0xF2F3FF)
-    static let heroTextSecondary = UIColor(hex: 0xA0A4C8)
-    static let heroTextTertiary = UIColor(hex: 0x8A8EA8)
-    static let heroGradientAccent = UIColor(hex: 0x4F46E5, alpha: 0.62)
+    static let heroTextPrimary = UIColor(hex: 0xEAF7FF)
+    static let heroTextSecondary = UIColor(hex: 0xB9D8F8)
+    static let heroTextTertiary = UIColor(hex: 0x8FB3DA)
+    static let heroGradientAccent = UIColor(hex: 0x7C3AED, alpha: 0.62)
 
     /// Opaque navigation bar background (also used to fill the outer-screen status bar gap).
-    static let navBackground = dynamic(light: 0xFFFFFF, dark: 0x0B0C2A)
-    static let tabBarBackground = dynamic(light: 0xFFFFFF, dark: 0x15173A)
+    static let navBackground = dynamic(light: 0xFFFFFF, dark: 0x071026)
+    static let tabBarBackground = dynamic(light: 0xFFFFFF, dark: 0x0C1433)
 
+    /// Neon cyan -> violet brand gradient (icon tile backgrounds, swatches).
     static let brandGradientColors: [UIColor] = [
-        UIColor(hex: 0x4F46E5),
+        UIColor(hex: 0x22D3EE),
         UIColor(hex: 0x7C3AED),
     ]
 
@@ -96,13 +101,13 @@ enum JGSTheme {
     /// Resolves `brandPrimary` with a custom alpha against the given traits.
     static func brandTint(_ alpha: CGFloat) -> UIColor {
         UIColor { traits in
-            let hex: UInt32 = traits.userInterfaceStyle == .dark ? 0x6366F1 : 0x4F46E5
+            let hex: UInt32 = traits.userInterfaceStyle == .dark ? 0x38BDF8 : 0x2563EB
             return UIColor(hex: hex, alpha: alpha)
         }
     }
 
-    /// Applies global bar appearance once at launch (PRD §4.3, §4.4).
-    static func applyAppearance() {
+    /// Shared appearance for the system navigation bar and the split-mode column bars.
+    static func makeNavigationBarAppearance() -> UINavigationBarAppearance {
         let navAppearance = UINavigationBarAppearance()
         navAppearance.configureWithOpaqueBackground()
         navAppearance.backgroundColor = navBackground
@@ -111,6 +116,12 @@ enum JGSTheme {
             .foregroundColor: textPrimary,
             .font: Fonts.navTitle,
         ]
+        return navAppearance
+    }
+
+    /// Applies global bar appearance once at launch (PRD §4.3, §4.4).
+    static func applyAppearance() {
+        let navAppearance = makeNavigationBarAppearance()
 
         let navBar = UINavigationBar.appearance()
         navBar.standardAppearance = navAppearance
@@ -118,6 +129,12 @@ enum JGSTheme {
         navBar.compactAppearance = navAppearance
         navBar.tintColor = brandPrimary
         navBar.isTranslucent = false
+
+        let segmented = UISegmentedControl.appearance()
+        segmented.selectedSegmentTintColor = brandPrimary
+        segmented.setTitleTextAttributes([.foregroundColor: textPrimary], for: .normal)
+        segmented.setTitleTextAttributes([.foregroundColor: onPrimary], for: .selected)
+        UISwitch.appearance().onTintColor = brandPrimary
 
         let tabAppearance = UITabBarAppearance()
         tabAppearance.configureWithOpaqueBackground()

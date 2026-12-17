@@ -28,7 +28,7 @@
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="JGS-Launch-Safe"/>
-                        <color key="backgroundColor" red="0.043137254901960784" green="0.047058823529411764" blue="0.16470588235294117" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0.039215686274509803" green="0.070588235294117646" blue="0.2196078431372549" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="JGS-Launch-BG" firstAttribute="leading" secondItem="JGS-Launch-Root" secondAttribute="leading" id="JGS-Launch-BG-L"/>
                             <constraint firstItem="JGS-Launch-BG" firstAttribute="top" secondItem="JGS-Launch-Root" secondAttribute="top" id="JGS-Launch-BG-T"/>

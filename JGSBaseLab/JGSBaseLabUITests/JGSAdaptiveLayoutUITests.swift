@@ -141,8 +141,124 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         }
     }
 
-    /// Compact width (iPhone / folded Duo / narrow iPad window): single column push keeps the bottom tab bar visible.
-    func testSingleColumnPushKeepsBottomTabBar() throws {
+    /// 关闭顶部通栏与底部通栏后：分屏左右各一条导航栏，TabBar 仅在左列底部，
+    /// 进入全屏次级页时隐藏 TabBar 并恢复通栏导航栏（PRD §4.3, §4.4, §5.5 V04）。
+    func testNavigationSwitchesInSettings() throws {
+        guard isRegularSplitLayout() else {
+            throw XCTSkip("当前设备为紧凑宽度，导航开关的分屏效果在 iPad / Duo 展开态验证")
+        }
+
+        app.buttons["tab.lab"].tap()
+        let list = app.tables["list.lab"]
+        XCTAssertTrue(list.waitForExistence(timeout: 3), "实验室列表应出现")
+        let v04Row = list.cells["page.row.V04"]
+        scrollRowIntoView(v04Row, in: list)
+        v04Row.tap()
+        let detail = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "V04 设置页应在右列展示")
+
+        // 默认：通栏顶部导航 + 通栏底部 TabBar
+        XCTAssertTrue(app.navigationBars["nav.lab"].exists, "默认应展示通栏导航栏")
+        XCTAssertTrue(app.buttons["tab.lab"].exists, "默认底部通栏 TabBar 应可见")
+        XCTAssertGreaterThan(app.buttons["tab.lab"].frame.maxX, window.frame.midX, "默认 TabBar 应横跨整屏")
+
+        // 关闭「顶部通栏导航」
+        let unifiedSwitch = app.switches["v04.switch.unifiedTopNavigation"]
+        scrollToVisible(unifiedSwitch, in: detail)
+        XCTAssertEqual(unifiedSwitch.value as? String, "1", "顶部通栏导航默认开启")
+        unifiedSwitch.tap()
+        XCTAssertEqual(unifiedSwitch.value as? String, "0", "顶部通栏导航应已关闭")
+
+        let leftNav = app.navigationBars["nav.left.lab"]
+        let rightNav = app.navigationBars["nav.right.lab"]
+        XCTAssertTrue(leftNav.waitForExistence(timeout: 3), "左列应展示独立导航栏")
+        XCTAssertTrue(rightNav.waitForExistence(timeout: 3), "右列应展示独立导航栏")
+        XCTAssertFalse(app.navigationBars["nav.lab"].isHittable, "关闭通栏后不应再展示外部通栏导航栏")
+        XCTAssertEqual(leftNav.frame.width, window.frame.width * 0.5, accuracy: 1.5, "左列导航栏宽度应为窗口一半")
+        XCTAssertEqual(rightNav.frame.width, window.frame.width * 0.5, accuracy: 1.5, "右列导航栏宽度应为窗口一半")
+        XCTAssertEqual(leftNav.frame.minY, rightNav.frame.minY, accuracy: 1.0, "左右导航栏顶部应对齐")
+        XCTAssertTrue(leftNav.staticTexts["实验室"].exists, "左列导航栏标题应为 Tab 名称")
+        XCTAssertTrue(rightNav.staticTexts["设置"].exists, "右列导航栏标题应为当前页名")
+
+        // 关闭「底部通栏 TabBar」
+        let fullWidthSwitch = app.switches["v04.switch.fullWidthTabBar"]
+        scrollToVisible(fullWidthSwitch, in: detail)
+        XCTAssertEqual(fullWidthSwitch.value as? String, "1", "底部通栏 TabBar 默认开启")
+        fullWidthSwitch.tap()
+        XCTAssertEqual(fullWidthSwitch.value as? String, "0", "底部通栏 TabBar 应已关闭")
+        let leftOnly = waitUntil(timeout: 4) {
+            app.buttons["tab.lab"].frame.maxX <= self.window.frame.midX + 2
+        }
+        XCTAssertTrue(leftOnly, "关闭通栏后 TabBar 应仅占左列宽度：\(app.buttons["tab.lab"].frame)")
+        XCTAssertTrue(app.buttons["tab.lab"].isHittable, "左列 TabBar 应可点击")
+        XCTAssertGreaterThanOrEqual(app.buttons["tab.device"].frame.minX, window.frame.minX - 1)
+        XCTAssertLessThanOrEqual(app.buttons["tab.lab"].frame.maxX, window.frame.midX + 2)
+
+        // 进入全屏次级页（V04 → V05 关于）：分屏 + 非通栏 → TabBar 隐藏，通栏导航栏带返回按钮
+        let aboutButton = app.buttons["v04.button.about"]
+        scrollToVisible(aboutButton, in: detail)
+        aboutButton.tap()
+        XCTAssertTrue(app.scrollViews["detail.V05"].waitForExistence(timeout: 4), "应 push 到 V05 关于页")
+        XCTAssertFalse(app.buttons["tab.lab"].exists, "分屏非通栏时次级页应隐藏 TabBar")
+        XCTAssertTrue(app.navigationBars["nav.lab"].waitForExistence(timeout: 3), "次级页应展示通栏导航栏")
+        XCTAssertTrue(app.navigationBars["nav.lab"].staticTexts["关于"].waitForExistence(timeout: 2), "导航栏标题应为关于")
+        // iOS 27 renders the back button either inside the navigation bar or (on iPad / Duo
+        // wider layouts) as a standalone floating "BackButton" hosted outside the bar.
+        let barBack = app.navigationBars["nav.lab"].buttons.firstMatch
+        let floatingBack = app.buttons["BackButton"]
+        let backReady = waitUntil(timeout: 4) {
+            (barBack.exists && barBack.isHittable) || (floatingBack.exists && floatingBack.isHittable)
+        }
+        XCTAssertTrue(backReady, "次级页应有返回按钮")
+        if barBack.exists && barBack.isHittable {
+            barBack.tap()
+        } else {
+            floatingBack.tap()
+        }
+
+        XCTAssertTrue(app.scrollViews["detail.V04"].waitForExistence(timeout: 4), "返回后应恢复 V04 分屏页")
+        XCTAssertTrue(leftNav.waitForExistence(timeout: 3), "返回后应恢复左右独立导航栏")
+        XCTAssertTrue(rightNav.waitForExistence(timeout: 3))
+        let restoredLeftOnly = waitUntil(timeout: 4) {
+            app.buttons["tab.lab"].exists && app.buttons["tab.lab"].frame.maxX <= self.window.frame.midX + 2
+        }
+        XCTAssertTrue(restoredLeftOnly, "返回一级页后左列 TabBar 应恢复")
+
+        // 再开启顶部通栏：恢复单条通栏导航栏
+        scrollToVisible(unifiedSwitch, in: detail)
+        unifiedSwitch.tap()
+        XCTAssertTrue(app.navigationBars["nav.lab"].waitForExistence(timeout: 3), "重新开启通栏后应恢复外部导航栏")
+        XCTAssertTrue(waitUntil(timeout: 3) { !leftNav.exists && !rightNav.exists }, "重新开启通栏后左右独立导航栏应隐藏")
+    }
+
+    private func scrollToVisible(_ element: XCUIElement, in scrollView: XCUIElement, maxSwipes: Int = 12) {
+        var swipes = 0
+        while !(element.exists && element.isHittable) && swipes < maxSwipes / 2 {
+            scrollView.swipeUp()
+            swipes += 1
+        }
+        if !(element.exists && element.isHittable) {
+            swipes = 0
+            while !(element.exists && element.isHittable) && swipes < maxSwipes {
+                scrollView.swipeDown()
+                swipes += 1
+            }
+        }
+        XCTAssertTrue(element.exists && element.isHittable, "应能滚动定位到 \(element)")
+    }
+
+    private func scrollRowIntoView(_ row: XCUIElement, in table: XCUIElement) {
+        var attempts = 0
+        while !(row.exists && row.isHittable) && attempts < 8 {
+            table.swipeUp()
+            attempts += 1
+        }
+        XCTAssertTrue(row.exists && row.isHittable, "应能定位到列表行 \(row)")
+    }
+
+    /// Compact width (iPhone / folded Duo / narrow iPad window): single column push hides the
+    /// bottom tab bar on secondary pages and restores it on the root page (PRD §4.3).
+    func testSingleColumnPushHidesTabBar() throws {
         guard !isRegularSplitLayout() else {
             throw XCTSkip("当前为分屏布局，单栏用例在紧凑宽度设备上执行")
         }
@@ -150,6 +266,7 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         let list = app.tables["list.device"]
         XCTAssertTrue(list.exists)
         XCTAssertFalse(app.scrollViews["detail.D01"].exists, "单栏根页不应出现右列详情")
+        assertTabBarDockedToBottom()
 
         let rowD02 = list.cells["page.row.D02"]
         XCTAssertTrue(rowD02.waitForExistence(timeout: 3))
@@ -159,13 +276,15 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         XCTAssertTrue(detail.waitForExistence(timeout: 3), "点击后应 push 到详情页")
         XCTAssertEqual(detail.frame.width, window.frame.width, accuracy: 1.0, "单栏详情应占满宽度")
         XCTAssertTrue(app.navigationBars["nav.device"].staticTexts["机型识别"].waitForExistence(timeout: 2), "导航栏标题应为详情页名")
-        assertTabBarDockedToBottom()
+        XCTAssertTrue(waitUntil(timeout: 3) { !app.buttons["tab.device"].exists }, "单栏次级页应隐藏底部 TabBar")
+        XCTAssertGreaterThan(detail.frame.maxY, window.frame.midY + 100, "TabBar 隐藏后详情应使用底部空间")
 
-        // 返回按钮回到列表，TabBar 保持
+        // 返回按钮回到列表，TabBar 恢复
         let backButton = backButtonElement()
         XCTAssertTrue(backButton.exists, "详情页应有返回按钮")
         backButton.tap()
         XCTAssertTrue(app.tables["list.device"].waitForExistence(timeout: 3), "返回后应回到列表")
+        XCTAssertTrue(app.buttons["tab.device"].waitForExistence(timeout: 3), "返回一级页后 TabBar 应恢复")
         assertTabBarDockedToBottom()
         XCTAssertTrue(app.navigationBars["nav.device"].staticTexts["设备"].exists, "列表根页导航栏标题应为 Tab 名称")
 

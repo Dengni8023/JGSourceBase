@@ -37,6 +37,10 @@ final class V04SettingsViewController: JGSBasePageViewController {
     private let autoObserveSwitch = UISwitch()
     private let includeManualHintSwitch = UISwitch()
 
+    // Navigation & tab bar presentation (PRD §4.3, §4.4, §5.5 V04)
+    private let unifiedTopNavSwitch = UISwitch()
+    private let fullWidthTabBarSwitch = UISwitch()
+
     private static let logModes: [JGSLogMode] = [.none, .log, .func, .file]
     private static let logLevels: [JGSLogLevel] = [.debug, .info, .warn, .error]
     private static let truncatingModes: [JGSLogTruncating] = [.middle, .head, .tail]
@@ -49,6 +53,7 @@ final class V04SettingsViewController: JGSBasePageViewController {
 
         contentStack.addArrangedSubview(LabHeaderFactory.makeHeaderCard(for: page))
         buildAppearanceCard()
+        buildNavigationCard()
         buildLogCard()
         buildRunPreferencesCard()
         buildDataManagementCard()
@@ -96,6 +101,42 @@ final class V04SettingsViewController: JGSBasePageViewController {
 
         let card = addCard(spacing: 10, views: [title, appearanceSegment, hint])
         card.accessibilityIdentifier = "v04.card.appearance"
+    }
+
+    private func buildNavigationCard() {
+        let title = LabUI.sectionTitle(L10n.tr("v04.section.navigation"))
+        title.accessibilityIdentifier = "v04.section.navigation"
+        let hint = LabUI.captionLabel(L10n.tr("v04.navigation.hint"), color: JGSTheme.textSecondary)
+        hint.accessibilityIdentifier = "v04.label.navigationHint"
+
+        unifiedTopNavSwitch.translatesAutoresizingMaskIntoConstraints = false
+        unifiedTopNavSwitch.accessibilityIdentifier = "v04.switch.unifiedTopNavigation"
+        unifiedTopNavSwitch.addTarget(self, action: #selector(handleUnifiedTopNavigationChanged(_:)), for: .valueChanged)
+        let unifiedRow = makeSwitchRow(title: L10n.tr("v04.nav.unifiedTop"), toggle: unifiedTopNavSwitch)
+        let unifiedHint = LabUI.captionLabel(L10n.tr("v04.nav.unifiedTop.hint"), color: JGSTheme.textTertiary)
+        unifiedHint.accessibilityIdentifier = "v04.label.unifiedTopHint"
+
+        fullWidthTabBarSwitch.translatesAutoresizingMaskIntoConstraints = false
+        fullWidthTabBarSwitch.accessibilityIdentifier = "v04.switch.fullWidthTabBar"
+        fullWidthTabBarSwitch.addTarget(self, action: #selector(handleFullWidthTabBarChanged(_:)), for: .valueChanged)
+        let fullWidthRow = makeSwitchRow(title: L10n.tr("v04.nav.fullWidthTabBar"), toggle: fullWidthTabBarSwitch)
+        let fullWidthHint = LabUI.captionLabel(L10n.tr("v04.nav.fullWidthTabBar.hint"), color: JGSTheme.textTertiary)
+        fullWidthHint.accessibilityIdentifier = "v04.label.fullWidthTabBarHint"
+
+        let visibilityHint = LabUI.captionLabel(L10n.tr("v04.nav.tabBarVisibilityHint"), color: JGSTheme.textTertiary)
+        visibilityHint.accessibilityIdentifier = "v04.label.tabBarVisibilityHint"
+
+        let card = addCard(spacing: 10, views: [
+            title,
+            hint,
+            unifiedRow,
+            unifiedHint,
+            LabUI.separator(),
+            fullWidthRow,
+            fullWidthHint,
+            visibilityHint,
+        ])
+        card.accessibilityIdentifier = "v04.card.navigation"
     }
 
     private func buildLogCard() {
@@ -303,8 +344,14 @@ final class V04SettingsViewController: JGSBasePageViewController {
 
     private func refreshAllControls() {
         refreshAppearanceSelection()
+        refreshNavigationControls()
         refreshLogControls()
         refreshRunPreferenceControls()
+    }
+
+    private func refreshNavigationControls() {
+        unifiedTopNavSwitch.isOn = LabSettings.shared.unifiedTopNavigation
+        fullWidthTabBarSwitch.isOn = LabSettings.shared.fullWidthTabBar
     }
 
     private func refreshAppearanceSelection() {
@@ -350,6 +397,16 @@ final class V04SettingsViewController: JGSBasePageViewController {
         let all = LabSettings.Appearance.allCases
         guard all.indices.contains(sender.selectedSegmentIndex) else { return }
         LabSettings.shared.appearance = all[sender.selectedSegmentIndex]
+    }
+
+    // MARK: - Actions: Navigation & Tab Bar
+
+    @objc private func handleUnifiedTopNavigationChanged(_ sender: UISwitch) {
+        LabSettings.shared.unifiedTopNavigation = sender.isOn
+    }
+
+    @objc private func handleFullWidthTabBarChanged(_ sender: UISwitch) {
+        LabSettings.shared.fullWidthTabBar = sender.isOn
     }
 
     // MARK: - Actions: Log Config

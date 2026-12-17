@@ -40,9 +40,9 @@ enum U04ColorImageLab {
         let hexString: String
     }
 
-    static let defaultHex = "#4F46E5"
-    static let alphaHex = "#4F46E580"
-    static let presetHexList = ["#4F46E5", "#7C3AED", "#0B0C2A", "#16A34A", "#DC2626"]
+    static let defaultHex = "#2563EB"
+    static let alphaHex = "#2563EB80"
+    static let presetHexList = ["#2563EB", "#38BDF8", "#7C3AED", "#0A1238", "#16A34A"]
 
     /// Parses `#RRGGBB`, `#RRGGBBAA`, `0xRRGGBB`, `0xRRGGBBAA` or without prefix.
     /// Returns `nil` for empty or malformed input (never crashes).

@@ -59,3 +59,62 @@ final class JGSBaseNavigationController: UINavigationController {
         view.bringSubviewToFront(statusBarBackdrop)
     }
 }
+
+/// Standalone 44pt navigation bar used by each column when the top navigation is split
+/// (`LabSettings.unifiedTopNavigation == false`, PRD §4.4). It mirrors the system bar styling and
+/// stretches its opaque background under the status bar via `topInset`.
+final class JGSColumnHeaderView: UIView {
+
+    static let barHeight: CGFloat = 44
+
+    private let navigationBar = UINavigationBar()
+    private let item = UINavigationItem()
+    private var topInsetConstraint: NSLayoutConstraint?
+
+    init(identifier: String) {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        backgroundColor = JGSTheme.navBackground
+        clipsToBounds = true
+
+        navigationBar.translatesAutoresizingMaskIntoConstraints = false
+        let appearance = JGSTheme.makeNavigationBarAppearance()
+        navigationBar.standardAppearance = appearance
+        navigationBar.scrollEdgeAppearance = appearance
+        navigationBar.compactAppearance = appearance
+        navigationBar.isTranslucent = false
+        navigationBar.tintColor = JGSTheme.brandPrimary
+        navigationBar.accessibilityIdentifier = identifier
+        navigationBar.items = [item]
+        addSubview(navigationBar)
+
+        let top = navigationBar.topAnchor.constraint(equalTo: topAnchor)
+        topInsetConstraint = top
+        NSLayoutConstraint.activate([
+            top,
+            navigationBar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            navigationBar.trailingAnchor.constraint(equalTo: trailingAnchor),
+            navigationBar.heightAnchor.constraint(equalToConstant: Self.barHeight),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func update(topInset: CGFloat) {
+        guard let topInsetConstraint else { return }
+        if abs(topInsetConstraint.constant - topInset) > 0.5 {
+            topInsetConstraint.constant = topInset
+        }
+    }
+
+    func setTitle(_ title: String) {
+        item.title = title
+    }
+
+    func setRightBarButtonItems(_ items: [UIBarButtonItem]) {
+        item.rightBarButtonItems = items
+    }
+}

@@ -204,6 +204,15 @@
 "v04.appearance.light" = "Light";
 "v04.appearance.dark" = "Dark";
 "v04.appearance.hint" = "Changes apply immediately and persist across launches.";
+
+/* Navigation & TabBar */
+"v04.section.navigation" = "Navigation & Tab Bar";
+"v04.navigation.hint" = "Changes apply immediately and persist across launches.";
+"v04.nav.unifiedTop" = "Full-width top navigation";
+"v04.nav.unifiedTop.hint" = "On: one full-width navigation bar spans both columns in split mode; Off: left and right columns each show their own navigation bar";
+"v04.nav.fullWidthTabBar" = "Full-width bottom TabBar";
+"v04.nav.fullWidthTabBar.hint" = "On: the TabBar spans the full window width in split mode; Off: the TabBar sits under the left column only";
+"v04.nav.tabBarVisibilityHint" = "Outside split mode the TabBar only shows on the tab's primary page and hides on secondary pages; in split mode with a left-only TabBar it likewise shows only on the primary page and hides on secondary pages";
 "v04.section.log" = "Log Configuration";
 "v04.log.hint" = "Shared with the Logger & Files page; changes apply to JGSLogger immediately.";
 "v04.log.enabled" = "Enable Logging";
@@ -287,18 +296,18 @@
 "v05.footer" = "JGSBase Lab · Companion validation app for JGSourceBase";
 
 /* Cases - ADP (Layout & Adaptation, XCUITest) */
-"case.ADP-01.title" = "Single-column push keeps TabBar";
-"case.ADP-01.purpose" = "Checks that pushing a detail page in compact width keeps the back button and bottom tab bar visible";
-"case.ADP-01.expected" = "A back button is shown; the bottom tab bar stays visible with unchanged height";
+"case.ADP-01.title" = "Single-column push hides TabBar";
+"case.ADP-01.purpose" = "Checks that pushing a detail page in compact width shows the back button and hides the bottom tab bar";
+"case.ADP-01.expected" = "Back button appears; TabBar hides on secondary pages and returns on the primary page";
 "case.ADP-02.title" = "50/50 equal split";
 "case.ADP-02.purpose" = "Checks that the two columns have equal width and height with a centered divider in regular width";
 "case.ADP-02.expected" = "Column width difference ≤ 1pt; equal heights; divider centered";
-"case.ADP-03.title" = "Full-width navigation bar";
-"case.ADP-03.purpose" = "Checks that split layout shows a single navigation bar spanning the container";
-"case.ADP-03.expected" = "Exactly one navigation bar with width equal to container width; no second bar inside either column";
-"case.ADP-04.title" = "Bottom TabBar stays docked (no sidebar or top tabs)";
-"case.ADP-04.purpose" = "Checks that on iPad the tab bar stays docked at the bottom instead of becoming a sidebar or top tabs";
-"case.ADP-04.expected" = "Tab bar is at the bottom with width equal to window width; no sidebar container or top tab strip exists";
+"case.ADP-03.title" = "Top navigation bar mode switch";
+"case.ADP-03.purpose" = "Checks switching between a unified full-width top bar and per-column bars in split mode";
+"case.ADP-03.expected" = "Default unified: one bar spanning container width; switch off: left and right each show own bar titled tab / current page";
+"case.ADP-04.title" = "Bottom TabBar full-width / left-column switch";
+"case.ADP-04.purpose" = "Checks the bottom TabBar can be full-width or left-column only, never a sidebar or top tabs";
+"case.ADP-04.expected" = "Full-width on: bottom bar width equals window width; off: width equals left column and shows only on the primary page; no sidebar/top tabs";
 "case.ADP-05.title" = "State preserved across form-factor changes";
 "case.ADP-05.purpose" = "Checks that the selected page and inputs survive split and single-column transitions";
 "case.ADP-05.expected" = "Selected page and input persist after split → single → split; a single-column detail page appears in the right column after switching to split";
@@ -307,10 +316,10 @@
 "case.ADP-06.expected" = "Navigation bar frame.minY == 0 with no top gap; layout is normal after navigating back";
 "case.ADP-07.title" = "Narrow window falls back to single column";
 "case.ADP-07.purpose" = "Checks that iPad windows narrower than 600pt or compact width fall back to single-column layout";
-"case.ADP-07.expected" = "Layout switches to single column and the bottom tab bar remains visible";
+"case.ADP-07.expected" = "Layout switches to single column; TabBar shows on primary page and hides on secondary pages";
 "case.ADP-08.title" = "Scrolling never collapses navigation bar or TabBar";
-"case.ADP-08.purpose" = "Checks that scrolling a detail page to the bottom and back keeps the navigation bar and tab bar visible";
-"case.ADP-08.expected" = "Tab bar is neither minimized nor hidden; the navigation bar does not hide or shrink on scroll";
+"case.ADP-08.purpose" = "Checks scrolling never hides the navigation bar; the TabBar only shows where the visibility rules allow and never collapses on scroll";
+"case.ADP-08.expected" = "Navigation bar does not hide or shrink on scroll; a visible TabBar is not minimized or collapsed by scrolling";
 "case.ADP-09.title" = "Dark mode usable";
 "case.ADP-09.purpose" = "Checks that switching to dark mode keeps content readable with clear contrast and intact layout";
 "case.ADP-09.expected" = "Page is not blank; text/background contrast is clear; tab bar and navigation bar follow the theme; no layout misalignment";

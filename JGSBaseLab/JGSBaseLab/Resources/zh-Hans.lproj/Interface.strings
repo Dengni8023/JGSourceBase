@@ -56,9 +56,9 @@
 
 /* UI-09 */
 "case.UI-09.title" = "Hex 颜色构造与非法输入";
-"case.UI-09.purpose" = "验证 #4F46E5 的 RGB 分量、8 位 Hex 的 Alpha 以及多种非法 Hex 的处理。";
-"case.UI-09.expected" = "#4F46E5 → RGB 79/70/229（±1），#4F46E580 的 Alpha≈128/255；非法 Hex 返回 nil 且不崩溃。";
-"case.UI-09.pass" = "通过：#4F46E5 → RGB %1$d/%2$d/%3$d";
+"case.UI-09.purpose" = "验证 #2563EB 的 RGB 分量、8 位 Hex 的 Alpha 以及多种非法 Hex 的处理。";
+"case.UI-09.expected" = "#2563EB → RGB 37/99/235（±1），#2563EB80 的 Alpha≈128/255；非法 Hex 返回 nil 且不崩溃。";
+"case.UI-09.pass" = "通过：#2563EB → RGB %1$d/%2$d/%3$d";
 "case.UI-09.fail" = "失败项：%1$@";
 
 /* UI-10 */

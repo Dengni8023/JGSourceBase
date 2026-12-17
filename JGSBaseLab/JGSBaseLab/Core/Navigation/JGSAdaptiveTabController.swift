@@ -12,26 +12,43 @@ import JGSourceBase
 /// switches which page is hosted in the right panel.
 final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewControllerDelegate {
 
+    /// Posted whenever split mode / top navigation mode changes so `JGSMainTabBarController`
+    /// can reposition the bottom tab bar (PRD §4.3, §4.4).
+    static let layoutDidChangeNotification = Notification.Name("JGSAdaptiveTabLayoutDidChange")
+
     let tabDescriptor: JGSTabDescriptor
 
     private let leftPanel = UIView()
     private let rightPanel = UIView()
     private let separatorView = UIView()
+    private let leftHost = UIView()
+    private let rightHost = UIView()
+    private let leftHeader: JGSColumnHeaderView
+    private let rightHeader: JGSColumnHeaderView
     private let listViewController: JGSFeatureListViewController
 
     private var detailViewController: UIViewController?
     private var selectedPage: JGSFeaturePage?
 
-    private var isSplitActive = false
+    private(set) var isSplitActive = false
     private var hasAppliedLayout = false
     private var layoutRefreshScheduled = false
+    private var headersVisible = false
 
     private var splitWidthConstraints: [NSLayoutConstraint] = []
     private var singleWidthConstraints: [NSLayoutConstraint] = []
+    private var leftHeaderHeightConstraint: NSLayoutConstraint?
+    private var rightHeaderHeightConstraint: NSLayoutConstraint?
+    private var leftHostTopPanelConstraint: NSLayoutConstraint?
+    private var leftHostTopHeaderConstraint: NSLayoutConstraint?
+    private var rightHostTopPanelConstraint: NSLayoutConstraint?
+    private var rightHostTopHeaderConstraint: NSLayoutConstraint?
 
     init(tab: JGSTabDescriptor) {
         self.tabDescriptor = tab
         self.listViewController = JGSFeatureListViewController(tab: tab)
+        self.leftHeader = JGSColumnHeaderView(identifier: "nav.left.\(tab.id)")
+        self.rightHeader = JGSColumnHeaderView(identifier: "nav.right.\(tab.id)")
         super.init(nibName: nil, bundle: nil)
         self.title = tabDescriptor.title
         self.navigationItem.largeTitleDisplayMode = .never
@@ -66,6 +83,12 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
             name: NSNotification.Name.JGSDevicePostureDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleSettingsDidChange(_:)),
+            name: LabSettings.didChangeNotification,
+            object: nil
+        )
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -83,6 +106,7 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         if !hasAppliedLayout || desired != isSplitActive {
             scheduleLayoutRefresh(animated: hasAppliedLayout)
         }
+        updateColumnHeadersLayout()
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
@@ -120,6 +144,17 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         separatorView.isHidden = true
         separatorView.isAccessibilityElement = false
         view.addSubview(separatorView)
+
+        for host in [leftHost, rightHost] {
+            host.translatesAutoresizingMaskIntoConstraints = false
+            host.backgroundColor = .clear
+        }
+        leftHeader.isHidden = true
+        rightHeader.isHidden = true
+        leftPanel.addSubview(leftHost)
+        leftPanel.addSubview(leftHeader)
+        rightPanel.addSubview(rightHost)
+        rightPanel.addSubview(rightHeader)
     }
 
     private func configureConstraints() {
@@ -131,6 +166,16 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
             leftPanel.widthAnchor.constraint(equalTo: view.widthAnchor),
             rightPanel.widthAnchor.constraint(equalTo: view.widthAnchor),
         ]
+
+        let leftHeaderHeight = leftHeader.heightAnchor.constraint(equalToConstant: 0)
+        let rightHeaderHeight = rightHeader.heightAnchor.constraint(equalToConstant: 0)
+        leftHeaderHeightConstraint = leftHeaderHeight
+        rightHeaderHeightConstraint = rightHeaderHeight
+
+        leftHostTopPanelConstraint = leftHost.topAnchor.constraint(equalTo: leftPanel.topAnchor)
+        leftHostTopHeaderConstraint = leftHost.topAnchor.constraint(equalTo: leftHeader.bottomAnchor)
+        rightHostTopPanelConstraint = rightHost.topAnchor.constraint(equalTo: rightPanel.topAnchor)
+        rightHostTopHeaderConstraint = rightHost.topAnchor.constraint(equalTo: rightHeader.bottomAnchor)
 
         NSLayoutConstraint.activate([
             leftPanel.topAnchor.constraint(equalTo: view.topAnchor),
@@ -145,20 +190,42 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
             separatorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             separatorView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             separatorView.widthAnchor.constraint(equalToConstant: JGSTheme.Metrics.separatorWidth),
+
+            leftHeader.topAnchor.constraint(equalTo: leftPanel.topAnchor),
+            leftHeader.leadingAnchor.constraint(equalTo: leftPanel.leadingAnchor),
+            leftHeader.trailingAnchor.constraint(equalTo: leftPanel.trailingAnchor),
+            leftHeaderHeight,
+
+            rightHeader.topAnchor.constraint(equalTo: rightPanel.topAnchor),
+            rightHeader.leadingAnchor.constraint(equalTo: rightPanel.leadingAnchor),
+            rightHeader.trailingAnchor.constraint(equalTo: rightPanel.trailingAnchor),
+            rightHeaderHeight,
+
+            leftHost.leadingAnchor.constraint(equalTo: leftPanel.leadingAnchor),
+            leftHost.trailingAnchor.constraint(equalTo: leftPanel.trailingAnchor),
+            leftHost.bottomAnchor.constraint(equalTo: leftPanel.bottomAnchor),
+
+            rightHost.leadingAnchor.constraint(equalTo: rightPanel.leadingAnchor),
+            rightHost.trailingAnchor.constraint(equalTo: rightPanel.trailingAnchor),
+            rightHost.bottomAnchor.constraint(equalTo: rightPanel.bottomAnchor),
         ])
 
+        NSLayoutConstraint.activate([
+            leftHostTopPanelConstraint!,
+            rightHostTopPanelConstraint!,
+        ])
         NSLayoutConstraint.activate(singleWidthConstraints)
     }
 
     private func installListViewController() {
         addChild(listViewController)
         listViewController.view.translatesAutoresizingMaskIntoConstraints = false
-        leftPanel.addSubview(listViewController.view)
+        leftHost.addSubview(listViewController.view)
         NSLayoutConstraint.activate([
-            listViewController.view.topAnchor.constraint(equalTo: leftPanel.topAnchor),
-            listViewController.view.leadingAnchor.constraint(equalTo: leftPanel.leadingAnchor),
-            listViewController.view.trailingAnchor.constraint(equalTo: leftPanel.trailingAnchor),
-            listViewController.view.bottomAnchor.constraint(equalTo: leftPanel.bottomAnchor),
+            listViewController.view.topAnchor.constraint(equalTo: leftHost.topAnchor),
+            listViewController.view.leadingAnchor.constraint(equalTo: leftHost.leadingAnchor),
+            listViewController.view.trailingAnchor.constraint(equalTo: leftHost.trailingAnchor),
+            listViewController.view.bottomAnchor.constraint(equalTo: leftHost.bottomAnchor),
         ])
         listViewController.didMove(toParent: self)
         listViewController.delegate = self
@@ -236,6 +303,7 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
 
         // Keep the top status-bar backdrop in sync after layout switches.
         (navigation as? JGSBaseNavigationController)?.updateStatusBarBackdrop()
+        NotificationCenter.default.post(name: Self.layoutDidChangeNotification, object: self)
 
         if !wasFirstLayout || animated {
             NSLog("[JGSBaseLab] layout tab=%@ mode=%@ width=%.1f", tabDescriptor.id, shouldSplit ? "split" : "single", view.bounds.width)
@@ -258,12 +326,12 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         detailViewController = controller
         addChild(controller)
         controller.view.translatesAutoresizingMaskIntoConstraints = false
-        rightPanel.addSubview(controller.view)
+        rightHost.addSubview(controller.view)
         NSLayoutConstraint.activate([
-            controller.view.topAnchor.constraint(equalTo: rightPanel.topAnchor),
-            controller.view.leadingAnchor.constraint(equalTo: rightPanel.leadingAnchor),
-            controller.view.trailingAnchor.constraint(equalTo: rightPanel.trailingAnchor),
-            controller.view.bottomAnchor.constraint(equalTo: rightPanel.bottomAnchor),
+            controller.view.topAnchor.constraint(equalTo: rightHost.topAnchor),
+            controller.view.leadingAnchor.constraint(equalTo: rightHost.leadingAnchor),
+            controller.view.trailingAnchor.constraint(equalTo: rightHost.trailingAnchor),
+            controller.view.bottomAnchor.constraint(equalTo: rightHost.bottomAnchor),
         ])
         controller.didMove(toParent: self)
     }
@@ -280,14 +348,75 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
 
     private func updateNavigationChrome() {
         guard isViewLoaded else { return }
-        if isSplitActive, let page = selectedPage {
+        navigationItem.largeTitleDisplayMode = .never
+
+        let separated = isSplitActive && !LabSettings.shared.unifiedTopNavigation
+        let detailItems = (detailViewController as? JGSBasePageViewController)?.pageRightBarButtonItems ?? []
+
+        updateColumnHeaders(separated: separated)
+        if separated {
+            // Outer full-width bar stays hidden; each column owns its own compact header.
+            navigationItem.title = tabDescriptor.title
+            navigationItem.rightBarButtonItems = []
+            leftHeader.setTitle(tabDescriptor.title)
+            rightHeader.setTitle(selectedPage?.title ?? tabDescriptor.title)
+            rightHeader.setRightBarButtonItems(detailItems)
+        } else if isSplitActive, let page = selectedPage {
             navigationItem.title = page.title
-            navigationItem.rightBarButtonItems = (detailViewController as? JGSBasePageViewController)?.pageRightBarButtonItems ?? []
+            navigationItem.rightBarButtonItems = detailItems
         } else {
             navigationItem.title = tabDescriptor.title
             navigationItem.rightBarButtonItems = []
         }
-        navigationItem.largeTitleDisplayMode = .never
+        updateOuterNavigationBarVisibility()
+    }
+
+    private func updateColumnHeaders(separated: Bool) {
+        guard headersVisible != separated else { return }
+        headersVisible = separated
+        leftHeader.isHidden = !separated
+        rightHeader.isHidden = !separated
+        if separated {
+            NSLayoutConstraint.deactivate([leftHostTopPanelConstraint, rightHostTopPanelConstraint].compactMap { $0 })
+            NSLayoutConstraint.activate([leftHostTopHeaderConstraint, rightHostTopHeaderConstraint].compactMap { $0 })
+        } else {
+            NSLayoutConstraint.deactivate([leftHostTopHeaderConstraint, rightHostTopHeaderConstraint].compactMap { $0 })
+            NSLayoutConstraint.activate([leftHostTopPanelConstraint, rightHostTopPanelConstraint].compactMap { $0 })
+        }
+        view.setNeedsLayout()
+    }
+
+    private func updateColumnHeadersLayout() {
+        guard isViewLoaded, headersVisible else { return }
+        let windowTopInset = view.window?.safeAreaInsets.top ?? 0
+        let topInset = max(view.safeAreaInsets.top, windowTopInset)
+        let height = topInset + JGSColumnHeaderView.barHeight
+        if let constraint = leftHeaderHeightConstraint, abs(constraint.constant - height) > 0.5 {
+            constraint.constant = height
+        }
+        if let constraint = rightHeaderHeightConstraint, abs(constraint.constant - height) > 0.5 {
+            constraint.constant = height
+        }
+        leftHeader.update(topInset: topInset)
+        rightHeader.update(topInset: topInset)
+    }
+
+    /// Hides the outer navigation bar while the split root uses per-column headers. Pushed
+    /// full-screen pages show the outer bar again in `JGSBasePageViewController.viewWillAppear`.
+    private func updateOuterNavigationBarVisibility() {
+        guard let navigation = navigationController, navigation.topViewController === self else { return }
+        let shouldHide = isSplitActive && !LabSettings.shared.unifiedTopNavigation
+        if navigation.isNavigationBarHidden != shouldHide {
+            navigation.setNavigationBarHidden(shouldHide, animated: false)
+        }
+    }
+
+    /// Bottom inset for the left-column list when the tab bar renders only under the left column
+    /// (PRD §4.3). Called by `JGSMainTabBarController`; right column keeps the full height.
+    func setLeftColumnBottomInset(_ inset: CGFloat) {
+        let value = max(0, inset)
+        guard abs(listViewController.additionalSafeAreaInsets.bottom - value) > 0.5 else { return }
+        listViewController.additionalSafeAreaInsets.bottom = value
     }
 
     // MARK: - Events
@@ -297,6 +426,16 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         DispatchQueue.main.async { [weak self] in
             self?.scheduleLayoutRefresh(animated: true)
         }
+    }
+
+    @objc private func handleSettingsDidChange(_ notification: Notification) {
+        // Top navigation mode and tab bar mode can change while this tab is on screen.
+        updateNavigationChrome()
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        updateColumnHeadersLayout()
+        (navigationController as? JGSBaseNavigationController)?.updateStatusBarBackdrop()
+        NotificationCenter.default.post(name: Self.layoutDidChangeNotification, object: self)
     }
 
     // MARK: - JGSFeatureListViewControllerDelegate

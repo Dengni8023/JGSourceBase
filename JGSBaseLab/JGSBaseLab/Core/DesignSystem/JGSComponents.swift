@@ -440,7 +440,7 @@ class JGSButton: UIButton {
         translatesAutoresizingMaskIntoConstraints = false
         var config = style == .primary ? UIButton.Configuration.filled() : UIButton.Configuration.tinted()
         config.baseBackgroundColor = JGSTheme.brandPrimary
-        config.baseForegroundColor = style == .primary ? UIColor.white : JGSTheme.brandPrimary
+        config.baseForegroundColor = style == .primary ? JGSTheme.onPrimary : JGSTheme.brandPrimary
         config.background.cornerRadius = JGSTheme.Metrics.controlCornerRadius
         config.contentInsets = NSDirectionalEdgeInsets(top: 11, leading: 14, bottom: 11, trailing: 14)
         config.title = title

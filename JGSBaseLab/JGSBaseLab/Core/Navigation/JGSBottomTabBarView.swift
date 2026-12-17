@@ -17,6 +17,7 @@ final class JGSBottomTabBarView: UIView {
 
     private let itemStack = UIStackView()
     private let topSeparator = UIView()
+    private let trailingSeparator = UIView()
     private var itemViews: [JGSBottomTabItemView] = []
     private(set) var selectedIndex: Int = 0
 
@@ -31,6 +32,12 @@ final class JGSBottomTabBarView: UIView {
         topSeparator.backgroundColor = JGSTheme.separator
         topSeparator.isAccessibilityElement = false
         addSubview(topSeparator)
+
+        trailingSeparator.translatesAutoresizingMaskIntoConstraints = false
+        trailingSeparator.backgroundColor = JGSTheme.separator
+        trailingSeparator.isAccessibilityElement = false
+        trailingSeparator.isHidden = true
+        addSubview(trailingSeparator)
 
         itemStack.translatesAutoresizingMaskIntoConstraints = false
         itemStack.axis = .horizontal
@@ -52,6 +59,11 @@ final class JGSBottomTabBarView: UIView {
             topSeparator.trailingAnchor.constraint(equalTo: trailingAnchor),
             topSeparator.heightAnchor.constraint(equalToConstant: JGSTheme.Metrics.separatorWidth),
 
+            trailingSeparator.topAnchor.constraint(equalTo: topAnchor),
+            trailingSeparator.bottomAnchor.constraint(equalTo: bottomAnchor),
+            trailingSeparator.trailingAnchor.constraint(equalTo: trailingAnchor),
+            trailingSeparator.widthAnchor.constraint(equalToConstant: JGSTheme.Metrics.separatorWidth),
+
             itemStack.topAnchor.constraint(equalTo: topAnchor),
             itemStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             itemStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
@@ -64,6 +76,13 @@ final class JGSBottomTabBarView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    /// Shows the trailing divider when the bar only spans the left column (PRD §4.3).
+    func setLeftOnlyStyle(_ leftOnly: Bool) {
+        if trailingSeparator.isHidden == leftOnly {
+            trailingSeparator.isHidden = !leftOnly
+        }
     }
 
     func setSelectedIndex(_ index: Int) {

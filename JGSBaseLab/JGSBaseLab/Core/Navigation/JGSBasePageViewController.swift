@@ -28,6 +28,15 @@ class JGSBasePageViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Pushed pages (compact detail / full-screen secondary pages) always show the outer
+        // navigation bar, even when the split root hid it for per-column headers (PRD §4.4).
+        if navigationController?.topViewController === self {
+            navigationController?.setNavigationBarHidden(false, animated: animated)
+        }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = JGSTheme.bgCanvas

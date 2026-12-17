@@ -112,7 +112,7 @@
 | 4 | 基础 | `shippingbox` | Base、Category（NS 集合/Data/Date）、DataStorage、JSON | 5 | 16 |
 | 5 | 实验室 | `flask` | 验证中心、报告、设置 | 5 | 9（ADP） |
 
-Tab 标题不使用大标题；选中色为品牌主色 `#4F46E5`，未选中为次级文字色。
+Tab 标题不使用大标题；选中色为品牌主色 `brandPrimary`（浅色 `#2563EB` / 深色 `#38BDF8`），未选中为次级文字色 `textTertiary`。
 
 ### 3.2 页面清单（共 25 页）
 
@@ -176,24 +176,31 @@ Tab 标题不使用大标题；选中色为品牌主色 `#4F46E5`，未选中为
 
 **风格**：干净、扁平、克制的科技感；深色为品牌主场，浅色为完整对应主题。禁止拟物、重阴影、大面积渐变文字。
 
-**色彩 Token**
+**色彩 Token**（以更新后的应用图标为源：深海军蓝底 `#0A1238` 上的青色霓虹电路环 `#7CE8FF` 与洋红/紫色走线 `#D946EF`，中央为发光的青色「JG」标识；深色为品牌主场，浅色为对应的冷调蓝紫主题）
 
 | Token | 浅色 | 深色 | 用途 |
 | --- | --- | --- | --- |
-| `bgCanvas` | `#F5F6FA` | `#0B0C2A` | 页面背景 |
-| `bgCard` | `#FFFFFF` | `#15173A` | 卡片/列表分组背景 |
-| `bgElevated` | `#FFFFFF` | `#1D2050` | 弹层、输入框 |
-| `brandPrimary` | `#4F46E5` | `#6366F1` | 主按钮、选中态、链接 |
-| `brandSecondary` | `#7C3AED` | `#8B5CF6` | 渐变终点、强调图表 |
-| `brandGradient` | `#4F46E5 → #7C3AED`（135°） | 同左 | 品牌头图、空态插图、启动页 |
-| `bgHero` | `#0B0C2A` | `#0B0C2A` | 品牌头图底色、启动页背景 |
-| `textPrimary` | `#111327` | `#F2F3FF` | 正文、标题 |
-| `textSecondary` | `#5C6079` | `#A0A4C8` | 说明、副标题 |
-| `textTertiary` | `#8A8EA8` | `#6F7398` | 占位符、弱提示 |
-| `separator` | `#E4E6F0` | `#2A2D5C` | 分割线、描边 |
-| `statePass` | `#16A34A` | `#22C55E` | 验证通过 |
+| `bgCanvas` | `#F3F6FF` | `#050A1E` | 页面背景 |
+| `bgCard` | `#FFFFFF` | `#0C1433` | 卡片/列表分组背景 |
+| `bgElevated` | `#FFFFFF` | `#141E4A` | 弹层、输入框 |
+| `brandPrimary` | `#2563EB` | `#38BDF8` | 主按钮、选中态、链接、TabBar 选中 |
+| `brandSecondary` | `#7C3AED` | `#C084FC` | 渐变终点、强调图表 |
+| `onPrimary` | `#FFFFFF` | `#04101F` | 品牌主色填充上的前景文字/图标 |
+| `brandGradient` | `#22D3EE → #7C3AED`（135°） | 同左 | 品牌头图、图标块、空态插图 |
+| `bgHero` | `#0A1238` | `#0A1238` | 品牌头图底色、启动页背景 |
+| `heroTextPrimary` | `#EAF7FF` | `#EAF7FF` | 头图主文字 |
+| `heroTextSecondary` | `#B9D8F8` | `#B9D8F8` | 头图次级文字 |
+| `heroTextTertiary` | `#8FB3DA` | `#8FB3DA` | 头图弱提示 |
+| `heroGradientAccent` | `#7C3AED`（62%） | `#7C3AED`（62%） | 头图渐变强调角 |
+| `textPrimary` | `#0B1638` | `#EAF4FF` | 正文、标题 |
+| `textSecondary` | `#47597E` | `#A9C4E8` | 说明、副标题 |
+| `textTertiary` | `#8493B0` | `#6E88B5` | 占位符、弱提示 |
+| `separator` | `#DCE4F5` | `#1D2B58` | 分割线、描边 |
+| `statePass` | `#15803D` | `#4ADE80` | 验证通过 |
 | `stateFail` | `#DC2626` | `#F87171` | 验证失败 |
-| `statePending` | `#D97706` | `#FBBF24` | 待确认、运行中、跳过 |
+| `statePending` | `#B45309` | `#FBBF24` | 待确认、运行中、跳过 |
+| `navBackground` | `#FFFFFF` | `#071026` | 导航栏不透明背景（含状态栏补齐） |
+| `tabBarBackground` | `#FFFFFF` | `#0C1433` | 自绘底部 TabBar 背景 |
 
 **字体与字号**：系统字体（SF Pro）；页面标题 17 Semibold（inline）；分组标题 13 Medium 大写；正文 15 Regular；辅助说明 13；数字/哈希/密钥用等宽字体（`.monospaced`）12；最小可读字号不低于 11。支持 Dynamic Type，至少覆盖 XS ~ XXL 不破版。
 
@@ -220,35 +227,55 @@ horizontalSizeClass == .regular
 
 | # | 设备/形态 | 判定要点 | 页面布局 | 顶部导航 | 底部 TabBar |
 | --- | --- | --- | --- | --- | --- |
-| 1 | iPhone 直板机 竖屏/横屏 | 紧凑宽度 | 单栏，列表 push 详情 | 标准导航栏 | 底部固定，5 项 |
-| 2 | iPhone Duo 折叠态（外屏） | `isFoldableDevice && posture == Folded` | 单栏 | 贴顶导航栏（补齐悬浮状态栏空隙） | 底部固定，5 项 |
-| 3 | iPhone Duo 展开态 | 常规宽度且窗口宽 ≥ 600pt | **左右 50/50 等分分屏** | 通栏单条 | 底部固定，5 项 |
-| 4 | iPhone Duo 展开态但宽度不足 600pt | 见判定条件 | 单栏 | 标准导航栏 | 底部固定，5 项 |
-| 5 | iPad 全屏（竖/横） | 常规宽度 | **左右 50/50 等分分屏** | 通栏单条 | 底部固定，5 项 |
-| 6 | iPad 多任务窄窗口 / Slide Over | 紧凑宽度或宽 < 600pt | 单栏 | 标准导航栏 | 底部固定，5 项 |
-| 7 | 任意设备深色模式 | `userInterfaceStyle == .dark` | 同对应形态 | 导航栏/ TabBar 背景用主题色，不透明或同色模糊 | 同左 |
+| 1 | iPhone 直板机 竖屏/横屏 | 紧凑宽度 | 单栏，列表 push 详情 | 单条标准导航栏（不受顶栏开关影响） | 一级页底部通栏展示；进入次级页隐藏 |
+| 2 | iPhone Duo 折叠态（外屏） | `isFoldableDevice && posture == Folded` | 单栏 | 贴顶导航栏（补齐悬浮状态栏空隙） | 同 1（一级页展示，次级页隐藏） |
+| 3 | iPhone Duo 展开态 | 常规宽度且窗口宽 ≥ 600pt | **左右 50/50 等分分屏** | 默认通栏单条；可切左右独立两条（§4.4 开关） | 默认底部通栏；可切仅左列底部（§4.3 开关） |
+| 4 | iPhone Duo 展开态但宽度不足 600pt | 见判定条件 | 单栏 | 标准导航栏 | 同 1（一级页展示，次级页隐藏） |
+| 5 | iPad 全屏（竖/横） | 常规宽度 | **左右 50/50 等分分屏** | 默认通栏单条；可切左右独立两条（§4.4 开关） | 默认底部通栏；可切仅左列底部（§4.3 开关） |
+| 6 | iPad 多任务窄窗口 / Slide Over | 紧凑宽度或宽 < 600pt | 单栏 | 标准导航栏 | 同 1（一级页展示，次级页隐藏） |
+| 7 | 任意设备深色模式 | `userInterfaceStyle == .dark` | 同对应形态 | 导航栏/TabBar 背景用主题色，不透明 | 同左 |
 
-> 分屏与否只看「宽度 + 是否折叠」，与设备型号解耦；新增折叠设备无需改代码。
+> 分屏与否只看「宽度 + 是否折叠」，与设备型号解耦；新增折叠设备无需改代码。顶部通栏与底部通栏是两个独立开关（V04 设置，持久化，默认均开启），组合行为见 §4.3、§4.4。
 
 ### 4.3 底部 TabBar 规范
 
-1. **恒定在底部**，任何形态、任何页面（包括详情页、二级页）都展示，不允许隐藏或收起。
-2. **禁止转成侧边栏或顶部标签**：iPad（iOS 18+）必须保留底部 TabBar，不得出现侧边栏、顶部悬浮标签栏、`sidebarAdaptable` 行为。**实现约束（实测）**：iPadOS 18+/27 的系统 `UITabBarController` 即使在 `.tabBar` 模式下仍会把标签栏固定渲染在顶部，无法满足本条；因此应用**不继承、不使用系统 TabBar**，由 `JGSMainTabBarController` 管理 5 个子导航控制器并叠加自绘 `JGSBottomTabBarView`（所有设备统一底部、通栏宽度、内容高度 56pt + 底部安全区）。
-3. 选中详情页时仍保持 5 个 Tab 可见；进入二级页时 `hidesBottomBarWhenPushed = false`。
-4. iOS 26+ 若系统提供 TabBar 滚动收起/最小化行为，必须显式关闭（保持不收起）。
-5. 分屏时 TabBar 宽度为整屏宽度，不是「左列 + 右列各一份」。
-6. TabBar 背景与页面背景区隔清晰：浅色 `#FFFFFF` + 顶部分割线；深色 `#15173A`；图标/文字选中 `brandPrimary`，未选中 `textTertiary`。
+**呈现开关**：V04 提供「底部通栏 TabBar」开关（`LabSettings.fullWidthTabBar`，持久化，默认开）：
+- **开（默认，通栏）**：分屏时 TabBar 横跨整屏底部（宽度 = 窗口宽度）。
+- **关（仅左列）**：分屏时 TabBar 仅展示在左列底部（宽度 = 左列宽度，即窗口宽度 50%），右侧详情区使用完整高度、不预留 TabBar 空间。
+
+**可见性规则**（「一级页」= 某 Tab 的功能列表根页；「次级页」= 由列表 push 的全屏详情页，以及页面内再 push 的全屏二级页）：
+
+| 布局 | 底部通栏开关 | 一级页（Tab 根页 / 分屏左列列表） | 次级页（全屏 push） |
+| --- | --- | --- | --- |
+| 单栏（不左右分屏） | 任意 | 底部展示（整屏宽度） | **隐藏** |
+| 左右分屏 | 开（通栏） | 底部通栏展示 | 保持通栏展示 |
+| 左右分屏 | 关（仅左列） | 仅在左列底部展示（宽度 = 左列宽度） | **隐藏** |
+
+1. TabBar 始终停靠底部，不转换为侧边栏或顶部标签：iPadOS 18+/27 的系统 `UITabBarController` 即使在 `.tabBar` 模式下仍将标签栏渲染在顶部（实测）；因此应用**不继承、不使用系统 TabBar**，由 `JGSMainTabBarController` 管理 5 个子导航控制器并叠加自绘 `JGSBottomTabBarView`（内容高度 56pt + 底部安全区）。
+2. **单栏规则**：仅 Tab 一级页面底部展示；点击列表行进入详情页（次级页）即隐藏，返回一级页恢复。隐藏时不得残留底部安全区空白。
+3. **分屏 + 非通栏规则**：TabBar 仅位于左列底部且宽度严格等于左列宽度；仅当该 Tab 处于一级页（分屏左列列表，右列可展示任意页面详情）时展示；页面内 push 全屏次级页（如 V04 → V05 关于、V01 → V03 报告）时隐藏，返回后恢复。左列列表底部为 TabBar 预留 56pt 滚动空间；右列详情始终延伸至底部安全区。
+4. **分屏 + 通栏规则**：TabBar 宽度等于整屏宽度，所有页面（含全屏次级页）保持可见，不因 push 隐藏。
+5. 滚动不收起：iOS 26+ 若系统提供 TabBar 滚动收起/最小化行为必须显式关闭；自绘栏不随滚动改变高度或位置。
+6. TabBar 背景与页面背景区隔清晰：浅色 `#FFFFFF` + 顶部分割线；深色 `#0C1433`；左列模式下右边缘补 0.5pt `separator` 边线；图标/文字选中 `brandPrimary`，未选中 `textTertiary`。
 
 ### 4.4 顶部导航栏规范
 
-1. 每个 Tab 只有一个 `UINavigationController`，导航栏**始终可见**，使用 inline 标题（不使用 large title，避免滚动收起）。
-2. 禁止 `hidesBarsOnSwipe`、`hidesBarsOnTap`、`hidesBarsWhenVerticallyCompact`；导航栏不随滚动隐藏或缩小。
-3. 单栏：根页标题 = Tab 名称（如「设备」），右侧可为空；详情页标题 = 页面名，返回按钮文案 = 上一级标题。
-4. 分屏：导航栏横跨左右两列（通栏），不出现两条导航栏。标题 = 当前选中页面名；右侧按钮 = 当前页面的操作（如 S01 的「重置」）。左列列表自身不再带导航栏。
-5. 二级页（用例子页、报告详情、设置、关于）为全屏 push 页，显示返回按钮，覆盖左右两列；返回后恢复原分屏/选中状态。
-6. 导航栏背景：浅色 `#FFFFFF`（滚动内容可透出轻微模糊），深色 `#0B0C2A`；标题 `textPrimary`；返回/操作按钮 `brandPrimary`。
-7. **iPhone Duo 外屏/展开横屏贴顶**：当 `safeAreaInsets.top == 0` 且状态栏悬浮时，导航栏背景需向上补齐至屏幕顶端（参考 Demo 做法：测量导航栏顶部与 `safeAreaInsets.top` 的差值并用导航栏同色背景补画），不得出现顶部空隙。
-8. 导航栏与内容之间不使用大阴影；需要分隔时用 0.5pt `separator`。
+**呈现开关**：V04 提供「顶部通栏导航」开关（`LabSettings.unifiedTopNavigation`，持久化，默认开），仅影响左右分屏布局：
+- **开（默认，通栏）**：分屏时左右两列共用一条横跨整屏的导航栏（系统 `UINavigationController` 导航栏），标题 = 当前选中页面名，右侧按钮 = 当前页面操作（如 S01 的「重置」）；左列列表自身不单独带导航栏。
+- **关（左右页面导航分开）**：分屏时左右两列各展示一条 44pt 独立导航栏（与系统栏同色、同字体、顶部对齐、风险区避让一致）：
+  - 左列导航栏标题 = Tab 名称（如「设备」），无返回按钮；
+  - 右列导航栏标题 = 当前选中页面名，右侧按钮 = 当前页面操作；
+  - 两条导航栏宽度各等于所在列宽度（各占窗口 50%），此时外部通栏导航栏隐藏；左右列内容分别避让各自导航栏。
+
+1. 每个 Tab 只有一个 `UINavigationController`；导航栏使用 inline 标题（不使用 large title），不随滚动隐藏或缩小。
+2. 禁止 `hidesBarsOnSwipe`、`hidesBarsOnTap`、`hidesBarsWhenVerticallyCompact`。
+3. 单栏（含紧凑宽度、折叠态）：始终使用单条标准导航栏，不受顶部通栏开关影响。根页标题 = Tab 名称（如「设备」）；详情页标题 = 页面名，返回按钮文案 = 上一级标题。
+4. 分屏 + 顶部通栏（默认）：仅存在一条通栏导航栏，不出现第二条导航栏；切换左列选中行时通栏标题与右侧按钮原地更新。
+5. 分屏 + 左右分开：仅左右两条列内导航栏可见，外部通栏导航栏隐藏；列内标题与右侧按钮随选中行原地更新。
+6. 二级页（用例子页、报告详情、设置、关于）为全屏 push 页，覆盖左右两列：无论顶部通栏/分开开关为何，push 后均展示通栏导航栏与返回按钮；返回后恢复原分屏状态与顶部导航模式（分开模式恢复左右两条独立导航栏）。
+7. 导航栏背景：浅色 `#FFFFFF`，深色 `#071026`；标题 `textPrimary`；返回/操作按钮 `brandPrimary`。
+8. **iPhone Duo 外屏/展开横屏贴顶**：当 `safeAreaInsets.top == 0` 且状态栏悬浮时，导航栏背景需向上补齐至屏幕顶端（参考 Demo 做法：测量导航栏顶部与 `safeAreaInsets.top` 的差值并用导航栏同色背景补画），不得出现顶部空隙；左右分开模式的两条列内导航栏同样按各自状态栏高度向上补齐背景。
+9. 导航栏与内容之间不使用大阴影；需要分隔时用 0.5pt `separator`。
 
 ### 4.5 分屏（左右等分）规范
 
@@ -264,7 +291,7 @@ horizontalSizeClass == .regular
 ### 4.6 单栏规范
 
 1. 根页为功能菜单列表（与分屏左列同一份数据源和 cell）；点击进入详情页 push，导航栏显示返回。
-2. 详情页底部仍展示 TabBar。
+2. 详情页底部隐藏 TabBar（按 §4.3 规则），返回根页后恢复。
 3. 列表采用 inset grouped 样式或自绘卡片分组，分组标题 13 Medium `textSecondary`，分组间距 24。
 4. 从详情页返回时，列表保留滚动位置与选中高亮。
 
@@ -284,10 +311,13 @@ horizontalSizeClass == .regular
 ### 4.8 适配验收硬指标（UI 自动化断言）
 
 - 分屏时 `leftColumn.frame.width == rightColumn.frame.width`（±1pt），两列 y/height 相同。
-- 分屏时可见导航栏数量为 1 条，且 `navBar.frame.width == 容器宽度`。
-- TabBar 底部对齐窗口底部，`frame.width == 窗口宽度`；iPad 上不存在侧边栏（无宽度 > 0 的 sidebar 容器、无顶部标签栏）。
-- 单栏时详情页 push 后 TabBar 仍可见（`tabBar.isHidden == false` 且高度正常）。
-- TabBar 在滚动详情页后仍完整可见，不收起。
+- 分屏 + 顶部通栏（默认）：`navigationBars.count == 1` 且 `navBar.frame.width == 窗口宽度`，标题同步当前选中页。
+- 分屏 + 顶部左右分开：存在左右两条导航栏，宽度各为窗口 50%（±1pt）、顶部对齐；左标题 = Tab 名称，右标题 = 当前页名；外部通栏导航栏不可见。
+- 单栏：一级页底部通栏 TabBar 可见（宽度 = 窗口宽度）；进入详情页（次级页）后 TabBar 不可见，返回后恢复。
+- 分屏 + 底部通栏（默认）：TabBar 底部对齐窗口底部、宽度 = 窗口宽度，任意页面（含全屏次级页）保持可见。
+- 分屏 + 底部仅左列：TabBar 宽度 = 左列宽度（窗口 50%），仅一级页可见；push 全屏次级页后不可见，返回后恢复；右列详情不预留 TabBar 高度。
+- iPad 上不存在侧边栏（无宽度 > 0 的 sidebar 容器、无顶部标签栏）。
+- TabBar 在滚动时不高收起/最小化；导航栏不随滚动隐藏或缩小。
 - 外屏导航栏顶部 y == 0（贴顶，无空隙）。
 
 ---
@@ -393,7 +423,7 @@ horizontalSizeClass == .regular
 
 #### U04 颜色与图片
 
-- **颜色区**：输入 Hex（如 `#4F46E5`、`#4F46E580`）与 Alpha 滑块，展示色块、RGB/HSB 分量、十六进制字符串；预设品牌色板。
+- **颜色区**：输入 Hex（如 `#2563EB`、`#2563EB80`）与 Alpha 滑块，展示色块、RGB/HSB 分量、十六进制字符串；预设品牌色板（`#2563EB`、`#38BDF8`、`#7C3AED`、`#0A1238`、`#16A34A`）。
 - **图片区**：使用内置示例图（品牌渐变图/Logo）展示 `UIImage` 扩展能力：尺寸读取、缩放、圆角/圆形裁剪、JPEG/PNG 编码大小对比；展示前后缩略图与字节数。
 - **验收**：非法 Hex 有提示不崩溃；生成图片非空且尺寸符合输入；透明通道正确处理。
 
@@ -510,11 +540,15 @@ horizontalSizeClass == .regular
 #### V04 设置
 
 - **外观**：跟随系统 / 浅色 / 深色（持久化，立即生效，重启保持）。
+- **导航栏与 TabBar**：
+  - 「顶部通栏导航」开关（默认开）：开 = 分屏时左右共用一条通栏导航栏；关 = 左右页面各自展示独立导航栏（§4.4）。
+  - 「底部通栏 TabBar」开关（默认开）：开 = 分屏时 TabBar 横跨整屏底部；关 = 分屏时 TabBar 仅展示在左列底部（§4.3）。
+  - 切换后实时生效并持久化；非分屏与分屏非通栏时按 §4.3 规则仅在一级页展示 TabBar、进入次级页隐藏。
 - **日志配置**：日志开关、模式、级别、长度限制、截断方式（与 B05 共用同一配置模型，改动同步）。
 - **运行偏好**：进入 App 时自动启动姿态监听（默认开）；验证时包含手动用例提示（默认开）。
 - **数据管理**：清除验证历史、清除演示数据（`jgs.lab.demo.` 前缀 UserDefaults + 演示 Keychain 项 + 临时文件）、清除页面缓存（保留设置）；每项操作需二次确认弹窗，完成后 Toast。
 - **关于入口**：进入 V05。
-- **验收**：设置项重启后保持；清除数据不影响设置与已导出到 Documents 的报告文件（清除历史单独控制报告）。
+- **验收**：设置项重启后保持；两项导航开关均可独立切换并即时重排导航栏/TabBar；清除数据不影响设置与已导出到 Documents 的报告文件（清除历史单独控制报告）。
 
 #### V05 关于
 
@@ -784,10 +818,11 @@ JGSBaseLabUITests/    # ADP 布局断言
 2. Tab 控制器**不要放进**任何分屏容器中；TabBar 始终属于 `JGSMainTabBarController`，位于最外层底部。
 3. **不要依赖系统 `UITabBarController` 的底部 TabBar**：iPadOS 18+/27 下即使设置 `mode = .tabBar`、`tabBarMinimizeBehavior = .never`，标签栏仍位于顶部；必须隐藏系统 TabBar，使用自绘 `JGSBottomTabBarView`，否则无法满足「底部固定、不转侧边栏/顶部」的要求（M1 已在 iPad Pro 13 英寸 / iOS 27.2 模拟器实测确认）。
 4. 分屏时容器自身铺满 Tab 内容区，`additionalSafeAreaInsets` 由导航栏自动注入；右列内容若要复刻 Demo 的「全宽绘制 + 安全区裁切」，必须约束到 `view.safeAreaLayoutGuide` 并 `clipsToBounds = true`，否则会被左列盖住。
-5. 导航栏在分屏时属于导航控制器，自然横跨全宽；左列列表不要自带导航栏，也不要用 `UITableView` 的 section header 假装导航栏。
-6. 外屏贴顶：导航栏顶部若低于 `safeAreaInsets.top`（即存在空隙），用导航栏背景色补齐到屏幕顶端；直板机差值为 0 时跳过，避免重复绘制。
-7. 姿态/尺寸变化可能连续触发多次通知，统一合并到下一次 runloop 刷新（如 `setNeedsLayout` + 去重标记），避免布局抖动与重复刷新。
-8. 二级页（V02、V03、V04、V05）push 时设置 `hidesBottomBarWhenPushed = false`；分屏态下二级页全屏覆盖，返回后容器仍保持原分屏与选中项。
+5. **顶部导航两种模式**：`unifiedTopNavigation == true` 时由外层 `UINavigationController` 提供一条通栏导航栏；`false` 且分屏时调用 `setNavigationBarHidden(true, animated: false)` 隐藏外层栏，左右列分别放置 `JGSColumnHeaderView`（内含 44pt `UINavigationBar`，顶部按 `max(view.safeAreaInsets.top, window.safeAreaInsets.top)` 补足背景高度，宽度随列宽 50%），内容宿主容器顶部约束在「列顶」与「列头底部」间切换。被 push 的全屏页面在 `JGSBasePageViewController.viewWillAppear` 中重新显示外层导航栏（仅当 `navigationController.topViewController === self`，避免右列子控制器误调用），返回根容器时 `viewWillAppear` 再按开关隐藏并恢复列头。
+6. **TabBar 两种宽度与可见性**：`JGSMainTabBarController` 持有自绘 TabBar，通过 `leading + trailing(=view.trailing / view.centerX)` 约束在「整屏通栏」与「左列 50%」间切换；可见性 = 单栏 ? 是否一级页 : (通栏 ? true : 是否一级页)。通过成为各 Tab 导航控制器的 `UINavigationControllerDelegate`，在 `willShow`（push 动画开始前）与 `didShow` 以及 `LabSettings.didChangeNotification`、`JGSAdaptiveTabController.layoutDidChangeNotification` 时更新；通栏可见时为窗口底部增加 56pt `additionalSafeAreaInsets`，仅左列可见时只给左列列表 `additionalSafeAreaInsets.bottom = 56`，其余情况归零，避免隐藏后残留底部空白。
+7. 外屏贴顶：导航栏顶部若低于 `safeAreaInsets.top`（即存在空隙），用导航栏背景色补齐到屏幕顶端；直板机差值为 0 时跳过，避免重复绘制。
+8. 姿态/尺寸变化可能连续触发多次通知，统一合并到下一次 runloop 刷新（如 `setNeedsLayout` + 去重标记），避免布局抖动与重复刷新。
+9. 二级页（V02、V03、V04、V05）push 时 `hidesBottomBarWhenPushed` 保持默认并交由 §4.3 可见性规则处理：分屏态下二级页全屏覆盖，返回后容器仍保持原分屏与选中项；`JGSBasePageViewController.viewWillAppear` 负责恢复外层导航栏。
 9. 所有颜色使用 `UIColor { trait in }` 动态构造；`UIImage` 使用 `withRenderingMode(.alwaysTemplate)` 或提供深色资源，不从 `CGColor` 取色。
 10. 使用 `JGSWindowSize()`/`JGSKeyWindow()` 获取几何，不使用 `UIScreen.mainScreen.bounds`（多窗口与折叠态下会拿错）。
 11. iPhone Duo 外屏（折叠态）由系统提供悬浮 `BackButton`（位于导航栏子树之外），标题呈左对齐样式；UI 测试查找返回按钮应兼容两条路径：`navigationBars["nav.<tab>"].buttons.element(boundBy: 0)` 或 `buttons["BackButton"]`。
@@ -797,7 +832,7 @@ JGSBaseLabUITests/    # ADP 布局断言
 | 测试 | 范围 | 要求 |
 | --- | --- | --- |
 | 单元测试 `JGSBaseLabTests` | VerificationEngine、CaseRegistry（ID 唯一性、数量 67）、ReportExporter（JSON/Markdown 快照字段）、PageStateStore、LabSettings | 通过率 100%；纯逻辑用例（JSON、集合、Base64、AES 往返等）可脱离 UI 单测 |
-| UI 自动化 `JGSBaseLabUITests` | ADP-01 ~ ADP-09 | 在 iPad 模拟器与 iPhone Duo 模拟器（如可用）上断言几何、导航栏数量、TabBar 位置/可见性、滚动不收起、状态保持 |
+| UI 自动化 `JGSBaseLabUITests` | ADP-01 ~ ADP-09 + 页面全量冒烟 | 在 iPhone、iPad、iPhone Duo 模拟器上断言几何、顶部通栏/左右分开切换、底部通栏/仅左列切换、非分屏与仅左列时次级页隐藏 TabBar、状态保持、滚动不收起；并覆盖 25 页打开、无原始 key 泄漏与验证中心一键运行导出 |
 | 手工走查 | 适配矩阵（7.6）、可访问性、深色模式 | 按第 10 章验收清单逐项打勾并留 screenshot |
 | 真机 | 至少 1 台 iPhone、1 台 iPad；iPhone Duo 真机可用时补测 | 性能与安全键盘、完整性校验、RSA/AES 结果以真机为准 |
 
@@ -902,7 +937,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 - [ ] 隐私清单扫描完成并补齐 `PrivacyInfo.xcprivacy`
 - [ ] 完成出口合规问卷并设置 `ITSAppUsesNonExemptEncryption`
 - [ ] 5 张 iPhone 6.9" + 5 张 iPad 13" 截图，符合尺寸且无敏感信息
-- [ ] App 图标（1024、无透明通道、无圆角）与启动页（品牌渐变 `#0B0C2A → #4F46E5 → #7C3AED`）就绪
+- [ ] App 图标（1024、无透明通道、无圆角，更新后的深蓝霓虹「JG」图标）与启动页（深海军蓝底 + 青色/紫色光晕渐变 `#0A1238 → #050A1E`）就绪
 - [ ] 隐私政策 URL 可访问；支持 URL 可访问
 - [ ] 审核备注已填写；Build 已上传并通过 App Store Connect 机审
 - [ ] 开启「手动发布」，审核通过后人工发布
@@ -914,7 +949,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 | 阶段 | 交付物 | 完成定义（DoD） |
 | --- | --- | --- |
 | M0 工程骨架 | `JGSBaseLab` 工程 + Podfile + 资源（AppIcon、LaunchScreen、品牌色）+ `PrivacyInfo.xcprivacy` 初稿 | Xcode 27.2 编译通过；iOS 15 模拟器运行；`JGSourceBase` 可调用 |
-| M1 设计系统与导航 | `JGSTheme`、通用组件、`JGSMainTabBarController`、`JGSAdaptiveTabController`、`JGSFeatureRegistry`、5 个 Tab 空列表页 | iPhone 单栏、iPad 50/50 分屏、通栏导航、底部 TabBar 全部达标；旋转/折叠切换状态正确；iPhone Duo 模拟器与 iPad 通过基础几何检查 |
+| M1 设计系统与导航 | `JGSTheme`、通用组件、`JGSMainTabBarController`、`JGSAdaptiveTabController`、`JGSFeatureRegistry`、5 个 Tab 空列表页 | iPhone 单栏、iPad 50/50 分屏、顶部通栏/左右分开开关、底部通栏/仅左列开关、次级页隐藏规则全部达标；旋转/折叠切换状态正确；iPhone Duo 模拟器与 iPad 通过基础几何检查 |
 | M2 功能页面 | 设备 6 页、界面 4 页、安全 5 页、基础 5 页，共 20 个功能页 | 每页演示区可交互；关联验证区展示用例状态；第 5 章验收要点逐条满足 |
 | M3 验证中心 | 用例模型、`VerificationEngine`、67 条用例、报告导出、V01~V03 | 一键运行完成；自动用例 52 条通过率 100%（真机+iPad）；JSON/Markdown 导出可解析；历史记录与 20 份上限清理生效 |
 | M4 设置与打磨 | V04/V05、中英文、深色、Dynamic Type、可访问性、空/错态 | 第 7 章 NFR 达标；泄漏与性能检查通过；第 10 章验收清单（除上架项）全部勾选 |
@@ -1002,7 +1037,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 | UI-06 | Alert 各样式与回调 | M | 普通提示、确认框、带输入框、ActionSheet（iPad popover 锚点正确）均可正常弹出/关闭，回调记录与点击一致 |
 | UI-07 | 字符串扩展输出 | A | 内置 5 组输入（截取、包含、前后缀、替换、去空白）返回值与预期完全一致；空串/emoji 不崩溃 |
 | UI-08 | URL 解析与拼接 | A | 内置合法 URL 的 scheme/host/path/query 解析结果与预期一致；拼接参数后 URL 字符串一致；非法 URL 返回 nil 不崩溃 |
-| UI-09 | 颜色构造 | A | `#4F46E5` 解析后 R/G/B 分量等于 79/70/229（±1）；带 Alpha 的 Hex 解析正确；非法 Hex 返回 nil |
+| UI-09 | 颜色构造 | A | `#2563EB` 解析后 R/G/B 分量等于 37/99/235（±1）；带 Alpha 的 Hex 解析正确；非法 Hex 返回 nil |
 | UI-10 | 图片扩展输出 | A | 内置示例图缩放至 120×120 后尺寸精确；圆角/圆形裁剪输出非空且尺寸不变；JPEG/PNG 编码结果非空 |
 
 ### A.3 安全（17）
@@ -1052,14 +1087,14 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 
 | 编号 | 用例 | 类型 | 判定摘要 |
 | --- | --- | --- | --- |
-| ADP-01 | 单栏 push 与 TabBar 保留 | U | 紧凑宽度：列表点击进入详情，出现返回按钮；TabBar 仍可见且高度不变 |
+| ADP-01 | 单栏 push 隐藏 TabBar | U | 紧凑宽度：列表点击进入详情，出现返回按钮；进入次级页后 TabBar 隐藏；返回一级页后 TabBar 恢复 |
 | ADP-02 | 50/50 等分 | U | 常规宽度：左列与右列宽度差 ≤ 1pt；两列等高；分割线居中 |
-| ADP-03 | 通栏导航栏 | U | 分屏时页面仅一个导航栏，宽度 == 容器宽度；左右列内不存在第二个导航栏 |
-| ADP-04 | 底部 TabBar 不转侧边栏/不转顶部 | U | iPad 上 TabBar 位于底部、宽度 == 窗口宽度；不存在侧边栏容器与顶部标签栏 |
+| ADP-03 | 顶部导航栏模式切换 | U | 默认：分屏仅一条导航栏，宽度 == 容器宽度；关闭「顶部通栏导航」后：左右各一条独立导航栏（各占 50%、顶部对齐），左标题 = Tab 名、右标题 = 当前页名，外部通栏栏隐藏；二级页返回后恢复 |
+| ADP-04 | 底部 TabBar 通栏/左列切换 | U | 默认：TabBar 位于底部、宽度 == 窗口宽度，分屏任意页面可见；关闭「底部通栏 TabBar」后：宽度 == 左列宽度且仅一级页可见，进入全屏二级页隐藏、返回恢复；始终无侧边栏与顶部标签栏 |
 | ADP-05 | 形态切换状态保持 | U | 分屏选中某页 → 单栏（旋转或窗口缩放）→ 回到分屏，选中页与输入内容保持；单栏详情 → 分屏后右列展示同页 |
 | ADP-06 | 外屏导航栏贴顶 | U | iPhone Duo 折叠态：导航栏 frame.minY == 0（无顶部空隙）；返回后正常 |
-| ADP-07 | 窄窗口降级单栏 | U | iPad 窗口宽度 < 600pt 或紧凑宽度时切换为单栏，TabBar 仍可见 |
-| ADP-08 | 滚动不收起导航栏与 TabBar | U | 详情页滚动到底部再回到顶部，导航栏与 TabBar 始终可见（TabBar 不最小化、导航栏不隐藏） |
+| ADP-07 | 窄窗口降级单栏 | U | iPad 窗口宽度 < 600pt 或紧凑宽度时切换为单栏，一级页 TabBar 可见，进入次级页隐藏 |
+| ADP-08 | 滚动不收起导航栏与 TabBar | U | 导航栏滚动不隐藏/缩小；可见的 TabBar 不随滚动最小化或收起；按可见性规则展示 |
 | ADP-09 | 深色模式可用 | U | 切换深色模式后页面不空白、文字/背景对比清晰；TabBar 与导航栏背景符合主题；不产生布局错位 |
 
 ---

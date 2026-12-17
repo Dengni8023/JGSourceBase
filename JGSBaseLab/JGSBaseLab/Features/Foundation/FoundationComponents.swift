@@ -436,7 +436,7 @@ final class FoundationChoiceView: UIView {
             let isSelected = item.id == selectedID
             var config = button.configuration
             config?.baseBackgroundColor = JGSTheme.brandPrimary
-            config?.baseForegroundColor = isSelected ? UIColor.white : JGSTheme.brandPrimary
+            config?.baseForegroundColor = isSelected ? JGSTheme.onPrimary : JGSTheme.brandPrimary
             config?.background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in
                 isSelected ? JGSTheme.brandPrimary : JGSTheme.brandPrimary.withAlphaComponent(0.12)
             }

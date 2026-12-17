@@ -686,7 +686,7 @@ enum InterfaceUI {
             .font: JGSTheme.Fonts.secondary,
         ], for: .normal)
         control.setTitleTextAttributes([
-            .foregroundColor: UIColor.white,
+            .foregroundColor: JGSTheme.onPrimary,
             .font: JGSTheme.Fonts.button,
         ], for: .selected)
         control.accessibilityIdentifier = identifier

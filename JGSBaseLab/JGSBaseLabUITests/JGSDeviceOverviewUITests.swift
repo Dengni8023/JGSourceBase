@@ -159,8 +159,14 @@ final class JGSDeviceOverviewUITests: XCTestCase {
             XCTAssertTrue(message.exists && !message.label.isEmpty, "\(caseID) 应展示最近结果说明")
         }
 
-        // 滚动到底部仍应保持底部 TabBar 与通栏导航栏可见
-        XCTAssertTrue(app.buttons["tab.device"].isHittable, "滚动后底部 TabBar 不应收起")
+        // 滚动到底部：导航栏不收起；TabBar 仅在分屏通栏模式下可见，单栏详情页应按规则隐藏
+        let list = app.tables["list.device"]
+        let isSplit = list.exists && list.isHittable && window.frame.width >= 600
+        if isSplit {
+            XCTAssertTrue(app.buttons["tab.device"].isHittable, "分屏通栏模式下滚动后底部 TabBar 不应收起")
+        } else {
+            XCTAssertFalse(app.buttons["tab.device"].exists, "单栏次级页应隐藏 TabBar")
+        }
         XCTAssertTrue(app.navigationBars.count == 1, "应只存在一条通栏导航栏")
     }
 

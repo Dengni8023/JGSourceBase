@@ -204,6 +204,15 @@
 "v04.appearance.light" = "浅色";
 "v04.appearance.dark" = "深色";
 "v04.appearance.hint" = "切换后立即生效并持久化保存";
+
+/* Navigation & TabBar */
+"v04.section.navigation" = "导航栏与 TabBar";
+"v04.navigation.hint" = "切换后立即生效并持久化保存";
+"v04.nav.unifiedTop" = "顶部通栏导航";
+"v04.nav.unifiedTop.hint" = "开启：分屏时左右共用一条通栏导航栏；关闭：左右页面各自显示独立导航栏";
+"v04.nav.fullWidthTabBar" = "底部通栏 TabBar";
+"v04.nav.fullWidthTabBar.hint" = "开启：分屏时 TabBar 横跨整屏底部；关闭：分屏时 TabBar 仅展示在左列底部";
+"v04.nav.tabBarVisibilityHint" = "非分屏时 TabBar 仅在 Tab 一级页面展示，进入次级页面自动隐藏；分屏且非通栏时同样仅在一级页面展示左列 TabBar，进入次级页面隐藏";
 "v04.section.log" = "日志配置";
 "v04.log.hint" = "与「日志与文件」页面共用同一配置，改动实时同步到 JGSLogger";
 "v04.log.enabled" = "启用日志";
@@ -287,18 +296,18 @@
 "v05.footer" = "JGSBase Lab · JGSourceBase 配套功能验证应用";
 
 /* Cases - ADP (Layout & Adaptation, XCUITest) */
-"case.ADP-01.title" = "单栏 push 与 TabBar 保留";
-"case.ADP-01.purpose" = "验证紧凑宽度下单栏列表 push 详情页后返回按钮与底部 TabBar 保持可见";
-"case.ADP-01.expected" = "出现返回按钮；底部 TabBar 仍可见且高度不变";
+"case.ADP-01.title" = "单栏 push 隐藏 TabBar";
+"case.ADP-01.purpose" = "验证紧凑宽度下单栏列表 push 详情页后返回按钮出现且底部 TabBar 隐藏";
+"case.ADP-01.expected" = "出现返回按钮；进入次级页后 TabBar 隐藏；返回一级页后 TabBar 恢复";
 "case.ADP-02.title" = "50/50 等分";
 "case.ADP-02.purpose" = "验证常规宽度下左右两列等宽等高且分割线居中";
 "case.ADP-02.expected" = "左列与右列宽度差 ≤ 1pt；两列等高；分割线居中";
-"case.ADP-03.title" = "通栏导航栏";
-"case.ADP-03.purpose" = "验证分屏布局下仅存在一条横跨容器宽度的导航栏";
-"case.ADP-03.expected" = "仅一个导航栏且宽度等于容器宽度；左右列内无第二个导航栏";
-"case.ADP-04.title" = "底部 TabBar 不转侧边栏/不转顶部";
-"case.ADP-04.purpose" = "验证 iPad 上 TabBar 固定于底部且不转换为侧边栏或顶部标签栏";
-"case.ADP-04.expected" = "TabBar 位于底部且宽度等于窗口宽度；不存在侧边栏容器与顶部标签栏";
+"case.ADP-03.title" = "顶部导航栏模式切换";
+"case.ADP-03.purpose" = "验证分屏布局下顶部通栏导航与左右独立导航可切换";
+"case.ADP-03.expected" = "默认通栏：仅一条导航栏且宽度等于容器宽度；关闭开关后左右各一条独立导航栏，标题分别为 Tab 名与当前页名";
+"case.ADP-04.title" = "底部 TabBar 通栏/左列切换";
+"case.ADP-04.purpose" = "验证底部 TabBar 可选通栏或仅左列展示，且不转换为侧边栏或顶部标签栏";
+"case.ADP-04.expected" = "通栏开启：TabBar 位于底部且宽度等于窗口宽度；关闭：宽度等于左列宽度且仅一级页展示；无侧边栏与顶部标签栏";
 "case.ADP-05.title" = "形态切换状态保持";
 "case.ADP-05.purpose" = "验证分屏与单栏互切时保留当前选中页与页面输入内容";
 "case.ADP-05.expected" = "分屏选中页 → 单栏 → 分屏后选中页与输入内容保持；单栏详情页 → 分屏后右列展示同页";
@@ -307,10 +316,10 @@
 "case.ADP-06.expected" = "导航栏 frame.minY == 0，无顶部空隙；返回后布局正常";
 "case.ADP-07.title" = "窄窗口降级单栏";
 "case.ADP-07.purpose" = "验证 iPad 宽度小于 600pt 或紧凑宽度时自动降级为单栏布局";
-"case.ADP-07.expected" = "布局切换为单栏，底部 TabBar 仍可见";
+"case.ADP-07.expected" = "布局切换为单栏，一级页底部 TabBar 可见，进入次级页隐藏";
 "case.ADP-08.title" = "滚动不收起导航栏与 TabBar";
-"case.ADP-08.purpose" = "验证详情页滚动到底部再回到顶部时导航栏与 TabBar 始终可见";
-"case.ADP-08.expected" = "TabBar 不最小化、不隐藏；导航栏不随滚动隐藏或缩小";
+"case.ADP-08.purpose" = "验证滚动页面时导航栏不隐藏；TabBar 仅在规则允许的页面底部可见且不随滚动收起";
+"case.ADP-08.expected" = "导航栏不随滚动隐藏或缩小；可见的 TabBar 不最小化、不随滚动收起";
 "case.ADP-09.title" = "深色模式可用";
 "case.ADP-09.purpose" = "验证切换深色模式后页面内容、文字与背景对比清晰且不产生布局错位";
 "case.ADP-09.expected" = "页面不空白、文字/背景对比清晰；TabBar 与导航栏背景符合主题；无布局错位";

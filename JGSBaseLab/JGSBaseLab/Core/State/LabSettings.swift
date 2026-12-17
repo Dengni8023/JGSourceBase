@@ -4,6 +4,9 @@ import UIKit
 final class LabSettings {
     static let shared = LabSettings(defaults: makeDefaults())
 
+    /// Posted after a navigation/layout preference changes so containers and custom chrome update live.
+    static let didChangeNotification = Notification.Name("JGSLabSettingsDidChange")
+
     private static func makeDefaults() -> UserDefaults {
         #if DEBUG
         // UI tests launch with `-JGSBaseLabResetState`. Use a dedicated suite that is cleared on
@@ -39,6 +42,8 @@ final class LabSettings {
         static let selectedTabIndex = prefix + "selectedTabIndex"
         static let autoObservePosture = prefix + "autoObservePosture"
         static let includeManualHint = prefix + "includeManualHint"
+        static let unifiedTopNavigation = prefix + "unifiedTopNavigation"
+        static let fullWidthTabBar = prefix + "fullWidthTabBar"
         static let lastPagePrefix = "jgs.lab.state.lastPage."
     }
 
@@ -82,6 +87,32 @@ final class LabSettings {
             return defaults.bool(forKey: Keys.includeManualHint)
         }
         set { defaults.set(newValue, forKey: Keys.includeManualHint) }
+    }
+
+    /// 顶部导航栏模式（PRD §4.4, V04，默认开）：
+    /// 开 = 分屏时左右共用一条通栏导航栏；关 = 左右页面各自展示独立导航栏。
+    var unifiedTopNavigation: Bool {
+        get {
+            if defaults.object(forKey: Keys.unifiedTopNavigation) == nil { return true }
+            return defaults.bool(forKey: Keys.unifiedTopNavigation)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.unifiedTopNavigation)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
+    /// 底部 TabBar 模式（PRD §4.3, V04，默认开）：
+    /// 开 = 分屏时 TabBar 横跨整屏底部（通栏）；关 = 分屏时 TabBar 仅展示在左列底部。
+    var fullWidthTabBar: Bool {
+        get {
+            if defaults.object(forKey: Keys.fullWidthTabBar) == nil { return true }
+            return defaults.bool(forKey: Keys.fullWidthTabBar)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.fullWidthTabBar)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
     }
 
     func lastSelectedPageID(forTabID tabID: String) -> String? {

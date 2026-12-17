@@ -458,31 +458,31 @@ enum InterfaceCases {
 
     // MARK: - U04 Cases (Color & Image)
 
-    /// UI-09: `#4F46E5` resolves to RGB 79/70/229 (±1), 8-digit hex alpha is correct, invalid returns nil.
+    /// UI-09: `#2563EB` (brand blue) resolves to RGB 37/99/235 (±1), 8-digit hex alpha is correct, invalid returns nil.
     private static func runUI09() throws -> VerificationOutcome {
         var failures: [String] = []
 
-        let baseColor = U04ColorImageLab.color(hex: "#4F46E5")
+        let baseColor = U04ColorImageLab.color(hex: "#2563EB")
         let baseReadout = baseColor.flatMap { U04ColorImageLab.readout(for: $0) }
         let baseOK: Bool = {
             guard let r = baseReadout else { return false }
-            return abs(r.red - 79) <= 1 && abs(r.green - 70) <= 1 && abs(r.blue - 229) <= 1 && abs(r.alpha - 1.0) <= 0.01
+            return abs(r.red - 37) <= 1 && abs(r.green - 99) <= 1 && abs(r.blue - 235) <= 1 && abs(r.alpha - 1.0) <= 0.01
         }()
         if !baseOK { failures.append("rgb") }
 
-        let alphaColor = U04ColorImageLab.color(hex: "#4F46E580")
+        let alphaColor = U04ColorImageLab.color(hex: "#2563EB80")
         let alphaReadout = alphaColor.flatMap { U04ColorImageLab.readout(for: $0) }
         let expectedAlpha = 128.0 / 255.0
         let alphaOK: Bool = {
             guard let r = alphaReadout else { return false }
-            return abs(r.red - 79) <= 1
-                && abs(r.green - 70) <= 1
-                && abs(r.blue - 229) <= 1
+            return abs(r.red - 37) <= 1
+                && abs(r.green - 99) <= 1
+                && abs(r.blue - 235) <= 1
                 && abs(r.alpha - CGFloat(expectedAlpha)) <= 0.01
         }()
         if !alphaOK { failures.append("alphaHex") }
 
-        let invalidSamples = ["", "   ", "#12345", "#GGGGGG", "#4F46E5ZZ", "4F46E5G", "0x12"]
+        let invalidSamples = ["", "   ", "#12345", "#GGGGGG", "#2563EBZZ", "2563EBG", "0x12"]
         let invalidAllNil = invalidSamples.allSatisfy { sample in
             U04ColorImageLab.parseHex(sample) == nil && U04ColorImageLab.color(hex: sample) == nil
         }
@@ -490,12 +490,12 @@ enum InterfaceCases {
 
         // The library hex constructor asserts on malformed input (NSCAssert only fires in Debug,
         // because `matches.copy` is always non-nil); malformed handling is covered by parseHex above.
-        let libraryColor = JGSColorHexString("#4F46E5")
+        let libraryColor = JGSColorHexString("#2563EB")
         var libraryOK = false
         if let libraryReadout = U04ColorImageLab.readout(for: libraryColor) {
-            libraryOK = abs(libraryReadout.red - 79) <= 1
-                && abs(libraryReadout.green - 70) <= 1
-                && abs(libraryReadout.blue - 229) <= 1
+            libraryOK = abs(libraryReadout.red - 37) <= 1
+                && abs(libraryReadout.green - 99) <= 1
+                && abs(libraryReadout.blue - 235) <= 1
         }
         if !libraryOK { failures.append("libraryHex") }
 
