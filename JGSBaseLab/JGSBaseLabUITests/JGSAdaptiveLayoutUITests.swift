@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class JGSAdaptiveLayoutUITests: XCTestCase {
 
@@ -32,6 +33,12 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
     private func isRegularSplitLayout() -> Bool {
         let size = window.frame.size
         return size.width >= 600 && app.scrollViews["detail.D01"].waitForExistence(timeout: 2)
+    }
+
+    /// iPhone Duo 展开态竖屏：手机 idiom 且窗口宽度 >= 600 且竖屏。
+    private func isDuoPortraitLayout() -> Bool {
+        let frame = window.frame
+        return UIDevice.current.userInterfaceIdiom == .phone && frame.width >= 600 && frame.height > frame.width
     }
 
     private func waitUntil(timeout: TimeInterval = 4, interval: TimeInterval = 0.1, _ condition: () -> Bool) -> Bool {
@@ -295,5 +302,185 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
             XCTAssertFalse(app.scrollViews["detail.D02"].exists, "横屏紧凑宽度下仍应为单栏列表")
             assertTabBarDockedToBottom()
         }
+    }
+
+    /// iPhone Duo 展开态竖屏「竖屏分屏」开关：默认开=左右 50/50，关=单栏（列表全宽、点击 push 全屏详情、
+    /// 次级页隐藏 TabBar）；横屏始终 50/50 不受影响；竖屏单栏详情内重新开启可恢复分屏。
+    func testDuoPortraitSplitToggle() throws {
+        // 先切到竖屏（该用例仅在可折叠设备展开态竖屏下验证）
+        XCUIDevice.shared.orientation = .portrait
+        let portraitReady = waitUntil(timeout: 4) { self.window.frame.height > self.window.frame.width }
+        guard portraitReady else {
+            throw XCTSkip("竖屏方向未生效，跳过竖屏分屏开关用例")
+        }
+        guard isDuoPortraitLayout() else {
+            throw XCTSkip("仅 iPhone Duo 展开态竖屏验证竖屏分屏开关")
+        }
+
+        // 打开 lab Tab → 选中 V04
+        app.buttons["tab.lab"].tap()
+        let list = app.tables["list.lab"]
+        XCTAssertTrue(list.waitForExistence(timeout: 3), "实验室列表应出现")
+        let v04Row = list.cells["page.row.V04"]
+        scrollRowIntoView(v04Row, in: list)
+        v04Row.tap()
+        let detailV04 = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detailV04.waitForExistence(timeout: 5), "V04 设置页应展示在右列")
+
+        // 1. 默认竖屏分屏：左右各占窗口一半
+        XCTAssertTrue(app.tables["list.lab"].exists, "默认分屏左列列表应存在")
+        XCTAssertEqual(detailV04.frame.width, window.frame.width * 0.5, accuracy: 1.5, "默认竖屏分屏右列宽度应为窗口一半")
+        XCTAssertEqual(app.tables["list.lab"].frame.width, window.frame.width * 0.5, accuracy: 1.5, "默认竖屏分屏左列宽度应为窗口一半")
+
+        // 2. 关闭「竖屏分屏」开关
+        let duoSwitch = app.switches["v04.switch.duoPortraitSplit"]
+        scrollToVisible(duoSwitch, in: detailV04)
+        XCTAssertEqual(duoSwitch.value as? String, "1", "竖屏分屏开关默认应开启")
+        duoSwitch.tap()
+        XCTAssertEqual(duoSwitch.value as? String, "0", "竖屏分屏开关应已关闭")
+
+        // 3. 竖屏切换为单栏：列表占满整宽，TabBar 整屏
+        XCTAssertTrue(waitUntil(timeout: 4) { !app.scrollViews["detail.V04"].exists }, "关闭开关后竖屏应切换为单栏列表")
+        let singleList = app.tables["list.lab"]
+        XCTAssertTrue(singleList.exists, "单栏列表应存在")
+        XCTAssertEqual(singleList.frame.width, window.frame.width, accuracy: 1.5, "单栏列表应占满窗口宽度")
+        assertTabBarDockedToBottom()
+        XCTAssertGreaterThan(app.buttons["tab.lab"].frame.maxX, window.frame.midX, "单栏根页 TabBar 应横跨整屏")
+
+        // 4. 横屏仍为 50/50 分屏（开关保持关闭也不受影响）
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let landscapeReady = waitUntil(timeout: 4) { self.window.frame.width > self.window.frame.height }
+        XCTAssertTrue(landscapeReady, "应切换到横屏方向")
+        let landscapeDetail = app.scrollViews["detail.V04"]
+        XCTAssertTrue(landscapeDetail.waitForExistence(timeout: 4), "横屏后应恢复分屏展示 V04")
+        let landscapeList = app.tables["list.lab"]
+        XCTAssertTrue(landscapeList.exists, "横屏分屏左列列表应存在")
+        XCTAssertEqual(landscapeDetail.frame.width, window.frame.width * 0.5, accuracy: 2.0, "横屏始终分屏，右列宽度应为窗口一半")
+        XCTAssertEqual(landscapeList.frame.width, window.frame.width * 0.5, accuracy: 2.0, "横屏始终分屏，左列宽度应为窗口一半")
+        assertTabBarDockedToBottom()
+
+        // 5. 转回竖屏恢复单栏
+        XCUIDevice.shared.orientation = .portrait
+        let backToPortrait = waitUntil(timeout: 4) { self.window.frame.height > self.window.frame.width }
+        XCTAssertTrue(backToPortrait, "应转回竖屏方向")
+        XCTAssertTrue(waitUntil(timeout: 4) { !app.scrollViews["detail.V04"].exists }, "转回竖屏后应恢复单栏列表")
+        let restoredList = app.tables["list.lab"]
+        XCTAssertTrue(restoredList.exists, "转回竖屏单栏列表应存在")
+        XCTAssertEqual(restoredList.frame.width, window.frame.width, accuracy: 1.5, "转回竖屏单栏列表应占满窗口宽度")
+
+        // 6. 单栏点击 V04 push 全屏详情，次级页隐藏 TabBar
+        let singleColumnRow = restoredList.cells["page.row.V04"]
+        scrollToVisible(singleColumnRow, in: restoredList)
+        singleColumnRow.tap()
+        let pushedDetail = app.scrollViews["detail.V04"]
+        XCTAssertTrue(pushedDetail.waitForExistence(timeout: 5), "单栏点击 V04 应 push 到全屏详情")
+        XCTAssertEqual(pushedDetail.frame.width, window.frame.width, accuracy: 1.5, "单栏详情应占满窗口宽度")
+        XCTAssertEqual(pushedDetail.frame.minX, window.frame.minX, accuracy: 1.5, "单栏详情应从窗口左边缘开始")
+        XCTAssertTrue(app.navigationBars["nav.lab"].staticTexts["设置"].waitForExistence(timeout: 2), "单栏详情导航栏标题应为设置")
+        XCTAssertTrue(waitUntil(timeout: 3) { !app.buttons["tab.lab"].exists }, "单栏次级页应隐藏底部 TabBar")
+
+        // 7. 在单栏详情中重新开启开关：恢复左右分屏与整屏 TabBar
+        let detailOnSingle = app.scrollViews["detail.V04"]
+        let detailDuoSwitch = app.switches["v04.switch.duoPortraitSplit"]
+        scrollToVisible(detailDuoSwitch, in: detailOnSingle)
+        XCTAssertEqual(detailDuoSwitch.value as? String, "0", "单栏详情中竖屏分屏开关应保持关闭")
+        detailDuoSwitch.tap()
+        XCTAssertEqual(detailDuoSwitch.value as? String, "1", "竖屏分屏开关应已重新开启")
+        let restoredSplit = waitUntil(timeout: 4) {
+            let detail = app.scrollViews["detail.V04"]
+            guard detail.exists else { return false }
+            let widthOK = abs(detail.frame.width - self.window.frame.width * 0.5) <= 2.0
+            let minXOK = detail.frame.minX >= self.window.frame.midX - 2
+            return widthOK && minXOK
+        }
+        XCTAssertTrue(restoredSplit, "重新开启开关后应恢复左右分屏 V04")
+        XCTAssertTrue(app.tables["list.lab"].exists, "恢复分屏后左列列表应存在")
+        assertTabBarDockedToBottom()
+        XCTAssertGreaterThan(app.buttons["tab.lab"].frame.maxX, window.frame.midX, "恢复分屏后 TabBar 应横跨整屏")
+    }
+
+    /// 分屏模式「全屏次级页」开关关闭后：右列页面内 push 下一级（左列列表仍可见、TabBar 保持通栏），
+    /// 通栏导航栏标题同步为二级页标题并带右列返回按钮；点击左列行重置右列为所选页 Root。
+    func testRightPaneSecondaryPushAndLeftReset() throws {
+        guard isRegularSplitLayout() else {
+            throw XCTSkip("当前设备/方向不满足分屏条件")
+        }
+
+        // 打开 lab Tab → 选中 V04
+        app.buttons["tab.lab"].tap()
+        let list = app.tables["list.lab"]
+        XCTAssertTrue(list.waitForExistence(timeout: 3), "实验室列表应出现")
+        let v04Row = list.cells["page.row.V04"]
+        scrollRowIntoView(v04Row, in: list)
+        v04Row.tap()
+        let detail = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "V04 设置页应展示在右列")
+
+        // 关闭「全屏次级页」开关
+        let fullScreenSwitch = app.switches["v04.switch.fullScreenSecondary"]
+        scrollToVisible(fullScreenSwitch, in: detail)
+        XCTAssertEqual(fullScreenSwitch.value as? String, "1", "全屏次级页开关默认应开启")
+        fullScreenSwitch.tap()
+        XCTAssertEqual(fullScreenSwitch.value as? String, "0", "全屏次级页开关应已关闭")
+
+        // 1. 右列页面内 push V05 关于页
+        let currentDetail = app.scrollViews["detail.V04"]
+        let aboutButton = app.buttons["v04.button.about"]
+        scrollToVisible(aboutButton, in: currentDetail)
+        aboutButton.tap()
+        let detailV05 = app.scrollViews["detail.V05"]
+        XCTAssertTrue(detailV05.waitForExistence(timeout: 4), "关闭全屏后右列应在页面内 push 到 V05 关于页")
+
+        let windowFrame = window.frame
+        XCTAssertEqual(detailV05.frame.width, windowFrame.width * 0.5, accuracy: 2.0, "右列内推的 V05 仍只占右半屏")
+        XCTAssertGreaterThanOrEqual(detailV05.frame.minX, windowFrame.midX - 2, "V05 应位于右列")
+        let listAfterPush = app.tables["list.lab"]
+        XCTAssertTrue(listAfterPush.exists && listAfterPush.isHittable, "右列内推后左列列表仍应可见可用")
+        XCTAssertEqual(listAfterPush.frame.width, windowFrame.width * 0.5, accuracy: 2.0, "左列列表宽度应保持窗口一半")
+        XCTAssertLessThanOrEqual(listAfterPush.frame.minX, windowFrame.minX + 2, "左列列表应贴窗口左边缘")
+        XCTAssertFalse(app.scrollViews["detail.V04"].exists, "右列内推后原 V04 应不存在")
+        XCTAssertTrue(app.navigationBars["nav.lab"].staticTexts["关于"].waitForExistence(timeout: 2), "通栏导航栏标题应同步为「关于」")
+        let back = app.buttons["nav.right.back.lab"]
+        XCTAssertTrue(waitUntil(timeout: 4) { back.exists && back.isHittable }, "右列内推后应出现右列返回按钮")
+        assertTabBarDockedToBottom()
+
+        // 2. 点击右列返回按钮 pop 回 V04 Root
+        back.tap()
+        XCTAssertTrue(waitUntil(timeout: 4) { app.scrollViews["detail.V04"].exists && !app.scrollViews["detail.V05"].exists }, "点击右列返回后应 pop 回 V04")
+        XCTAssertFalse(app.buttons["nav.right.back.lab"].exists, "返回 V04 后右列返回按钮应消失")
+        XCTAssertTrue(app.tables["list.lab"].exists, "返回 V04 后左列列表应仍存在")
+
+        // 3. 再次进入 V05，然后点击左列当前选中的 V04 行重置右列
+        let detailBeforeReset = app.scrollViews["detail.V04"]
+        let aboutAgain = app.buttons["v04.button.about"]
+        scrollToVisible(aboutAgain, in: detailBeforeReset)
+        aboutAgain.tap()
+        XCTAssertTrue(app.scrollViews["detail.V05"].waitForExistence(timeout: 4), "再次点击关于应内推 V05")
+
+        let resetList = app.tables["list.lab"]
+        let selectedRow = resetList.cells["page.row.V04"]
+        scrollToVisible(selectedRow, in: resetList)
+        XCTAssertTrue(selectedRow.exists && selectedRow.isHittable, "左列已选中的 V04 行应可点击")
+        selectedRow.tap()
+        XCTAssertTrue(waitUntil(timeout: 4) { app.scrollViews["detail.V04"].exists && !app.scrollViews["detail.V05"].exists }, "点击左列已选中行后右列应重置为 V04 Root")
+        XCTAssertFalse(app.buttons["nav.right.back.lab"].exists, "右列重置后返回按钮应消失")
+        XCTAssertTrue(app.tables["list.lab"].exists, "右列重置后左列列表应仍存在")
+        XCTAssertTrue(app.navigationBars["nav.lab"].staticTexts["设置"].waitForExistence(timeout: 2), "右列重置后通栏导航栏标题应恢复为「设置」")
+
+        // 4. 再次内推 V05 后点击左列其他页面行（V01）：右列直接展示所选页 Root
+        let detailBeforeSwitch = app.scrollViews["detail.V04"]
+        let aboutThird = app.buttons["v04.button.about"]
+        scrollToVisible(aboutThird, in: detailBeforeSwitch)
+        aboutThird.tap()
+        XCTAssertTrue(app.scrollViews["detail.V05"].waitForExistence(timeout: 4), "第三次点击关于应内推 V05")
+
+        let switchList = app.tables["list.lab"]
+        let rowV01 = switchList.cells["page.row.V01"]
+        scrollToVisible(rowV01, in: switchList)
+        XCTAssertTrue(rowV01.exists && rowV01.isHittable, "左列 V01 行应可点击")
+        rowV01.tap()
+        XCTAssertTrue(waitUntil(timeout: 4) { app.scrollViews["detail.V01"].exists && !app.scrollViews["detail.V05"].exists }, "点击左列 V01 行后右列应直接展示 V01 Root")
+        XCTAssertFalse(app.buttons["nav.right.back.lab"].exists, "切换左列其他行后右列返回按钮应消失")
+        XCTAssertTrue(app.tables["list.lab"].exists, "切换左列其他行后左列列表应仍存在")
     }
 }

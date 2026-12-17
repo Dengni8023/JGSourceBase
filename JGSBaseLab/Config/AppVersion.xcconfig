@@ -1,0 +1,13 @@
+//  AppVersion.xcconfig
+//  JGSBaseLab
+//
+//  应用 Version / Build 统一配置（由编译前脚本 Tools/update_version_xcconfig.sh 自动更新，请勿手工修改）：
+//  - MARKETING_VERSION：取自 JGSourceBase 最新 Git Tag（如 1.4.6，去除前导 v）；
+//    无 Tag 时回退读取 JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig 的 JGSVersion。
+//  - CURRENT_PROJECT_VERSION：编译时系统时间 yyyyMMddHHmm（12 位数字）。
+//
+//  注意：Xcode 在本脚本执行前已经读取 xcconfig，脚本改写后的值在下次构建生效；
+//  这与仓库 JGSScripts/JGSModifyConfigBeforeCompile.sh 的约定一致。
+
+MARKETING_VERSION = 1.4.6
+CURRENT_PROJECT_VERSION = 202612172334

@@ -117,4 +117,9 @@ final class JGSColumnHeaderView: UIView {
     func setRightBarButtonItems(_ items: [UIBarButtonItem]) {
         item.rightBarButtonItems = items
     }
+
+    /// Optional leading item (used for the right pane's back button when it pushes a secondary page).
+    func setLeftBarButtonItem(_ buttonItem: UIBarButtonItem?) {
+        item.leftBarButtonItem = buttonItem
+    }
 }

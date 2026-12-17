@@ -98,6 +98,7 @@
 "common.yes" = "是";
 "common.no" = "否";
 "common.listSeparator" = "、";
+"common.back" = "返回";
 "common.unavailable.ip" = "未获取";
 "component.copy.value" = "复制 %1$@";
 

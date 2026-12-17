@@ -37,9 +37,11 @@ final class V04SettingsViewController: JGSBasePageViewController {
     private let autoObserveSwitch = UISwitch()
     private let includeManualHintSwitch = UISwitch()
 
-    // Navigation & tab bar presentation (PRD §4.3, §4.4, §5.5 V04)
+    // Navigation & tab bar presentation (PRD §4.2, §4.3, §4.4, §5.5 V04)
     private let unifiedTopNavSwitch = UISwitch()
     private let fullWidthTabBarSwitch = UISwitch()
+    private let duoPortraitSplitSwitch = UISwitch()
+    private let fullScreenSecondarySwitch = UISwitch()
 
     private static let logModes: [JGSLogMode] = [.none, .log, .func, .file]
     private static let logLevels: [JGSLogLevel] = [.debug, .info, .warn, .error]
@@ -126,6 +128,20 @@ final class V04SettingsViewController: JGSBasePageViewController {
         let visibilityHint = LabUI.captionLabel(L10n.tr("v04.nav.tabBarVisibilityHint"), color: JGSTheme.textTertiary)
         visibilityHint.accessibilityIdentifier = "v04.label.tabBarVisibilityHint"
 
+        duoPortraitSplitSwitch.translatesAutoresizingMaskIntoConstraints = false
+        duoPortraitSplitSwitch.accessibilityIdentifier = "v04.switch.duoPortraitSplit"
+        duoPortraitSplitSwitch.addTarget(self, action: #selector(handleDuoPortraitSplitChanged(_:)), for: .valueChanged)
+        let duoRow = makeSwitchRow(title: L10n.tr("v04.nav.duoPortraitSplit"), toggle: duoPortraitSplitSwitch)
+        let duoHint = LabUI.captionLabel(L10n.tr("v04.nav.duoPortraitSplit.hint"), color: JGSTheme.textTertiary)
+        duoHint.accessibilityIdentifier = "v04.label.duoPortraitSplitHint"
+
+        fullScreenSecondarySwitch.translatesAutoresizingMaskIntoConstraints = false
+        fullScreenSecondarySwitch.accessibilityIdentifier = "v04.switch.fullScreenSecondary"
+        fullScreenSecondarySwitch.addTarget(self, action: #selector(handleFullScreenSecondaryChanged(_:)), for: .valueChanged)
+        let fullScreenRow = makeSwitchRow(title: L10n.tr("v04.nav.fullScreenSecondary"), toggle: fullScreenSecondarySwitch)
+        let fullScreenHint = LabUI.captionLabel(L10n.tr("v04.nav.fullScreenSecondary.hint"), color: JGSTheme.textTertiary)
+        fullScreenHint.accessibilityIdentifier = "v04.label.fullScreenSecondaryHint"
+
         let card = addCard(spacing: 10, views: [
             title,
             hint,
@@ -135,6 +151,12 @@ final class V04SettingsViewController: JGSBasePageViewController {
             fullWidthRow,
             fullWidthHint,
             visibilityHint,
+            LabUI.separator(),
+            duoRow,
+            duoHint,
+            LabUI.separator(),
+            fullScreenRow,
+            fullScreenHint,
         ])
         card.accessibilityIdentifier = "v04.card.navigation"
     }
@@ -352,6 +374,8 @@ final class V04SettingsViewController: JGSBasePageViewController {
     private func refreshNavigationControls() {
         unifiedTopNavSwitch.isOn = LabSettings.shared.unifiedTopNavigation
         fullWidthTabBarSwitch.isOn = LabSettings.shared.fullWidthTabBar
+        duoPortraitSplitSwitch.isOn = LabSettings.shared.duoPortraitSplit
+        fullScreenSecondarySwitch.isOn = LabSettings.shared.fullScreenSecondary
     }
 
     private func refreshAppearanceSelection() {
@@ -407,6 +431,14 @@ final class V04SettingsViewController: JGSBasePageViewController {
 
     @objc private func handleFullWidthTabBarChanged(_ sender: UISwitch) {
         LabSettings.shared.fullWidthTabBar = sender.isOn
+    }
+
+    @objc private func handleDuoPortraitSplitChanged(_ sender: UISwitch) {
+        LabSettings.shared.duoPortraitSplit = sender.isOn
+    }
+
+    @objc private func handleFullScreenSecondaryChanged(_ sender: UISwitch) {
+        LabSettings.shared.fullScreenSecondary = sender.isOn
     }
 
     // MARK: - Actions: Log Config

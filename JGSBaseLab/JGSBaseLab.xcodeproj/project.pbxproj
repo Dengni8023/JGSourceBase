@@ -201,6 +201,7 @@
 		FB1CE7E2B758D02B3D6A8072 /* S03HashBase64LabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S03HashBase64LabViewController.swift; sourceTree = "<group>"; };
 		FED0A808A15F88566A15939F /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Security.strings"; sourceTree = "<group>"; };
 		FF32EDCA53D889E3DB15DE6B /* V05AboutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V05AboutViewController.swift; sourceTree = "<group>"; };
+		C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppVersion.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -391,6 +392,7 @@
 			isa = PBXGroup;
 			children = (
 				B0CB6CADDD11A02F3405D6F4 /* JGSBaseLab */,
+				C0F1A2B3C4D5E6F708192A3C /* Config */,
 				94E5022D05B4CADD46295D2E /* JGSBaseLabUITests */,
 				34F30254D60AFCEADFC92C02 /* Products */,
 				FF818A0C781B29EDDA05F526 /* Pods */,
@@ -502,6 +504,14 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		C0F1A2B3C4D5E6F708192A3C /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -525,6 +535,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52317118E2B6D5F7304CD428 /* Build configuration list for PBXNativeTarget "JGSBaseLab" */;
 			buildPhases = (
+				C0F1A2B3C4D5E6F708192A3D /* Sync Version & Build xcconfig */,
 				8EC15C9C8BE654FCD9BF41F1 /* [CP] Check Pods Manifest.lock */,
 				61DB812DFDC326928173E422 /* Sources */,
 				8691C48D60C3ED9A96543A18 /* Resources */,
@@ -662,6 +673,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-JGSBaseLab/Pods-JGSBaseLab-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		C0F1A2B3C4D5E6F708192A3D /* Sync Version & Build xcconfig */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sync Version & Build xcconfig";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Tools/update_version_xcconfig.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -875,6 +906,7 @@
 		};
 		74BCDF7EF7B04CF6D170225B /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -907,7 +939,6 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -927,7 +958,6 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -965,6 +995,7 @@
 		};
 		A64338844F407B8B31070312 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -997,7 +1028,6 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1011,7 +1041,6 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (

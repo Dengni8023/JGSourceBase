@@ -44,6 +44,8 @@ final class LabSettings {
         static let includeManualHint = prefix + "includeManualHint"
         static let unifiedTopNavigation = prefix + "unifiedTopNavigation"
         static let fullWidthTabBar = prefix + "fullWidthTabBar"
+        static let duoPortraitSplit = prefix + "duoPortraitSplit"
+        static let fullScreenSecondary = prefix + "fullScreenSecondary"
         static let lastPagePrefix = "jgs.lab.state.lastPage."
     }
 
@@ -111,6 +113,32 @@ final class LabSettings {
         }
         set {
             defaults.set(newValue, forKey: Keys.fullWidthTabBar)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
+    /// iPhone Duo 竖屏布局（PRD §4.2, V04，默认开）：
+    /// 开 = 展开态竖屏使用左右 50/50 分屏；关 = 竖屏降级为单栏（横屏始终保持分屏）。
+    var duoPortraitSplit: Bool {
+        get {
+            if defaults.object(forKey: Keys.duoPortraitSplit) == nil { return true }
+            return defaults.bool(forKey: Keys.duoPortraitSplit)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.duoPortraitSplit)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
+    /// 分屏次级页呈现模式（PRD §4.4, V04，默认开）：
+    /// 开 = 页面内入口全屏 push 到下一级；关 = 仅右侧页面内 push 下一级（左列点击重置右列 Root）。
+    var fullScreenSecondary: Bool {
+        get {
+            if defaults.object(forKey: Keys.fullScreenSecondary) == nil { return true }
+            return defaults.bool(forKey: Keys.fullScreenSecondary)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.fullScreenSecondary)
             NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         }
     }

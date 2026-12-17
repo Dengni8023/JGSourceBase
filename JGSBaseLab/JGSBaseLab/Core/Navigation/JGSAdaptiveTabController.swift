@@ -28,7 +28,23 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
     private let listViewController: JGSFeatureListViewController
 
     private var detailViewController: UIViewController?
+    private var rightNavigationController: JGSRightColumnNavigationController?
     private var selectedPage: JGSFeaturePage?
+
+    /// Back button mirrored on the outer unified bar / right column header while the right pane
+    /// has pushed a secondary page (PRD §4.4).
+    private lazy var rightPaneBackItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(
+            image: UIImage(systemName: "chevron.left"),
+            style: .plain,
+            target: self,
+            action: #selector(handleRightPaneBack)
+        )
+        item.accessibilityIdentifier = "nav.right.back.\(tabDescriptor.id)"
+        item.accessibilityLabel = L10n.tr("common.back")
+        item.tintColor = JGSTheme.brandPrimary
+        return item
+    }()
 
     private(set) var isSplitActive = false
     private var hasAppliedLayout = false
@@ -252,6 +268,12 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         guard sizeClass == .regular else { return false }
 
         guard !(JGSDevice.isFoldableDevice() && JGSDevice.currentPosture() == .folded) else { return false }
+
+        // iPhone Duo expanded portrait can be switched between single column and 50/50 split
+        // (PRD §4.2). Landscape keeps the existing split layout regardless of the switch.
+        if JGSDevice.isFoldableDevice(), size.height > size.width, !LabSettings.shared.duoPortraitSplit {
+            return false
+        }
         return true
     }
 
@@ -317,30 +339,47 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
             removeDetailPage()
             return
         }
-        if let current = detailViewController as? JGSBasePageViewController, current.pageID == page.id {
+        // Same page at the pane root: keep the existing controller (and its scroll state).
+        if let navigation = rightNavigationController,
+           navigation.viewControllers.count == 1,
+           let current = navigation.viewControllers.first as? JGSBasePageViewController,
+           current.pageID == page.id {
+            detailViewController = current
             return
         }
         removeDetailPage()
 
         let controller = page.makeViewController(page)
+        let navigation = JGSRightColumnNavigationController(rootViewController: controller)
+        navigation.forwardsPushesToOuter = LabSettings.shared.fullScreenSecondary
+        navigation.onStackChange = { [weak self] in
+            self?.handleRightPaneStackChange()
+        }
         detailViewController = controller
-        addChild(controller)
-        controller.view.translatesAutoresizingMaskIntoConstraints = false
-        rightHost.addSubview(controller.view)
+        rightNavigationController = navigation
+
+        addChild(navigation)
+        navigation.view.translatesAutoresizingMaskIntoConstraints = false
+        rightHost.addSubview(navigation.view)
         NSLayoutConstraint.activate([
-            controller.view.topAnchor.constraint(equalTo: rightHost.topAnchor),
-            controller.view.leadingAnchor.constraint(equalTo: rightHost.leadingAnchor),
-            controller.view.trailingAnchor.constraint(equalTo: rightHost.trailingAnchor),
-            controller.view.bottomAnchor.constraint(equalTo: rightHost.bottomAnchor),
+            navigation.view.topAnchor.constraint(equalTo: rightHost.topAnchor),
+            navigation.view.leadingAnchor.constraint(equalTo: rightHost.leadingAnchor),
+            navigation.view.trailingAnchor.constraint(equalTo: rightHost.trailingAnchor),
+            navigation.view.bottomAnchor.constraint(equalTo: rightHost.bottomAnchor),
         ])
-        controller.didMove(toParent: self)
+        navigation.didMove(toParent: self)
     }
 
     private func removeDetailPage() {
-        guard let controller = detailViewController else { return }
-        controller.willMove(toParent: nil)
-        controller.view.removeFromSuperview()
-        controller.removeFromParent()
+        guard let navigation = rightNavigationController else {
+            detailViewController = nil
+            return
+        }
+        navigation.onStackChange = nil
+        navigation.willMove(toParent: nil)
+        navigation.view.removeFromSuperview()
+        navigation.removeFromParent()
+        rightNavigationController = nil
         detailViewController = nil
     }
 
@@ -351,22 +390,34 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         navigationItem.largeTitleDisplayMode = .never
 
         let separated = isSplitActive && !LabSettings.shared.unifiedTopNavigation
-        let detailItems = (detailViewController as? JGSBasePageViewController)?.pageRightBarButtonItems ?? []
+        let paneTop = rightNavigationController?.topViewController
+        let activeDetail = (paneTop ?? detailViewController) as? JGSBasePageViewController
+        let detailTitle = paneTop?.title ?? selectedPage?.title ?? tabDescriptor.title
+        let detailItems = activeDetail?.pageRightBarButtonItems ?? []
+        let paneBackItem: UIBarButtonItem? = (rightNavigationController?.viewControllers.count ?? 0) > 1
+            ? rightPaneBackItem
+            : nil
 
         updateColumnHeaders(separated: separated)
         if separated {
             // Outer full-width bar stays hidden; each column owns its own compact header.
             navigationItem.title = tabDescriptor.title
             navigationItem.rightBarButtonItems = []
+            navigationItem.leftBarButtonItem = nil
             leftHeader.setTitle(tabDescriptor.title)
-            rightHeader.setTitle(selectedPage?.title ?? tabDescriptor.title)
+            leftHeader.setLeftBarButtonItem(nil)
+            rightHeader.setTitle(detailTitle)
             rightHeader.setRightBarButtonItems(detailItems)
-        } else if isSplitActive, let page = selectedPage {
-            navigationItem.title = page.title
+            rightHeader.setLeftBarButtonItem(paneBackItem)
+        } else if isSplitActive {
+            // One full-width bar spanning both columns; mirrors the right pane's top page.
+            navigationItem.title = detailTitle
             navigationItem.rightBarButtonItems = detailItems
+            navigationItem.leftBarButtonItem = paneBackItem
         } else {
             navigationItem.title = tabDescriptor.title
             navigationItem.rightBarButtonItems = []
+            navigationItem.leftBarButtonItem = nil
         }
         updateOuterNavigationBarVisibility()
     }
@@ -429,13 +480,36 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
     }
 
     @objc private func handleSettingsDidChange(_ notification: Notification) {
-        // Top navigation mode and tab bar mode can change while this tab is on screen.
+        // Top navigation mode, tab bar mode, Duo portrait layout and secondary-page presentation
+        // can change while this tab is on screen.
+        let fullScreen = LabSettings.shared.fullScreenSecondary
+        if let navigation = rightNavigationController {
+            navigation.forwardsPushesToOuter = fullScreen
+            if fullScreen, navigation.viewControllers.count > 1, let root = navigation.viewControllers.first {
+                navigation.setViewControllers([root], animated: false)
+            }
+        }
+
+        if shouldUseSplitLayout() != isSplitActive {
+            updateNavigationChrome()
+            scheduleLayoutRefresh(animated: true)
+            return
+        }
+
         updateNavigationChrome()
         view.setNeedsLayout()
         view.layoutIfNeeded()
         updateColumnHeadersLayout()
         (navigationController as? JGSBaseNavigationController)?.updateStatusBarBackdrop()
         NotificationCenter.default.post(name: Self.layoutDidChangeNotification, object: self)
+    }
+
+    private func handleRightPaneStackChange() {
+        updateNavigationChrome()
+    }
+
+    @objc private func handleRightPaneBack() {
+        _ = rightNavigationController?.popViewController(animated: true)
     }
 
     // MARK: - JGSFeatureListViewControllerDelegate
@@ -447,7 +521,10 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
         listViewController.setSelectedPageID(page.id)
 
         if isSplitActive {
-            if isNewPage || detailViewController == nil {
+            // Tapping the left list always lands on the selected page's root in the right pane,
+            // clearing any secondary pages pushed inside that pane (PRD §4.5).
+            let paneHasPushedPages = (rightNavigationController?.viewControllers.count ?? 0) > 1
+            if isNewPage || detailViewController == nil || paneHasPushedPages {
                 showDetailPage(page)
             }
             updateNavigationChrome()
@@ -455,5 +532,63 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
             let detail = page.makeViewController(page)
             navigationController?.pushViewController(detail, animated: true)
         }
+    }
+}
+
+/// Hosts the right-column detail page in split layout (PRD §4.4, §4.5).
+///
+/// Its own navigation bar is always hidden; `JGSAdaptiveTabController` mirrors the pane's title,
+/// right bar items and a back button onto the outer unified bar or the right column header.
+/// - `forwardsPushesToOuter == true` (default, "次级页全屏切换" on): pushes forward to the tab's
+///   outer navigation controller so the next level covers the whole window.
+/// - `forwardsPushesToOuter == false`: pushes stay inside this right-column stack.
+final class JGSRightColumnNavigationController: UINavigationController {
+
+    var forwardsPushesToOuter = false
+    var onStackChange: (() -> Void)?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = JGSTheme.bgCanvas
+        setNavigationBarHidden(true, animated: false)
+        interactivePopGestureRecognizer?.isEnabled = false
+    }
+
+    private var outerNavigationController: UINavigationController? {
+        parent?.navigationController
+    }
+
+    override func pushViewController(_ viewController: UIViewController, animated: Bool) {
+        if forwardsPushesToOuter, let outer = outerNavigationController {
+            outer.pushViewController(viewController, animated: animated)
+            return
+        }
+        super.pushViewController(viewController, animated: animated)
+        setNavigationBarHidden(true, animated: false)
+        onStackChange?()
+    }
+
+    override func popViewController(animated: Bool) -> UIViewController? {
+        let popped = super.popViewController(animated: animated)
+        if popped != nil { onStackChange?() }
+        return popped
+    }
+
+    override func popToRootViewController(animated: Bool) -> [UIViewController]? {
+        let popped = super.popToRootViewController(animated: animated)
+        if popped?.isEmpty == false { onStackChange?() }
+        return popped
+    }
+
+    override func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
+        let popped = super.popToViewController(viewController, animated: animated)
+        if popped?.isEmpty == false { onStackChange?() }
+        return popped
+    }
+
+    override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
+        super.setViewControllers(viewControllers, animated: animated)
+        setNavigationBarHidden(true, animated: false)
+        onStackChange?()
     }
 }

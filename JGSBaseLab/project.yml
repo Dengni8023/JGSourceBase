@@ -8,12 +8,14 @@ options:
   developmentLanguage: zh-Hans
   minimumXcodeGenVersion: "2.40.0"
 
+configFiles:
+  Debug: Config/AppVersion.xcconfig
+  Release: Config/AppVersion.xcconfig
+
 settings:
   base:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "15.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
     SWIFT_STRICT_CONCURRENCY: minimal
@@ -30,6 +32,11 @@ targets:
       - path: JGSBaseLab
         excludes:
           - "App/Info.plist"
+    preBuildScripts:
+      - name: Sync Version & Build xcconfig
+        script: |
+          "${SRCROOT}/Tools/update_version_xcconfig.sh"
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.jgsbaselab
