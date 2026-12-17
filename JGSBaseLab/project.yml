@@ -1,0 +1,78 @@
+name: JGSBaseLab
+
+options:
+  bundleIdPrefix: com.meijigao
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+  minimumXcodeGenVersion: "2.40.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    OTHER_LDFLAGS:
+      - "$(inherited)"
+      - "-ObjC"
+
+targets:
+  JGSBaseLab:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: JGSBaseLab
+        excludes:
+          - "App/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.jgsbaselab
+        PRODUCT_NAME: JGSBaseLab
+        INFOPLIST_FILE: JGSBaseLab/App/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies: []
+
+  JGSBaseLabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: JGSBaseLabUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.jgsbaselab.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: JGSBaseLab
+    dependencies:
+      - target: JGSBaseLab
+
+schemes:
+  JGSBaseLab:
+    build:
+      targets:
+        JGSBaseLab: all
+        JGSBaseLabUITests:
+          - test
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - JGSBaseLabUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

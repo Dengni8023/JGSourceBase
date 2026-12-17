@@ -1,0 +1,262 @@
+/* JGSBase Lab - Interface tab (U01–U04) & UI-01~UI-10 cases — English (en) */
+
+/* ===== Verification Cases: UI-01 ~ UI-10 ===== */
+
+/* UI-01 */
+"case.UI-01.title" = "Loading HUD appears within 300ms";
+"case.UI-01.purpose" = "After calling JGSLoadingHUD.showLoadingHUD, a HUD view is detected in the key window within 300ms.";
+"case.UI-01.expected" = "HUD appears in the key window within 300ms; no HUD residue remains afterwards.";
+"case.UI-01.pass" = "Passed: HUD appeared in %1$dms";
+"case.UI-01.fail" = "Failed: %1$@";
+
+/* UI-02 */
+"case.UI-02.title" = "hideLoading and hideAllLoading remove HUD within 500ms";
+"case.UI-02.purpose" = "Dismiss Loading HUDs shown via class methods with hideLoading and hideAllLoading respectively, and measure dismissal time.";
+"case.UI-02.expected" = "Both hide methods clear the key window HUD within 500ms.";
+"case.UI-02.pass" = "Passed: hideLoading %1$dms, hideAllLoading %2$dms";
+"case.UI-02.fail" = "Failed: %1$@";
+
+/* UI-03 */
+"case.UI-03.title" = "All JGSHUDType cases show and hide";
+"case.UI-03.purpose" = "Show HUDs with spinningCircle, indicator and customView in turn, then dismiss all with hideAllLoading.";
+"case.UI-03.expected" = "All three types display and are removed cleanly without crash or residue.";
+"case.UI-03.pass" = "Passed: all %1$d types shown and hidden";
+"case.UI-03.fail" = "Failed items: %1$@";
+
+/* UI-04 */
+"case.UI-04.title" = "Toast auto-dismiss (1s)";
+"case.UI-04.purpose" = "Set duration to 1s, show a text Toast, and observe appearance and auto-dismiss timing.";
+"case.UI-04.expected" = "Toast appears within 300ms and is auto-removed within 1.5s.";
+"case.UI-04.pass" = "Passed: Toast auto-dismissed in %1$dms";
+"case.UI-04.fail" = "Failed: %1$@";
+
+/* UI-05 (manual) */
+"case.UI-05.title" = "Loading: custom container and auto-hide";
+"case.UI-05.purpose" = "On U01, pick a type and message, show Loading in the key window and the embedded container, and observe 2s auto-hide vs 3s hold.";
+"case.UI-05.expected" = "HUD is centered in the chosen target; the 2s option auto-hides and the 3s option hides on time; status rows and log update accordingly.";
+
+/* UI-06 (manual) */
+"case.UI-06.title" = "Alert scenarios and callbacks";
+"case.UI-06.purpose" = "Tap the alert, confirm, destructive, input and ActionSheet buttons in turn, including submitting empty input.";
+"case.UI-06.expected" = "Every alert presents correctly (ActionSheet is anchored on iPad without crashing); callbacks log HH:mm:ss plus button title, including empty input.";
+
+/* UI-07 */
+"case.UI-07.title" = "String operations match expectations";
+"case.UI-07.purpose" = "Verify substring, contains, prefix/suffix, replace and trim on fixed samples, covering empty, short and emoji inputs.";
+"case.UI-07.expected" = "Hello, JGSourceBase! substring 1..<5 is ello, contains JGS, prefix/suffix/replace/trim are correct; edge inputs do not crash.";
+"case.UI-07.pass" = "Passed: substring \"%1$@\", trimmed \"%2$@\"";
+"case.UI-07.fail" = "Failed items: %1$@";
+
+/* UI-08 */
+"case.UI-08.title" = "URL parsing, query params and appending";
+"case.UI-08.purpose" = "Verify scheme/host/path/query parsing, query item lookup, Chinese parameter appending and invalid URL handling.";
+"case.UI-08.expected" = "Standard URL fields are correct; queryParams contains name=jgs and lang=zh-CN; appended URL encodes values via jg_URLEncode; invalid URLs return nil without crashing.";
+"case.UI-08.pass" = "Passed: scheme=%1$@, host=%2$@, path=%3$@";
+"case.UI-08.fail" = "Failed items: %1$@";
+
+/* UI-09 */
+"case.UI-09.title" = "Hex color construction and invalid input";
+"case.UI-09.purpose" = "Verify RGB components of #4F46E5, alpha of 8-digit hex, and handling of various malformed hex inputs.";
+"case.UI-09.expected" = "#4F46E5 → RGB 79/70/229 (±1), #4F46E580 alpha ≈ 128/255; invalid hex returns nil without crashing.";
+"case.UI-09.pass" = "Passed: #4F46E5 → RGB %1$d/%2$d/%3$d";
+"case.UI-09.fail" = "Failed items: %1$@";
+
+/* UI-10 */
+"case.UI-10.title" = "Image scaling, clipping and encoding";
+"case.UI-10.purpose" = "Scale the sample image to 120×120, apply rounded and circle clips, and compare JPEG/PNG byte sizes.";
+"case.UI-10.expected" = "Scaled size is exactly 120×120; rounded and circle clips are non-nil with unchanged size; JPEG and PNG encodings are non-empty.";
+"case.UI-10.pass" = "Passed: JPEG %1$d bytes, PNG %2$d bytes";
+"case.UI-10.fail" = "Failed items: %1$@";
+
+/* ===== U01 HUD Lab ===== */
+
+"u01.section.loading" = "Loading HUD";
+"u01.note.loading" = "Show Loading in the key window or a custom view via JGSLoadingHUD class methods; an empty message shows only the indicator.";
+"u01.label.type" = "HUD type";
+"u01.type.spinningCircle" = "Spinning circle";
+"u01.type.indicator" = "Indicator";
+"u01.type.customView" = "Custom view";
+"u01.label.message" = "Message (optional)";
+"u01.placeholder.message" = "Enter a Loading message (empty shows indicator only)";
+"u01.label.container" = "Custom container";
+"u01.label.demoContainer" = "Demo container (HUD appears here when Custom container is on)";
+"u01.target.window" = "Key window";
+"u01.target.container" = "Demo container";
+"u01.button.showLoading" = "Show (auto-hide 2s)";
+"u01.button.showHold" = "Show & hold 3s";
+"u01.button.hideCurrent" = "Hide current";
+"u01.button.hideAll" = "Hide all";
+"u01.label.timingHint" = "\"Show\" calls showLoadingHUD:message: and hideLoading after 2s; \"Hold 3s\" auto-hides after 3s.";
+"u01.label.status" = "Live status";
+"u01.status.key.state" = "Visible";
+"u01.status.showing" = "Showing";
+"u01.status.hidden" = "Hidden";
+"u01.status.key.count" = "Show count";
+"u01.status.key.last" = "Last action";
+"u01.log.loading.show" = "%1$@ · Show Loading: %2$@ → %3$@ (#%4$d)";
+"u01.log.loading.autoHide" = "%1$@ · Auto hidden after %2$ds";
+"u01.log.loading.hideCurrent" = "%1$@ · hideLoading dismissed current HUD";
+"u01.log.loading.hideAll" = "%1$@ · hideAllLoading dismissed all HUDs";
+
+"u01.section.toast" = "Toast";
+"u01.note.toast" = "JGSToast supports center/bottom positioning and icon styles; duration is temporarily set via JGSToastStyle.shared().duration.";
+"u01.label.toastMessage" = "Toast message";
+"u01.placeholder.toast" = "Enter a Toast message";
+"u01.toast.defaultMessage" = "Done";
+"u01.error.toastEmpty" = "Enter a Toast message first";
+"u01.label.toastStyle" = "Style (icon)";
+"u01.style.info" = "Info";
+"u01.style.success" = "Success";
+"u01.style.failure" = "Failure";
+"u01.label.toastPosition" = "Position";
+"u01.position.center" = "Center";
+"u01.position.bottom" = "Bottom";
+"u01.label.toastDuration" = "Duration";
+"u01.duration.1s" = "1s";
+"u01.duration.2s" = "2s";
+"u01.duration.3s" = "3s";
+"u01.button.showToast" = "Show Toast";
+"u01.button.toastBurst" = "Burst ×3";
+"u01.log.toast.show" = "%1$@ · Show Toast \"%2$@\" (%3$@ · %4$@ · %5$ds · %6$@)";
+"u01.log.toast.burst" = "%1$@ · Toast burst #%2$d \"%3$@\" (%4$@ · %5$@ · %6$ds)";
+
+"u01.section.log" = "Event log";
+"u01.button.clearLog" = "Clear log";
+"u01.log.empty" = "No events yet. Tap a button above to start.";
+"u01.footer" = "Note: Toast styles are emulated with icon + message since the library has no style enum; all HUDs are hidden when leaving or deallocating the page.";
+
+/* ===== U02 Alert Lab ===== */
+
+"u02.section.demo" = "Alert demos";
+"u02.note.demo" = "Basic alerts, confirm dialogs and ActionSheets use the UIAlertController(JGSBase) wrapper; the text-field alert uses a plain system UIAlertController.";
+"u02.button.showAlert" = "Basic alert";
+"u02.button.showConfirm" = "Cancel / Confirm";
+"u02.button.showDestructive" = "Destructive confirm";
+"u02.button.showInput" = "Text-field alert";
+"u02.button.showActionSheet" = "ActionSheet";
+"u02.button.hideAll" = "Hide all alerts";
+"u02.alert.basic.title" = "Notice";
+"u02.alert.basic.message" = "This is a basic alert presented by the UIAlertController(JGSBase) wrapper.";
+"u02.action.ok" = "OK";
+"u02.alert.confirm.title" = "Confirm";
+"u02.alert.confirm.message" = "Choose Cancel or Confirm; the callback logs the tapped button.";
+"u02.action.cancel" = "Cancel";
+"u02.action.confirm" = "Confirm";
+"u02.alert.destructive.title" = "Delete Item";
+"u02.alert.destructive.message" = "This action cannot be undone. Continue?";
+"u02.action.delete" = "Delete";
+"u02.alert.input.title" = "Enter Text";
+"u02.alert.input.message" = "Type some text and submit; empty input is logged as well.";
+"u02.alert.input.placeholder" = "Type here";
+"u02.action.submit" = "Submit";
+"u02.log.inputEmpty" = "empty input";
+"u02.log.inputAction" = "%1$@: %2$@";
+"u02.alert.sheet.title" = "Actions";
+"u02.alert.sheet.message" = "Pick an option from the action sheet.";
+"u02.action.optionA" = "Option A";
+"u02.action.optionB" = "Option B";
+"u02.action.hideAllDone" = "All alerts hidden";
+"u02.log.buttonIndex" = "Button #%1$d";
+"u02.section.log" = "Callback log";
+"u02.note.log" = "Each callback is recorded with HH:mm:ss, scenario and button title, keeping the latest 12 entries.";
+"u02.button.clearLog" = "Clear log";
+"u02.log.empty" = "No callbacks yet. Tap a button above to try the alerts.";
+"u02.log.entry" = "%1$@ [%2$@] %3$@";
+"u02.log.title.alert" = "Basic alert";
+"u02.log.title.confirm" = "Confirm";
+"u02.log.title.destructive" = "Destructive";
+"u02.log.title.input" = "Text input";
+"u02.log.title.actionsheet" = "ActionSheet";
+"u02.log.title.hideAll" = "Hide all";
+"u02.footer" = "Note: wrapper alerts are shown in a dedicated window; on iPad the ActionSheet popover anchor is configured by the library. Text-field alerts are not supported by the wrapper and fall back to the system API.";
+
+/* ===== U03 String & URL Lab ===== */
+
+"u03.section.string" = "String operations";
+"u03.note.string" = "The library does not provide trim, contains, prefix/suffix or replace APIs, so Foundation methods are used; substring counts Characters and clamps out-of-range bounds.";
+"u03.label.input" = "Input text";
+"u03.placeholder.input" = "Enter text to process";
+"u03.label.keyword" = "Keyword";
+"u03.placeholder.keyword" = "Used for contains / prefix / suffix / replace";
+"u03.default.keyword" = "JGSourceBase";
+"u03.label.replacement" = "Replacement";
+"u03.placeholder.replacement" = "Text to replace with";
+"u03.default.replacement" = "JGS";
+"u03.preset.english" = "English preset";
+"u03.preset.chinese" = "Chinese + Emoji";
+"u03.preset.whitespace" = "Whitespace preset";
+"u03.button.substringRange" = "Substring 1..<5";
+"u03.button.substringPrefix" = "Prefix 4";
+"u03.button.substringSuffix" = "Suffix 4";
+"u03.button.contains" = "Contains";
+"u03.button.hasPrefix" = "Has prefix";
+"u03.button.hasSuffix" = "Has suffix";
+"u03.button.replace" = "Replace";
+"u03.button.trim" = "Trim";
+"u03.error.keywordEmpty" = "Enter a keyword before replacing";
+"u03.label.result" = "Result";
+"u03.row.operation" = "Operation";
+"u03.row.result" = "Result";
+"u03.row.resultType" = "Result type";
+"u03.value.emptyString" = "(empty string)";
+"u03.toast.copied" = "Result copied";
+
+"u03.section.url" = "URL parsing & encoding";
+"u03.note.url" = "Based on NSString(JGSURL) and NSURL(JGSBase): jg_URLString normalizes URLs, jg_URLEncode encodes values, queryParams reads query pairs. Empty or invalid URLs show an inline hint.";
+"u03.label.url" = "URL input";
+"u03.placeholder.url" = "Enter or paste a URL";
+"u03.preset.urlStandard" = "Standard preset";
+"u03.preset.urlChinese" = "Chinese params";
+"u03.preset.urlInvalid" = "Invalid URL";
+"u03.button.parseURL" = "Parse URL";
+"u03.button.appendQuery" = "Append params";
+"u03.row.scheme" = "scheme";
+"u03.row.host" = "host";
+"u03.row.path" = "path";
+"u03.row.query" = "query";
+"u03.row.queryParams" = "queryParams";
+"u03.row.urlEncode" = "jg_URLEncode";
+"u03.row.urlDecode" = "URL decode";
+"u03.row.urlSanitized" = "Normalized URL";
+"u03.row.urlAppended" = "Appended URL";
+"u03.error.urlEmpty" = "Enter a URL";
+"u03.error.urlInvalid" = "Cannot parse as a valid URL. Check the input.";
+"u03.info.urlTruncated" = "Input exceeds 2048 characters and was truncated before parsing";
+"u03.info.urlIncomplete" = "URL lacks a scheme or host; some fields are empty";
+"u03.info.appended" = "Appended from=jgs and keyword=中文 空格 (values encoded via jg_URLEncode)";
+"u03.toast.copiedURL" = "Appended URL copied";
+"u03.footer" = "Note: query pairs come from NSURL's jg_queryParams / jg_queryItems; empty results show a dash.";
+
+/* ===== U04 Color & Image Lab ===== */
+
+"u04.section.color" = "Color";
+"u04.note.color" = "Supports 6-digit hex and 8-digit hex with alpha; the library's JGSColorHexStringA parses translucent hex, while other reads/writes use UIKit component APIs.";
+"u04.label.hex" = "Hex value";
+"u04.placeholder.hex" = "#RRGGBB or #RRGGBBAA";
+"u04.label.alpha" = "Alpha";
+"u04.swatch.label" = "Color preview";
+"u04.swatch.invalid" = "Invalid color";
+"u04.error.hexEmpty" = "Enter a hex color value";
+"u04.error.hexInvalid" = "Invalid hex format; use 6 or 8 hex digits (with optional # or 0x prefix)";
+"u04.row.rgb" = "RGB";
+"u04.row.hsb" = "HSB";
+"u04.row.alpha" = "Alpha";
+"u04.row.hex" = "Hex string";
+"u04.value.rgb.format" = "R %1$d · G %2$d · B %3$d";
+"u04.value.hsb.format" = "H %1$.1f° · S %2$.1f%% · B %3$.1f%%";
+"u04.value.bytes.format" = "%1$@ (%2$d bytes)";
+"u04.toast.copied" = "Hex copied";
+
+"u04.section.image" = "Image";
+"u04.note.image" = "The sample uses the LaunchGradient asset or a generated brand gradient; rounded/circle clipping and JPEG/PNG encoding are not provided by the library and are implemented with UIKit.";
+"u04.image.title.source" = "Source";
+"u04.image.title.scaled" = "Scaled 120×120";
+"u04.image.title.rounded" = "Rounded";
+"u04.image.title.circle" = "Circle";
+"u04.image.size.format" = "%1$@ × %2$@";
+"u04.row.sourceInfo" = "Source info";
+"u04.value.sourceInfo.format" = "@%1$@x · %2$@×%3$@ px";
+"u04.row.jpegSize" = "JPEG size (0.8)";
+"u04.row.pngSize" = "PNG size";
+"u04.row.compressSize" = "Library compress (20KB target)";
+"u04.footer" = "Note: colors are read via getRed/getGreen/getBlue/getAlpha into sRGB components; invalid hex never crashes — the swatch clears and an inline error appears.";

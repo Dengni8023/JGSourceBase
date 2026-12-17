@@ -1,0 +1,28 @@
+source 'https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
+
+platform :ios, '15.0'
+
+install! 'cocoapods', :deterministic_uuids => false
+
+use_frameworks!
+
+workspace "JGSBaseLab"
+
+target "JGSBaseLab" do
+  # 本地引入 JGSourceBase（仓库根目录）
+  pod 'JGSourceBase', :path => '../'
+
+  # 按需引入方式（M2 需要时可切换为显式子模块）
+  # pod 'JGSourceBase', :path => '../', :subspecs => [
+  #   'Base', 'Category', 'DataStorage', 'Device', 'Encryption',
+  #   'HUD', 'IntegrityCheck', 'JSON', 'Reachability', 'SecurityKeyboard'
+  # ]
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+end

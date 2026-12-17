@@ -1,0 +1,107 @@
+import UIKit
+
+/// App-level settings persisted in UserDefaults (PRD §5.5 V04, §8.3).
+final class LabSettings {
+    static let shared = LabSettings(defaults: makeDefaults())
+
+    private static func makeDefaults() -> UserDefaults {
+        #if DEBUG
+        // UI tests launch with `-JGSBaseLabResetState`. Use a dedicated suite that is cleared on
+        // every launch so repeated test runs are deterministic and never depend on the timing of
+        // `removePersistentDomain` across app launches.
+        if CommandLine.arguments.contains("-JGSBaseLabResetState") {
+            let suiteName = "jgs.lab.ephemeral"
+            let defaults = UserDefaults(suiteName: suiteName) ?? .standard
+            defaults.removePersistentDomain(forName: suiteName)
+            return defaults
+        }
+        #endif
+        return .standard
+    }
+
+    enum Appearance: String, CaseIterable {
+        case system
+        case light
+        case dark
+
+        var interfaceStyle: UIUserInterfaceStyle {
+            switch self {
+            case .system: return .unspecified
+            case .light: return .light
+            case .dark: return .dark
+            }
+        }
+    }
+
+    private enum Keys {
+        static let prefix = "jgs.lab.settings."
+        static let appearance = prefix + "appearance"
+        static let selectedTabIndex = prefix + "selectedTabIndex"
+        static let autoObservePosture = prefix + "autoObservePosture"
+        static let includeManualHint = prefix + "includeManualHint"
+        static let lastPagePrefix = "jgs.lab.state.lastPage."
+    }
+
+    private let defaults: UserDefaults
+
+    private init(defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    var appearance: Appearance {
+        get {
+            guard let raw = defaults.string(forKey: Keys.appearance),
+                  let value = Appearance(rawValue: raw) else { return .system }
+            return value
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Keys.appearance)
+            applyAppearanceToAllWindows()
+        }
+    }
+
+    var selectedTabIndex: Int {
+        get { min(max(defaults.integer(forKey: Keys.selectedTabIndex), 0), 4) }
+        set { defaults.set(min(max(newValue, 0), 4), forKey: Keys.selectedTabIndex) }
+    }
+
+    var autoObservePosture: Bool {
+        get {
+            if defaults.object(forKey: Keys.autoObservePosture) == nil { return true }
+            return defaults.bool(forKey: Keys.autoObservePosture)
+        }
+        set { defaults.set(newValue, forKey: Keys.autoObservePosture) }
+    }
+
+    /// "验证时包含手动用例提示" (PRD V04, default ON).
+    /// When ON, "一键运行全部" records manual cases as `pendingManual` and V01 hints about them;
+    /// when OFF, manual cases are recorded as `skipped` during a full run.
+    var includeManualHint: Bool {
+        get {
+            if defaults.object(forKey: Keys.includeManualHint) == nil { return true }
+            return defaults.bool(forKey: Keys.includeManualHint)
+        }
+        set { defaults.set(newValue, forKey: Keys.includeManualHint) }
+    }
+
+    func lastSelectedPageID(forTabID tabID: String) -> String? {
+        defaults.string(forKey: Keys.lastPagePrefix + tabID)
+    }
+
+    func setLastSelectedPageID(_ pageID: String?, forTabID tabID: String) {
+        let key = Keys.lastPagePrefix + tabID
+        if let pageID {
+            defaults.set(pageID, forKey: key)
+        } else {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    func applyAppearanceToAllWindows() {
+        let style = appearance.interfaceStyle
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .forEach { $0.overrideUserInterfaceStyle = style }
+    }
+}

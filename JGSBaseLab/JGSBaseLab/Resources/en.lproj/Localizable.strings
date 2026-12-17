@@ -1,0 +1,176 @@
+/* JGSBase Lab - English (en) */
+
+/* Tabs */
+"tab.device" = "Device";
+"tab.interface" = "Interface";
+"tab.security" = "Security";
+"tab.foundation" = "Foundation";
+"tab.lab" = "Lab";
+
+/* Groups */
+"group.device.info" = "Device Info";
+"group.device.posture" = "Posture & Window";
+"group.device.environment" = "Environment & Network";
+"group.interface.feedback" = "Interaction";
+"group.interface.presentation" = "Presentation";
+"group.security.crypto" = "Crypto & Digest";
+"group.security.keyboard" = "Keyboard & Integrity";
+"group.foundation.storage" = "Local Storage";
+"group.foundation.tools" = "Conversion & Tools";
+"group.lab.verification" = "Verification";
+"group.lab.app" = "App";
+
+/* Pages - Device */
+"page.D01.title" = "Device Overview";
+"page.D01.subtitle" = "App, device, screen and runtime information";
+"page.D02.title" = "Model Identification";
+"page.D02.subtitle" = "Mapping machine identifier to marketing name";
+"page.D03.title" = "Posture & Folding";
+"page.D03.subtitle" = "Foldable posture, hinge data and change observation";
+"page.D04.title" = "Window & Safe Area";
+"page.D04.subtitle" = "Window geometry and safe area across form factors";
+"page.D05.title" = "Environment Check";
+"page.D05.subtitle" = "Jailbreak, re-sign and runtime self-check";
+"page.D06.title" = "Network & Reachability";
+"page.D06.subtitle" = "Network status and multi-observer demo";
+
+/* Pages - Interface */
+"page.U01.title" = "HUD Lab";
+"page.U01.subtitle" = "Loading and Toast presentation";
+"page.U02.title" = "Alert Lab";
+"page.U02.subtitle" = "UIAlertController wrapper";
+"page.U03.title" = "String & URL";
+"page.U03.subtitle" = "String trimming, validation and URL parsing";
+"page.U04.title" = "Color & Image";
+"page.U04.subtitle" = "Color construction and image extensions";
+
+/* Pages - Security */
+"page.S01.title" = "AES Encryption";
+"page.S01.subtitle" = "AES-128/256 for strings, data and files";
+"page.S02.title" = "RSA & Signature";
+"page.S02.subtitle" = "RSA encryption, signing and verification";
+"page.S03.title" = "Hash & Base64";
+"page.S03.subtitle" = "SHA-256 digest and Base64 codec";
+"page.S04.title" = "Security Keyboard";
+"page.S04.subtitle" = "Custom security keyboard and input protection";
+"page.S05.title" = "Integrity Check";
+"page.S05.subtitle" = "Bundle resource hash verification";
+
+/* Pages - Foundation */
+"page.B01.title" = "Keychain";
+"page.B01.subtitle" = "Keychain save, read and delete";
+"page.B02.title" = "UserDefaults";
+"page.B02.subtitle" = "Unified preferences entry";
+"page.B03.title" = "JSON Conversion";
+"page.B03.subtitle" = "JSON and model conversion";
+"page.B04.title" = "Collections & Data";
+"page.B04.subtitle" = "Foundation collection and data extensions";
+"page.B05.title" = "Logger & Files";
+"page.B05.subtitle" = "Logger configuration and file utilities";
+
+/* Pages - Lab */
+"page.V01.title" = "Verification Center";
+"page.V01.subtitle" = "Case overview, one-tap run and groups";
+"page.V02.title" = "Case Detail";
+"page.V02.subtitle" = "Single case steps, execution and result";
+"page.V03.title" = "Report & Export";
+"page.V03.subtitle" = "Report details and JSON/Markdown export";
+"page.V04.title" = "Settings";
+"page.V04.subtitle" = "Appearance, logging and data management";
+"page.V05.title" = "About";
+"page.V05.subtitle" = "Version, open-source license and privacy";
+
+/* Placeholder page */
+"placeholder.stage.badge" = "M2 in progress";
+"placeholder.stage.title" = "Feature page coming soon";
+"placeholder.stage.body" = "This build is the M0/M1 navigation and adaptation skeleton. The five bottom tabs, single-column push, 50/50 split, full-width navigation bar, persistent bottom tab bar and state restoration are ready. Page features will be implemented page by page in M2 according to the PRD.";
+"placeholder.metadata.title" = "Page Info";
+"placeholder.meta.pageId" = "Page ID";
+"placeholder.meta.module" = "Module";
+"placeholder.meta.layout" = "Layout";
+"placeholder.meta.layout.value" = "Single column push · 50/50 split";
+"placeholder.meta.cases" = "Verification Cases";
+"placeholder.cases.none" = "Arrives in M3";
+"placeholder.cases.range" = "%1$@ ~ %2$@ (%3$d cases)";
+"placeholder.footer" = "JGSourceBase feature validation companion";
+
+/* Common */
+"common.yes" = "Yes";
+"common.no" = "No";
+"common.listSeparator" = ", ";
+"common.unavailable.ip" = "Not available";
+"component.copy.value" = "Copy %1$@";
+
+/* D01 Device Overview */
+"d01.hero.meta" = "System %1$@ · Posture %2$@";
+"d01.hero.updated" = "Updated %@";
+"d01.badge.normal" = "Standard";
+"d01.badge.simulator" = "Simulator";
+"d01.badge.realDevice" = "Device";
+"d01.badge.folded" = "Folded";
+"d01.badge.expanded" = "Expanded";
+"d01.badge.foldable" = "Foldable";
+"d01.section.app" = "Application";
+"d01.section.device" = "Device";
+"d01.section.screen" = "Screen & Safe Area";
+"d01.section.runtime" = "Runtime Environment";
+"d01.orientation.unknown" = "Unknown";
+"d01.orientation.portrait" = "Portrait";
+"d01.orientation.portraitUpsideDown" = "Portrait Upside Down";
+"d01.orientation.landscapeLeft" = "Landscape Left";
+"d01.orientation.landscapeRight" = "Landscape Right";
+"d01.orientation.value" = "%1$@ (%2$@)";
+"d01.safeArea.value" = "Top %1$@ · Left %2$@ · Bottom %3$@ · Right %4$@";
+"d01.action.refresh" = "Refresh";
+"d01.action.copyAll" = "Copy All";
+"d01.toast.refreshed" = "Device info refreshed";
+"d01.toast.copiedAll" = "All info copied";
+"d01.toast.copiedField" = "Copied %1$@";
+"d01.footer" = "Sourced from public JGSourceBase APIs. Read and displayed locally only.";
+
+/* Verification */
+"verification.section.title" = "Linked Verification";
+"verification.run.page" = "Run Page Cases";
+"verification.running" = "Running…";
+"verification.empty" = "No verification cases linked to this page yet";
+"verification.unregistered" = "Case is not registered";
+"verification.noRunner" = "Case has no runner";
+"verification.skipped.uiTest" = "Run in UI automation tests";
+"verification.pendingManual" = "Pending manual confirmation";
+"verification.summary.notRun" = "Not run yet";
+"verification.summary.passedCount" = "Latest: %1$d/%2$d passed";
+"verification.status.notRun" = "Not run";
+"verification.status.running" = "Running";
+"verification.status.passed" = "Passed";
+"verification.status.failed" = "Failed";
+"verification.status.skipped" = "Skipped";
+"verification.status.pendingManual" = "Pending";
+
+/* Cases - Device */
+"case.DEV-01.title" = "Device identifier complete";
+"case.DEV-01.purpose" = "Checks machine identifier and machine info are non-empty and well formed";
+"case.DEV-01.expected" = "deviceMachineIdentifier and deviceMachine are valid";
+"case.DEV-01.pass" = "Device identifier and machine info complete: %1$@ (%2$@)";
+"case.DEV-01.fail" = "Invalid device identifier: identifier=%@, deviceMachine=%@";
+"case.DEV-02.title" = "Marketing model name resolved";
+"case.DEV-02.purpose" = "Checks deviceModel maps to a marketing name";
+"case.DEV-02.expected" = "deviceModel is non-empty and not Unknown/iPhone/iPad";
+"case.DEV-02.pass" = "Resolved marketing name: %@";
+"case.DEV-02.fail" = "Model is invalid or a placeholder: %@";
+"case.DEV-03.title" = "Identifier source";
+"case.DEV-03.purpose" = "Checks where the identifier comes from per environment";
+"case.DEV-03.expected" = "Simulator equals SIMULATOR_MODEL_IDENTIFIER; device equals deviceMachine";
+"case.DEV-03.pass.simulator" = "Simulator identifier matches SIMULATOR_MODEL_IDENTIFIER: %@";
+"case.DEV-03.pass.device" = "Device identifier matches deviceMachine: %@";
+"case.DEV-03.fail.simulator" = "Simulator identifier=%@, SIMULATOR_MODEL_IDENTIFIER=%@";
+"case.DEV-03.fail.device" = "Device identifier=%@, deviceMachine=%@";
+"case.DEV-04.title" = "App info fields complete";
+"case.DEV-04.purpose" = "Checks required app info fields are complete";
+"case.DEV-04.expected" = "bundleId matches main bundle; version, build and system UA are non-empty";
+"case.DEV-04.pass" = "App info complete: %1$@ (%2$@ / %3$@)";
+"case.DEV-04.fail" = "App info incomplete or bundle ID mismatch; issues: %@";
+"case.DEV-05.title" = "Window & screen geometry";
+"case.DEV-05.purpose" = "Checks window size matches key window geometry";
+"case.DEV-05.expected" = "JGSWindowSize > 0 and equals JGSKeyWindow().bounds.size";
+"case.DEV-05.pass" = "Window size valid and matches KeyWindow: %@";
+"case.DEV-05.fail" = "Invalid window or KeyWindow geometry: JGSWindowSize=%@, JGSKeyWindow=%@";

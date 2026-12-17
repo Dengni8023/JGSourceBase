@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="26500" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="JGS-Launch-VC">
+    <device id="retina6_12" orientation="portrait" appearance="dark"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="26500"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--JGSBase Lab Launch Screen-->
+        <scene sceneID="JGS-Launch-Scene">
+            <objects>
+                <viewController id="JGS-Launch-VC" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="JGS-Launch-Root">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="LaunchGradient" translatesAutoresizingMaskIntoConstraints="NO" id="JGS-Launch-BG">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                            </imageView>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchLogo" translatesAutoresizingMaskIntoConstraints="NO" id="JGS-Launch-Logo">
+                                <rect key="frame" x="132.5" y="362" width="128" height="128"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="128" id="JGS-Launch-Logo-W"/>
+                                    <constraint firstAttribute="height" constant="128" id="JGS-Launch-Logo-H"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="JGS-Launch-Safe"/>
+                        <color key="backgroundColor" red="0.043137254901960784" green="0.047058823529411764" blue="0.16470588235294117" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="JGS-Launch-BG" firstAttribute="leading" secondItem="JGS-Launch-Root" secondAttribute="leading" id="JGS-Launch-BG-L"/>
+                            <constraint firstItem="JGS-Launch-BG" firstAttribute="top" secondItem="JGS-Launch-Root" secondAttribute="top" id="JGS-Launch-BG-T"/>
+                            <constraint firstItem="JGS-Launch-BG" firstAttribute="trailing" secondItem="JGS-Launch-Root" secondAttribute="trailing" id="JGS-Launch-BG-R"/>
+                            <constraint firstItem="JGS-Launch-BG" firstAttribute="bottom" secondItem="JGS-Launch-Root" secondAttribute="bottom" id="JGS-Launch-BG-B"/>
+                            <constraint firstItem="JGS-Launch-Logo" firstAttribute="centerX" secondItem="JGS-Launch-Root" secondAttribute="centerX" id="JGS-Launch-Logo-CX"/>
+                            <constraint firstItem="JGS-Launch-Logo" firstAttribute="centerY" secondItem="JGS-Launch-Root" secondAttribute="centerY" constant="-12" id="JGS-Launch-Logo-CY"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="JGS-Launch-Responder" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="LaunchGradient" width="585" height="1266"/>
+        <image name="LaunchLogo" width="128" height="128"/>
+    </resources>
+</document>

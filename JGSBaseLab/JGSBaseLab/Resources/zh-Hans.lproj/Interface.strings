@@ -1,0 +1,262 @@
+/* JGSBase Lab - Interface tab (U01–U04) & UI-01~UI-10 cases — Simplified Chinese (zh-Hans) */
+
+/* ===== Verification Cases: UI-01 ~ UI-10 ===== */
+
+/* UI-01 */
+"case.UI-01.title" = "Loading HUD 在 300ms 内显示";
+"case.UI-01.purpose" = "调用 JGSLoadingHUD.showLoadingHUD 后，在 300ms 内于主窗口检测到 HUD 视图。";
+"case.UI-01.expected" = "主窗口出现 HUD 且耗时不超过 300ms；结束后不残留 HUD。";
+"case.UI-01.pass" = "通过：HUD 在 %1$dms 内显示";
+"case.UI-01.fail" = "失败：%1$@";
+
+/* UI-02 */
+"case.UI-02.title" = "hideLoading 与 hideAllLoading 可在 500ms 内移除 HUD";
+"case.UI-02.purpose" = "分别以 hideLoading 与 hideAllLoading 关闭由类方法显示的 Loading HUD，测量消失耗时。";
+"case.UI-02.expected" = "两种隐藏方式均在 500ms 内将主窗口 HUD 清零。";
+"case.UI-02.pass" = "通过：hideLoading %1$dms，hideAllLoading %2$dms";
+"case.UI-02.fail" = "失败：%1$@";
+
+/* UI-03 */
+"case.UI-03.title" = "JGSHUDType 全类型显示与隐藏";
+"case.UI-03.purpose" = "依次以 spinningCircle、indicator、customView 三种类型显示 HUD，再调用 hideAllLoading 统一隐藏。";
+"case.UI-03.expected" = "三种类型均能正常显示并被清除，无崩溃、无残留。";
+"case.UI-03.pass" = "通过：%1$d 种类型全部正常显示与隐藏";
+"case.UI-03.fail" = "失败项：%1$@";
+
+/* UI-04 */
+"case.UI-04.title" = "Toast 自动隐藏（1s）";
+"case.UI-04.purpose" = "设置时长 1s 后显示文字 Toast，观察其出现与自动消失耗时。";
+"case.UI-04.expected" = "Toast 在 300ms 内出现，并在 1.5s 内自动移除。";
+"case.UI-04.pass" = "通过：Toast 在 %1$dms 内自动隐藏";
+"case.UI-04.fail" = "失败：%1$@";
+
+/* UI-05 (manual) */
+"case.UI-05.title" = "Loading：指定容器与自动隐藏";
+"case.UI-05.purpose" = "在 U01 选择类型与消息，分别以窗口与内嵌容器为目标显示 Loading，观察 2s 自动隐藏与 3s 保持。";
+"case.UI-05.expected" = "HUD 在所选目标内居中显示；2s 方案自动隐藏，3s 方案到时隐藏；状态行与日志同步更新。";
+
+/* UI-06 (manual) */
+"case.UI-06.title" = "Alert 各场景弹窗与回调";
+"case.UI-06.purpose" = "依次点击提示、确认、危险操作、带输入框提示与 ActionSheet 按钮，并尝试提交空输入。";
+"case.UI-06.expected" = "各弹窗正常展示（iPad 上 ActionSheet 有锚点不崩溃）；回调按 HH:mm:ss 记录按钮文案，空输入也有记录。";
+
+/* UI-07 */
+"case.UI-07.title" = "字符串操作结果符合预期";
+"case.UI-07.purpose" = "使用固定样例验证截取、包含、前后缀、替换与去空白，并覆盖空串、短串与 emoji。";
+"case.UI-07.expected" = "Hello, JGSourceBase! 截取 1..<5 为 ello，包含 JGS，前后缀与替换、去空白结果正确；边界输入不崩溃。";
+"case.UI-07.pass" = "通过：截取 \"%1$@\"，去空白 \"%2$@\"";
+"case.UI-07.fail" = "失败项：%1$@";
+
+/* UI-08 */
+"case.UI-08.title" = "URL 解析、查询参数与拼接";
+"case.UI-08.purpose" = "验证 scheme/host/path/query 解析、query 键值读取、中文参数拼接及非法 URL 处理。";
+"case.UI-08.expected" = "标准 URL 各字段正确，queryParams 含 name=jgs 与 lang=zh-CN；拼接结果按 jg_URLEncode 编码；非法 URL 返回 nil 且不崩溃。";
+"case.UI-08.pass" = "通过：scheme=%1$@，host=%2$@，path=%3$@";
+"case.UI-08.fail" = "失败项：%1$@";
+
+/* UI-09 */
+"case.UI-09.title" = "Hex 颜色构造与非法输入";
+"case.UI-09.purpose" = "验证 #4F46E5 的 RGB 分量、8 位 Hex 的 Alpha 以及多种非法 Hex 的处理。";
+"case.UI-09.expected" = "#4F46E5 → RGB 79/70/229（±1），#4F46E580 的 Alpha≈128/255；非法 Hex 返回 nil 且不崩溃。";
+"case.UI-09.pass" = "通过：#4F46E5 → RGB %1$d/%2$d/%3$d";
+"case.UI-09.fail" = "失败项：%1$@";
+
+/* UI-10 */
+"case.UI-10.title" = "图片缩放、裁剪与编码";
+"case.UI-10.purpose" = "对示例图执行 120×120 缩放、圆角与圆形裁剪，并比较 JPEG/PNG 字节数。";
+"case.UI-10.expected" = "缩放后尺寸为 120×120；圆角与圆形裁剪非空且尺寸不变；JPEG 与 PNG 编码结果非空。";
+"case.UI-10.pass" = "通过：JPEG %1$d 字节，PNG %2$d 字节";
+"case.UI-10.fail" = "失败项：%1$@";
+
+/* ===== U01 HUD Lab ===== */
+
+"u01.section.loading" = "Loading HUD";
+"u01.note.loading" = "通过 JGSLoadingHUD 的类方法在窗口或指定视图中显示 Loading；Message 为空时仅显示指示器。";
+"u01.label.type" = "HUD 类型";
+"u01.type.spinningCircle" = "旋转圆圈";
+"u01.type.indicator" = "系统指示器";
+"u01.type.customView" = "自定义视图";
+"u01.label.message" = "消息（可选）";
+"u01.placeholder.message" = "输入 Loading 消息（留空则仅显示指示器）";
+"u01.label.container" = "指定容器";
+"u01.label.demoContainer" = "演示容器（开启“指定容器”后 HUD 将显示在此区域）";
+"u01.target.window" = "主窗口";
+"u01.target.container" = "演示容器";
+"u01.button.showLoading" = "显示（2s 自动隐藏）";
+"u01.button.showHold" = "显示并保持 3s";
+"u01.button.hideCurrent" = "隐藏当前";
+"u01.button.hideAll" = "隐藏全部";
+"u01.label.timingHint" = "“显示”按钮调用 showLoadingHUD:message: 并在 2 秒后执行 hideLoading；“保持 3s”按钮在 3 秒后自动隐藏。";
+"u01.label.status" = "实时状态";
+"u01.status.key.state" = "是否显示";
+"u01.status.showing" = "显示中";
+"u01.status.hidden" = "未显示";
+"u01.status.key.count" = "展示次数";
+"u01.status.key.last" = "最近动作";
+"u01.log.loading.show" = "%1$@ · 显示 Loading：%2$@ → %3$@（第 %4$d 次）";
+"u01.log.loading.autoHide" = "%1$@ · 自动隐藏（%2$d 秒到时）";
+"u01.log.loading.hideCurrent" = "%1$@ · hideLoading 隐藏当前 HUD";
+"u01.log.loading.hideAll" = "%1$@ · hideAllLoading 隐藏全部 HUD";
+
+"u01.section.toast" = "Toast";
+"u01.note.toast" = "JGSToast 支持居中/底部定位与图标样式；时长通过 JGSToastStyle.shared().duration 临时设置。";
+"u01.label.toastMessage" = "Toast 文案";
+"u01.placeholder.toast" = "输入 Toast 文案";
+"u01.toast.defaultMessage" = "操作成功";
+"u01.error.toastEmpty" = "请先输入 Toast 文案";
+"u01.label.toastStyle" = "样式（图标）";
+"u01.style.info" = "信息";
+"u01.style.success" = "成功";
+"u01.style.failure" = "失败";
+"u01.label.toastPosition" = "位置";
+"u01.position.center" = "居中";
+"u01.position.bottom" = "底部";
+"u01.label.toastDuration" = "时长";
+"u01.duration.1s" = "1 秒";
+"u01.duration.2s" = "2 秒";
+"u01.duration.3s" = "3 秒";
+"u01.button.showToast" = "显示 Toast";
+"u01.button.toastBurst" = "连续 3 次";
+"u01.log.toast.show" = "%1$@ · 显示 Toast「%2$@」（%3$@ · %4$@ · %5$d 秒 · %6$@）";
+"u01.log.toast.burst" = "%1$@ · 连续 Toast #%2$d「%3$@」（%4$@ · %5$@ · %6$d 秒）";
+
+"u01.section.log" = "事件日志";
+"u01.button.clearLog" = "清空日志";
+"u01.log.empty" = "暂无事件，点击上方按钮开始演示。";
+"u01.footer" = "说明：Toast 样式通过图标 + 文案模拟，库本身不提供样式枚举；离开页面或销毁时会自动隐藏全部 HUD。";
+
+/* ===== U02 Alert Lab ===== */
+
+"u02.section.demo" = "弹窗演示";
+"u02.note.demo" = "普通提示、确认框与 ActionSheet 使用 UIAlertController(JGSBase) 封装；带文本框的弹窗由系统 UIAlertController 实现。";
+"u02.button.showAlert" = "普通提示";
+"u02.button.showConfirm" = "取消 / 确认";
+"u02.button.showDestructive" = "危险操作确认";
+"u02.button.showInput" = "带文本框弹窗";
+"u02.button.showActionSheet" = "ActionSheet";
+"u02.button.hideAll" = "隐藏全部弹窗";
+"u02.alert.basic.title" = "提示";
+"u02.alert.basic.message" = "这是 UIAlertController(JGSBase) 封装的普通提示弹窗。";
+"u02.action.ok" = "好的";
+"u02.alert.confirm.title" = "确认操作";
+"u02.alert.confirm.message" = "请选择取消或确认，回调会记录被点击的按钮。";
+"u02.action.cancel" = "取消";
+"u02.action.confirm" = "确认";
+"u02.alert.destructive.title" = "删除项目";
+"u02.alert.destructive.message" = "删除后无法恢复，确定继续吗？";
+"u02.action.delete" = "删除";
+"u02.alert.input.title" = "输入内容";
+"u02.alert.input.message" = "输入一段文本后提交，空内容也会被记录。";
+"u02.alert.input.placeholder" = "请输入文本";
+"u02.action.submit" = "提交";
+"u02.log.inputEmpty" = "空输入";
+"u02.log.inputAction" = "%1$@：%2$@";
+"u02.alert.sheet.title" = "操作菜单";
+"u02.alert.sheet.message" = "从底部操作表中选择一项。";
+"u02.action.optionA" = "选项 A";
+"u02.action.optionB" = "选项 B";
+"u02.action.hideAllDone" = "已隐藏全部弹窗";
+"u02.log.buttonIndex" = "按钮 #%1$d";
+"u02.section.log" = "回调记录";
+"u02.note.log" = "每次回调按 HH:mm:ss、所属场景与按钮文案记录，最多保留 12 条。";
+"u02.button.clearLog" = "清空记录";
+"u02.log.empty" = "暂无回调记录，点击上方按钮体验弹窗。";
+"u02.log.entry" = "%1$@ [%2$@] %3$@";
+"u02.log.title.alert" = "普通提示";
+"u02.log.title.confirm" = "确认框";
+"u02.log.title.destructive" = "危险操作";
+"u02.log.title.input" = "文本框弹窗";
+"u02.log.title.actionsheet" = "ActionSheet";
+"u02.log.title.hideAll" = "隐藏全部";
+"u02.footer" = "说明：封装弹窗通过独立窗口展示；在 iPad 上 ActionSheet 的 popover 锚点由库自动配置。带文本框弹窗不受库封装支持，使用系统 API 降级实现。";
+
+/* ===== U03 String & URL Lab ===== */
+
+"u03.section.string" = "字符串操作";
+"u03.note.string" = "库未提供去空白、包含、前后缀与替换 API，这里使用 Foundation 标准方法；截取按字符计数并自动裁剪越界范围。";
+"u03.label.input" = "输入文本";
+"u03.placeholder.input" = "输入待处理字符串";
+"u03.label.keyword" = "关键词";
+"u03.placeholder.keyword" = "用于包含 / 前后缀 / 替换";
+"u03.default.keyword" = "JGSourceBase";
+"u03.label.replacement" = "替换为";
+"u03.placeholder.replacement" = "替换后的文本";
+"u03.default.replacement" = "JGS";
+"u03.preset.english" = "英文预设";
+"u03.preset.chinese" = "中文 + Emoji";
+"u03.preset.whitespace" = "含空白预设";
+"u03.button.substringRange" = "截取 1..<5";
+"u03.button.substringPrefix" = "前 4 个字符";
+"u03.button.substringSuffix" = "后 4 个字符";
+"u03.button.contains" = "包含关键词";
+"u03.button.hasPrefix" = "前缀匹配";
+"u03.button.hasSuffix" = "后缀匹配";
+"u03.button.replace" = "替换关键词";
+"u03.button.trim" = "去除首尾空白";
+"u03.error.keywordEmpty" = "请先输入关键词再执行替换";
+"u03.label.result" = "结果";
+"u03.row.operation" = "操作";
+"u03.row.result" = "结果";
+"u03.row.resultType" = "结果类型";
+"u03.value.emptyString" = "（空字符串）";
+"u03.toast.copied" = "已复制结果";
+
+"u03.section.url" = "URL 解析与编码";
+"u03.note.url" = "基于 NSString(JGSURL) 与 NSURL(JGSBase)：jg_URLString 规范化 URL，jg_URLEncode 编码，queryParams 读取查询键值。空串与非法 URL 会给出提示。";
+"u03.label.url" = "URL 输入";
+"u03.placeholder.url" = "输入或粘贴 URL";
+"u03.preset.urlStandard" = "标准预设";
+"u03.preset.urlChinese" = "中文参数";
+"u03.preset.urlInvalid" = "非法 URL";
+"u03.button.parseURL" = "解析 URL";
+"u03.button.appendQuery" = "拼接参数";
+"u03.row.scheme" = "scheme";
+"u03.row.host" = "host";
+"u03.row.path" = "path";
+"u03.row.query" = "query";
+"u03.row.queryParams" = "queryParams";
+"u03.row.urlEncode" = "jg_URLEncode";
+"u03.row.urlDecode" = "URL 解码";
+"u03.row.urlSanitized" = "规范化 URL";
+"u03.row.urlAppended" = "拼接参数结果";
+"u03.error.urlEmpty" = "请输入 URL";
+"u03.error.urlInvalid" = "无法解析为有效 URL，请检查输入";
+"u03.info.urlTruncated" = "输入超过 2048 个字符，已截断后解析";
+"u03.info.urlIncomplete" = "URL 缺少 scheme 或 host，部分字段为空";
+"u03.info.appended" = "已追加参数 from=jgs 与 keyword=中文 空格（值经 jg_URLEncode 编码）";
+"u03.toast.copiedURL" = "已复制拼接结果";
+"u03.footer" = "说明：查询键值来自 NSURL 的 jg_queryParams / jg_queryItems；结果为空时显示 “—”。";
+
+/* ===== U04 Color & Image Lab ===== */
+
+"u04.section.color" = "颜色";
+"u04.note.color" = "支持 6 位与 8 位带 Alpha 的 Hex；库的 JGSColorHexStringA 负责带透明度的解析，其余读写使用 UIKit 分量 API。";
+"u04.label.hex" = "Hex 值";
+"u04.placeholder.hex" = "#RRGGBB 或 #RRGGBBAA";
+"u04.label.alpha" = "Alpha";
+"u04.swatch.label" = "颜色预览";
+"u04.swatch.invalid" = "无效颜色";
+"u04.error.hexEmpty" = "请输入 Hex 颜色值";
+"u04.error.hexInvalid" = "Hex 格式无效，应为 6 或 8 位十六进制（可带 # 或 0x 前缀）";
+"u04.row.rgb" = "RGB";
+"u04.row.hsb" = "HSB";
+"u04.row.alpha" = "Alpha 值";
+"u04.row.hex" = "十六进制字符串";
+"u04.value.rgb.format" = "R %1$d · G %2$d · B %3$d";
+"u04.value.hsb.format" = "H %1$.1f° · S %2$.1f%% · B %3$.1f%%";
+"u04.value.bytes.format" = "%1$@（%2$d 字节）";
+"u04.toast.copied" = "已复制 Hex";
+
+"u04.section.image" = "图片";
+"u04.note.image" = "示例图优先使用 LaunchGradient 资源，缺失时由代码生成品牌渐变；圆角/圆形裁剪与 JPEG/PNG 编码库未提供，使用 UIKit 实现。";
+"u04.image.title.source" = "原图";
+"u04.image.title.scaled" = "缩放 120×120";
+"u04.image.title.rounded" = "圆角裁剪";
+"u04.image.title.circle" = "圆形裁剪";
+"u04.image.size.format" = "%1$@ × %2$@";
+"u04.row.sourceInfo" = "原图信息";
+"u04.value.sourceInfo.format" = "@%1$@x · %2$@×%3$@ px";
+"u04.row.jpegSize" = "JPEG 大小（0.8）";
+"u04.row.pngSize" = "PNG 大小";
+"u04.row.compressSize" = "库压缩（目标 20KB）";
+"u04.footer" = "说明：颜色读取使用 getRed/getGreen/getBlue/getAlpha 统一为 sRGB 分量；非法 Hex 不会触发崩溃，色块清空并显示内联错误。";

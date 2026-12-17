@@ -1,0 +1,176 @@
+/* JGSBase Lab - Simplified Chinese (zh-Hans) */
+
+/* Tabs */
+"tab.device" = "设备";
+"tab.interface" = "界面";
+"tab.security" = "安全";
+"tab.foundation" = "基础";
+"tab.lab" = "实验室";
+
+/* Groups */
+"group.device.info" = "设备信息";
+"group.device.posture" = "姿态与窗口";
+"group.device.environment" = "环境与网络";
+"group.interface.feedback" = "交互反馈";
+"group.interface.presentation" = "内容展示";
+"group.security.crypto" = "加解密与摘要";
+"group.security.keyboard" = "键盘与校验";
+"group.foundation.storage" = "本地存储";
+"group.foundation.tools" = "转换与工具";
+"group.lab.verification" = "验证";
+"group.lab.app" = "应用";
+
+/* Pages - Device */
+"page.D01.title" = "设备概览";
+"page.D01.subtitle" = "应用、设备、屏幕与运行时信息总览";
+"page.D02.title" = "机型识别";
+"page.D02.subtitle" = "机器标识到市场名称的映射";
+"page.D03.title" = "姿态与折叠";
+"page.D03.subtitle" = "折叠设备姿态、铰链数据与变化监听";
+"page.D04.title" = "窗口与安全区";
+"page.D04.subtitle" = "多形态下的窗口几何与安全区取值";
+"page.D05.title" = "环境检测";
+"page.D05.subtitle" = "越狱、重签名与运行环境自检";
+"page.D06.title" = "网络与可达性";
+"page.D06.subtitle" = "网络状态获取与多监听者演示";
+
+/* Pages - Interface */
+"page.U01.title" = "HUD 实验室";
+"page.U01.subtitle" = "Loading 与 Toast 显示能力";
+"page.U02.title" = "弹窗实验室";
+"page.U02.subtitle" = "UIAlertController 封装弹窗";
+"page.U03.title" = "字符串与 URL";
+"page.U03.subtitle" = "字符串截取校验与 URL 解析";
+"page.U04.title" = "颜色与图片";
+"page.U04.subtitle" = "颜色构造与图片扩展";
+
+/* Pages - Security */
+"page.S01.title" = "AES 加解密";
+"page.S01.subtitle" = "AES-128/256 字符串、数据与文件加解密";
+"page.S02.title" = "RSA 加解密与签名";
+"page.S02.subtitle" = "RSA 加解密、签名与验签";
+"page.S03.title" = "Hash 与 Base64";
+"page.S03.subtitle" = "SHA-256 摘要与 Base64 编解码";
+"page.S04.title" = "安全键盘";
+"page.S04.subtitle" = "自定义安全键盘与输入保护";
+"page.S05.title" = "完整性校验";
+"page.S05.subtitle" = "安装包资源 Hash 比对";
+
+/* Pages - Foundation */
+"page.B01.title" = "Keychain 存取";
+"page.B01.subtitle" = "钥匙串保存、读取与删除";
+"page.B02.title" = "UserDefaults";
+"page.B02.subtitle" = "偏好设置统一入口读写";
+"page.B03.title" = "JSON 转换";
+"page.B03.subtitle" = "JSON 与模型互转";
+"page.B04.title" = "集合与数据扩展";
+"page.B04.subtitle" = "系统集合与数据扩展方法";
+"page.B05.title" = "日志与文件";
+"page.B05.subtitle" = "日志配置与文件工具";
+
+/* Pages - Lab */
+"page.V01.title" = "验证中心";
+"page.V01.subtitle" = "用例总览、一键运行与分组";
+"page.V02.title" = "用例详情";
+"page.V02.subtitle" = "单条用例说明、执行与结果";
+"page.V03.title" = "报告详情与导出";
+"page.V03.subtitle" = "验证报告明细与 JSON/Markdown 导出";
+"page.V04.title" = "设置";
+"page.V04.subtitle" = "外观、日志配置与数据管理";
+"page.V05.title" = "关于";
+"page.V05.subtitle" = "版本、开源许可与隐私说明";
+
+/* Placeholder page */
+"placeholder.stage.badge" = "M2 建设中";
+"placeholder.stage.title" = "功能页面即将到来";
+"placeholder.stage.body" = "当前为 M0/M1 导航与适配骨架。底部 5 个 Tab、单栏 push 与 50/50 等分分屏、通栏导航栏、底部固定标签栏及状态保持均已就绪，页面功能将在 M2 阶段按需求文档逐页实现。";
+"placeholder.metadata.title" = "页面信息";
+"placeholder.meta.pageId" = "页面编号";
+"placeholder.meta.module" = "所属模块";
+"placeholder.meta.layout" = "布局策略";
+"placeholder.meta.layout.value" = "单栏 push · 50/50 等分分屏";
+"placeholder.meta.cases" = "关联验证用例";
+"placeholder.cases.none" = "M3 阶段接入";
+"placeholder.cases.range" = "%1$@ ~ %2$@（共 %3$d 条）";
+"placeholder.footer" = "JGSourceBase 功能验证与体验应用";
+
+/* Common */
+"common.yes" = "是";
+"common.no" = "否";
+"common.listSeparator" = "、";
+"common.unavailable.ip" = "未获取";
+"component.copy.value" = "复制 %1$@";
+
+/* D01 Device Overview */
+"d01.hero.meta" = "系统 %1$@ · 姿态 %2$@";
+"d01.hero.updated" = "更新于 %@";
+"d01.badge.normal" = "普通";
+"d01.badge.simulator" = "模拟器";
+"d01.badge.realDevice" = "真机";
+"d01.badge.folded" = "折叠";
+"d01.badge.expanded" = "展开";
+"d01.badge.foldable" = "折叠设备";
+"d01.section.app" = "应用信息";
+"d01.section.device" = "设备信息";
+"d01.section.screen" = "屏幕与安全区";
+"d01.section.runtime" = "运行时环境";
+"d01.orientation.unknown" = "未知";
+"d01.orientation.portrait" = "竖屏";
+"d01.orientation.portraitUpsideDown" = "竖屏（倒置）";
+"d01.orientation.landscapeLeft" = "横屏（左）";
+"d01.orientation.landscapeRight" = "横屏（右）";
+"d01.orientation.value" = "%1$@（%2$@）";
+"d01.safeArea.value" = "上 %1$@ · 左 %2$@ · 下 %3$@ · 右 %4$@";
+"d01.action.refresh" = "刷新";
+"d01.action.copyAll" = "复制全部";
+"d01.toast.refreshed" = "已刷新设备信息";
+"d01.toast.copiedAll" = "已复制全部信息";
+"d01.toast.copiedField" = "已复制 %1$@";
+"d01.footer" = "数据来自 JGSourceBase 公开接口，仅在本地读取与展示";
+
+/* Verification */
+"verification.section.title" = "关联验证";
+"verification.run.page" = "运行本页用例";
+"verification.running" = "运行中…";
+"verification.empty" = "本页暂未关联验证用例";
+"verification.unregistered" = "用例尚未注册";
+"verification.noRunner" = "用例未提供执行器";
+"verification.skipped.uiTest" = "需在 UI 自动化测试中执行";
+"verification.pendingManual" = "待人工确认";
+"verification.summary.notRun" = "尚未运行";
+"verification.summary.passedCount" = "最近结果：%1$d/%2$d 通过";
+"verification.status.notRun" = "未运行";
+"verification.status.running" = "运行中";
+"verification.status.passed" = "通过";
+"verification.status.failed" = "失败";
+"verification.status.skipped" = "跳过";
+"verification.status.pendingManual" = "待确认";
+
+/* Cases - Device */
+"case.DEV-01.title" = "设备标识完整";
+"case.DEV-01.purpose" = "校验机型标识与机器信息非空且格式有效";
+"case.DEV-01.expected" = "deviceMachineIdentifier 与 deviceMachine 均有效";
+"case.DEV-01.pass" = "设备标识与机器信息完整：%1$@（%2$@）";
+"case.DEV-01.fail" = "设备标识异常：identifier=%@，deviceMachine=%@";
+"case.DEV-02.title" = "机型市场名识别";
+"case.DEV-02.purpose" = "校验设备型号可映射为市场名称";
+"case.DEV-02.expected" = "deviceModel 非空且非 Unknown/iPhone/iPad 等占位值";
+"case.DEV-02.pass" = "已识别机型市场名：%@";
+"case.DEV-02.fail" = "设备型号无效或为占位值：%@";
+"case.DEV-03.title" = "模拟器标识来源";
+"case.DEV-03.purpose" = "校验标识在不同运行环境下的来源";
+"case.DEV-03.expected" = "模拟器等于 SIMULATOR_MODEL_IDENTIFIER；真机等于 deviceMachine";
+"case.DEV-03.pass.simulator" = "模拟器下 identifier 与 SIMULATOR_MODEL_IDENTIFIER 一致：%@";
+"case.DEV-03.pass.device" = "真机下 identifier 与 deviceMachine 一致：%@";
+"case.DEV-03.fail.simulator" = "模拟器下 identifier=%@，SIMULATOR_MODEL_IDENTIFIER=%@";
+"case.DEV-03.fail.device" = "真机下 identifier=%@，deviceMachine=%@";
+"case.DEV-04.title" = "应用信息字段完整";
+"case.DEV-04.purpose" = "校验应用基础信息字段完整";
+"case.DEV-04.expected" = "bundleId 与主 Bundle 一致，版本号、构建号与系统 UA 非空";
+"case.DEV-04.pass" = "应用信息完整：%1$@（%2$@ / %3$@）";
+"case.DEV-04.fail" = "应用信息不完整或 Bundle ID 不一致，问题项：%@";
+"case.DEV-05.title" = "窗口与屏幕几何";
+"case.DEV-05.purpose" = "校验窗口尺寸与 KeyWindow 几何一致";
+"case.DEV-05.expected" = "JGSWindowSize 各分量大于 0 且与 JGSKeyWindow().bounds.size 一致";
+"case.DEV-05.pass" = "窗口尺寸有效且与 KeyWindow 一致：%@";
+"case.DEV-05.fail" = "窗口或 KeyWindow 几何无效：JGSWindowSize=%@，JGSKeyWindow=%@";
