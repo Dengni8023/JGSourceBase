@@ -263,6 +263,26 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         XCTAssertTrue(row.exists && row.isHittable, "应能定位到列表行 \(row)")
     }
 
+    /// 返回指定 Tab 的列表根页，使底部标签栏重新可见可点击（单栏 push 详情时需先返回）。
+    private func goBackToTabRoot(tab: String, file: StaticString = #filePath, line: UInt = #line) {
+        let list = app.tables["list.\(tab)"]
+        if list.exists && list.isHittable { return }
+        for _ in 0..<3 {
+            if list.exists && list.isHittable { return }
+            let barBack = app.navigationBars["nav.\(tab)"].buttons.element(boundBy: 0)
+            let floatingBack = app.buttons["BackButton"]
+            if barBack.exists && barBack.isHittable {
+                barBack.tap()
+            } else if floatingBack.exists && floatingBack.isHittable {
+                floatingBack.tap()
+            } else {
+                break
+            }
+            _ = waitUntil(timeout: 4) { list.exists && list.isHittable }
+        }
+        XCTAssertTrue(list.exists && list.isHittable, "应能返回 \(tab) Tab 列表根页", file: file, line: line)
+    }
+
     /// Compact width (iPhone / folded Duo / narrow iPad window): single column push hides the
     /// bottom tab bar on secondary pages and restores it on the root page (PRD §4.3).
     func testSingleColumnPushHidesTabBar() throws {
@@ -482,5 +502,200 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         XCTAssertTrue(waitUntil(timeout: 4) { app.scrollViews["detail.V01"].exists && !app.scrollViews["detail.V05"].exists }, "点击左列 V01 行后右列应直接展示 V01 Root")
         XCTAssertFalse(app.buttons["nav.right.back.lab"].exists, "切换左列其他行后右列返回按钮应消失")
         XCTAssertTrue(app.tables["list.lab"].exists, "切换左列其他行后左列列表应仍存在")
+    }
+
+    /// 非开关设置的点击状态（Tab 选中、左侧菜单选中页、外观、日志模式/级别/截断方式）仅在当前会话生效，
+    /// 应用重启后恢复默认；UISwitch 开关设置（以 v04.switch.duoPortraitSplit 为代表）仍持久化。
+    func testNonSwitchClickStateNotPersistedAcrossRelaunch() throws {
+        addTeardownBlock { [weak self] in
+            if let running = self?.app, running.state != .notRunning {
+                running.terminate()
+            }
+            let cleanupApp = XCUIApplication()
+            cleanupApp.launchArguments = ["-JGSBaseLabResetState"]
+            cleanupApp.launch()
+            _ = cleanupApp.buttons["tab.device"].waitForExistence(timeout: 10)
+            cleanupApp.terminate()
+        }
+
+        // 1. 清理阶段：清空标准 UserDefaults 后结束进程，确保后续标准启动处于干净状态。
+        if app.state != .notRunning {
+            app.terminate()
+        }
+        app = XCUIApplication()
+        app.launchArguments = ["-JGSBaseLabResetState"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.device"].waitForExistence(timeout: 10), "重置状态启动后底部标签栏应出现")
+        app.terminate()
+
+        // 2. 操作阶段：标准持久化域启动，修改非开关点击状态及一个开关（duoPortraitSplit）。
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.device"].waitForExistence(timeout: 10), "标准启动后底部标签栏应出现")
+
+        // 安全 Tab 选中 S02
+        app.buttons["tab.security"].tap()
+        let securityList = app.tables["list.security"]
+        XCTAssertTrue(securityList.waitForExistence(timeout: 5), "安全 Tab 列表应出现")
+        let s02Row = securityList.cells["page.row.S02"]
+        scrollRowIntoView(s02Row, in: securityList)
+        s02Row.tap()
+        XCTAssertTrue(app.scrollViews["detail.S02"].waitForExistence(timeout: 5), "点击 S02 后应展示 S02 详情")
+
+        // 单栏 push 详情会隐藏 TabBar，先返回安全列表根页再切换 Tab。
+        goBackToTabRoot(tab: "security")
+        let labTab = app.buttons["tab.lab"]
+        XCTAssertTrue(waitUntil(timeout: 3) { labTab.exists && labTab.isHittable }, "返回根页后实验室标签应可点击")
+        labTab.tap()
+
+        let labList = app.tables["list.lab"]
+        XCTAssertTrue(labList.waitForExistence(timeout: 5), "实验室列表应出现")
+        let v04Row = labList.cells["page.row.V04"]
+        scrollRowIntoView(v04Row, in: labList)
+        v04Row.tap()
+        let detailV04 = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detailV04.waitForExistence(timeout: 5), "V04 设置页应展示")
+
+        // 外观：点击「深色」（索引 2，默认索引 0）
+        let appearanceSegment = app.segmentedControls["v04.segment.appearance"]
+        let darkOption = appearanceSegment.buttons.element(boundBy: 2)
+        scrollToVisible(darkOption, in: detailV04)
+        darkOption.tap()
+        XCTAssertTrue(waitUntil(timeout: 2) { darkOption.isSelected }, "外观分段点击深色后应处于选中态")
+
+        // 竖屏分屏开关（UISwitch）：默认开，点击关闭，用于验证开关仍持久化
+        let duoSwitch = app.switches["v04.switch.duoPortraitSplit"]
+        scrollToVisible(duoSwitch, in: detailV04)
+        XCTAssertEqual(duoSwitch.value as? String, "1", "竖屏分屏开关默认应开启")
+        let duoPortraitSplitWasActive = isDuoPortraitLayout()
+            && app.tables["list.lab"].exists
+            && app.tables["list.lab"].isHittable
+            && detailV04.exists
+        duoSwitch.tap()
+        XCTAssertEqual(duoSwitch.value as? String, "0", "竖屏分屏开关应已关闭")
+        if duoPortraitSplitWasActive {
+            // Duo 展开态竖屏关闭分屏后会降级为单栏列表，需重新点击 V04 行进入详情继续操作。
+            XCTAssertTrue(waitUntil(timeout: 5) { !app.scrollViews["detail.V04"].exists }, "Duo 竖屏关闭分屏后应降级为单栏列表")
+            let singleList = app.tables["list.lab"]
+            XCTAssertTrue(singleList.waitForExistence(timeout: 3), "降级单栏后实验室列表应存在")
+            let reopenRow = singleList.cells["page.row.V04"]
+            scrollRowIntoView(reopenRow, in: singleList)
+            reopenRow.tap()
+            XCTAssertTrue(app.scrollViews["detail.V04"].waitForExistence(timeout: 5), "降级单栏后重新点击 V04 应进入设置页")
+        }
+        let v04DetailOnly = app.scrollViews["detail.V04"]
+
+        // 日志模式：默认 func（索引 2），点击 file（索引 3）
+        let logModeSegment = app.segmentedControls["v04.segment.logMode"]
+        let fileOption = logModeSegment.buttons.element(boundBy: 3)
+        scrollToVisible(fileOption, in: v04DetailOnly)
+        fileOption.tap()
+        XCTAssertTrue(waitUntil(timeout: 2) { fileOption.isSelected }, "日志模式点击 file 后应处于选中态")
+
+        // 日志级别：默认 debug（索引 0），点击 error（索引 3）
+        let logLevelSegment = app.segmentedControls["v04.segment.logLevel"]
+        let errorOption = logLevelSegment.buttons.element(boundBy: 3)
+        scrollToVisible(errorOption, in: v04DetailOnly)
+        errorOption.tap()
+        XCTAssertTrue(waitUntil(timeout: 2) { errorOption.isSelected }, "日志级别点击 error 后应处于选中态")
+
+        // 日志截断方式：默认 middle（索引 0），点击 tail（索引 2）
+        let logTruncatingSegment = app.segmentedControls["v04.segment.logTruncating"]
+        let tailOption = logTruncatingSegment.buttons.element(boundBy: 2)
+        scrollToVisible(tailOption, in: v04DetailOnly)
+        tailOption.tap()
+        XCTAssertTrue(waitUntil(timeout: 2) { tailOption.isSelected }, "日志截断方式点击 tail 后应处于选中态")
+
+        app.terminate()
+
+        // 3. 验证阶段：普通重启（不带重置参数），非开关状态恢复默认，开关保持持久化。
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.device"].waitForExistence(timeout: 10), "重启后底部标签栏应出现")
+
+        // Tab 选中态回到默认：仅设备 Tab 选中
+        XCTAssertTrue(waitUntil(timeout: 3) { app.buttons["tab.device"].isSelected }, "重启后应默认选中设备 Tab")
+        XCTAssertFalse(app.buttons["tab.lab"].isSelected, "重启后实验室 Tab 不应被选中")
+        XCTAssertFalse(app.buttons["tab.security"].isSelected, "重启后安全 Tab 不应被选中")
+
+        // 设备 Tab 默认页 D01
+        let deviceList = app.tables["list.device"]
+        XCTAssertTrue(deviceList.waitForExistence(timeout: 5), "重启后设备列表应出现")
+        let d01Row = deviceList.cells["page.row.D01"]
+        XCTAssertTrue(d01Row.waitForExistence(timeout: 3), "设备列表应包含 D01 行")
+        XCTAssertTrue(waitUntil(timeout: 3) { d01Row.isSelected }, "重启后设备 Tab 默认页 D01 应处于选中态")
+        if app.scrollViews["detail.D01"].waitForExistence(timeout: 2) {
+            XCTAssertTrue(app.scrollViews["detail.D01"].exists, "分屏下设备 Tab 应展示默认详情 D01")
+            XCTAssertFalse(app.scrollViews["detail.S02"].exists, "重启后分屏详情不应恢复 S02")
+            XCTAssertFalse(app.scrollViews["detail.V04"].exists, "重启后分屏详情不应恢复 V04")
+        }
+
+        // 安全 Tab 回到默认页 S01，不恢复 S02
+        app.buttons["tab.security"].tap()
+        let securityListAfterRelaunch = app.tables["list.security"]
+        XCTAssertTrue(securityListAfterRelaunch.waitForExistence(timeout: 5), "重启后安全 Tab 列表应出现")
+        let s01RowAfter = securityListAfterRelaunch.cells["page.row.S01"]
+        let s02RowAfter = securityListAfterRelaunch.cells["page.row.S02"]
+        XCTAssertTrue(s01RowAfter.waitForExistence(timeout: 3), "安全列表应包含 S01 行")
+        XCTAssertTrue(waitUntil(timeout: 3) { s01RowAfter.isSelected }, "重启后安全 Tab 默认页 S01 应处于选中态")
+        XCTAssertTrue(s02RowAfter.exists, "安全列表应包含 S02 行")
+        XCTAssertFalse(s02RowAfter.isSelected, "重启后安全 Tab 不应恢复 S02 选中态")
+        if app.scrollViews["detail.S01"].waitForExistence(timeout: 2) {
+            XCTAssertTrue(app.scrollViews["detail.S01"].exists, "分屏下安全 Tab 应展示默认详情 S01")
+            XCTAssertFalse(app.scrollViews["detail.S02"].exists, "分屏下安全 Tab 详情不应恢复 S02")
+        }
+
+        // 从安全列表根页切换到实验室 Tab，进入 V04 验证分段与开关状态
+        let labTabAfter = app.buttons["tab.lab"]
+        if !(labTabAfter.exists && labTabAfter.isHittable) {
+            goBackToTabRoot(tab: "security")
+        }
+        XCTAssertTrue(waitUntil(timeout: 3) { labTabAfter.exists && labTabAfter.isHittable }, "安全列表根页下实验室标签应可点击")
+        labTabAfter.tap()
+
+        let labListAfter = app.tables["list.lab"]
+        XCTAssertTrue(labListAfter.waitForExistence(timeout: 5), "重启后实验室列表应出现")
+        let v04RowAfter = labListAfter.cells["page.row.V04"]
+        scrollRowIntoView(v04RowAfter, in: labListAfter)
+        v04RowAfter.tap()
+        let detailAfter = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detailAfter.waitForExistence(timeout: 5), "重启后 V04 设置页应展示")
+
+        // 外观恢复默认索引 0（跟随系统），不保留深色选中
+        let appearanceAfter = app.segmentedControls["v04.segment.appearance"]
+        let appearanceDefault = appearanceAfter.buttons.element(boundBy: 0)
+        let appearanceDarkAfter = appearanceAfter.buttons.element(boundBy: 2)
+        scrollToVisible(appearanceDefault, in: detailAfter)
+        XCTAssertTrue(waitUntil(timeout: 3) { appearanceDefault.isSelected }, "重启后外观分段应恢复默认索引 0（跟随系统）")
+        XCTAssertFalse(appearanceDarkAfter.isSelected, "重启后外观分段不应保留深色选中态")
+
+        // 开关持久化：竖屏分屏开关重启后仍关闭
+        let duoSwitchAfter = app.switches["v04.switch.duoPortraitSplit"]
+        scrollToVisible(duoSwitchAfter, in: detailAfter)
+        XCTAssertEqual(duoSwitchAfter.value as? String, "0", "开关设置仍应持久化：重启后竖屏分屏开关应保持关闭")
+
+        // 日志模式恢复默认 func（索引 2），不保留 file
+        let logModeAfter = app.segmentedControls["v04.segment.logMode"]
+        let logModeDefault = logModeAfter.buttons.element(boundBy: 2)
+        let logModeFileAfter = logModeAfter.buttons.element(boundBy: 3)
+        scrollToVisible(logModeDefault, in: detailAfter)
+        XCTAssertTrue(waitUntil(timeout: 3) { logModeDefault.isSelected }, "重启后日志模式应恢复默认 func（索引 2）")
+        XCTAssertFalse(logModeFileAfter.isSelected, "重启后日志模式不应保留 file 选中态")
+
+        // 日志级别恢复默认 debug（索引 0），不保留 error
+        let logLevelAfter = app.segmentedControls["v04.segment.logLevel"]
+        let logLevelDefault = logLevelAfter.buttons.element(boundBy: 0)
+        let logLevelErrorAfter = logLevelAfter.buttons.element(boundBy: 3)
+        scrollToVisible(logLevelDefault, in: detailAfter)
+        XCTAssertTrue(waitUntil(timeout: 3) { logLevelDefault.isSelected }, "重启后日志级别应恢复默认 debug（索引 0）")
+        XCTAssertFalse(logLevelErrorAfter.isSelected, "重启后日志级别不应保留 error 选中态")
+
+        // 日志截断方式恢复默认 middle（索引 0），不保留 tail
+        let logTruncatingAfter = app.segmentedControls["v04.segment.logTruncating"]
+        let logTruncatingDefault = logTruncatingAfter.buttons.element(boundBy: 0)
+        let logTruncatingTailAfter = logTruncatingAfter.buttons.element(boundBy: 2)
+        scrollToVisible(logTruncatingDefault, in: detailAfter)
+        XCTAssertTrue(waitUntil(timeout: 3) { logTruncatingDefault.isSelected }, "重启后日志截断方式应恢复默认 middle（索引 0）")
+        XCTAssertFalse(logTruncatingTailAfter.isSelected, "重启后日志截断方式不应保留 tail 选中态")
     }
 }

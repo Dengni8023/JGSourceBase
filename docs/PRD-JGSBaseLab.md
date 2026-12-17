@@ -241,7 +241,7 @@ horizontalSizeClass == .regular
 | 7 | iPad 多任务窄窗口 / Slide Over | 紧凑宽度或宽 < 600pt | 单栏 | 标准导航栏 | 同 1（一级页展示，次级页隐藏） |
 | 8 | 任意设备深色模式 | `userInterfaceStyle == .dark` | 同对应形态 | 导航栏/TabBar 背景用主题色，不透明 | 同左 |
 
-> 分屏与否只看「宽度 + 是否折叠 + Duo 展开竖屏开关」，与设备型号解耦；新增折叠设备无需改代码。V04 设置共四项独立开关（持久化，默认均开启）：顶部通栏导航（`unifiedTopNavigation`，§4.4）、底部通栏 TabBar（`fullWidthTabBar`，§4.3）、iPhone Duo 竖屏左右分屏（`duoPortraitSplit`，仅 Duo 展开态竖屏生效，关闭后该形态降级单栏；横屏、折叠态外屏与其他设备不受影响）、次级页全屏切换（`fullScreenSecondary`，仅分屏布局生效，开 = 全屏 push 下一级页面，关 = 仅右列 push，§4.4）。
+> 分屏与否只看「宽度 + 是否折叠 + Duo 展开竖屏开关」，与设备型号解耦；新增折叠设备无需改代码。V04 设置共四项独立开关（持久化，默认均开启）：顶部通栏导航（`unifiedTopNavigation`，§4.4）、底部通栏 TabBar（`fullWidthTabBar`，§4.3）、iPhone Duo 竖屏左右分屏（`duoPortraitSplit`，仅 Duo 展开态竖屏生效，关闭后该形态降级单栏；横屏、折叠态外屏与其他设备不受影响）、次级页全屏切换（`fullScreenSecondary`，仅分屏布局生效，开 = 全屏 push 下一级页面，关 = 仅右列 push，§4.4）。上述开关（含运行偏好 `autoObservePosture`、`includeManualHint`，日志总开关 `isEnabled` 与 `useNSLog`，D03 姿态监听开关，均属 UISwitch 类开关设置）持久化到 `UserDefaults`，应用重启后保持；除此之外的点击状态（`selectedTabIndex`、各 Tab 最近选中页、外观分段、日志模式/级别/长度限制/截断方式）一律不落盘，仅当前会话生效，应用重启后回到默认值（详见 §4.5、§5.4、§5.5）。
 
 ### 4.3 底部 TabBar 规范
 
@@ -308,9 +308,10 @@ horizontalSizeClass == .regular
 3. **右列 = 详情**：默认选中并展示该 Tab 第一个页面（不允许空态）；切换左列行时右列原地更新，不推入导航栈、不闪白。开启「次级页全屏切换」（`fullScreenSecondary == true`）时右列详情始终原地更新；关闭该开关（仅右列 push）后右列拥有独立导航栈 `JGSRightColumnNavigationController`，在右列内 push 下一级页面后，点击左列任意行（包括当前已选中行）都会把右列导航重置为所选页面重新生成的 Root（清空已 push 的二级页），左列列表始终可交互。
 4. **独立滚动**：左右两列各自垂直滚动，互不影响；右列内容按右列宽度布局，禁止按整屏宽度绘制后裁切（除非严格依赖 `safeAreaLayoutGuide.left`，否则一律直接约束到右列容器）。
 5. **安全区**：两列内容分别按各自安全区避让（顶部避让通栏导航栏，底部避让 TabBar，横屏避让刘海/圆角/铰链）；可点击控件不得落在铰链或圆角不可用区域。
-6. **状态保持**：切换页面、旋转、展开/折叠、窗口缩放时，保留当前 Tab、当前选中页面、页面内输入内容与滚动位置（用 `PageStateStore` 缓存，至少覆盖当前 Tab 的已访问页面）。
+6. **状态保持（仅当前会话）**：切换页面、旋转、展开/折叠、窗口缩放、Tab 切换时，保留当前 Tab、当前选中页面（`LabSettings.lastSelectedPageID(forTabID:)` 仅内存）、页面内输入内容与滚动位置（用 `PageStateStore` 缓存，至少覆盖当前 Tab 的已访问页面）。**应用进程重启后不恢复上次选中的 Tab（`selectedTabIndex` 仅内存，默认第 1 个 Tab 即设备 Tab）、各 Tab 菜单选中页（设备 Tab 默认 D01，不写 `jgs.lab.state.lastPage.*`）、外观分段、日志分段/选项按钮**，全部回到默认初始态；仅开关类设置（UISwitch）从 `UserDefaults` 恢复。
 7. **实现路线**：不采用 `UISplitViewController`（其列导航、折叠行为与「通栏单导航栏 + 恒定底部 TabBar + 精确 50/50」冲突）；采用自定义容器控制器 + 外层单一 `UINavigationController` 承载通栏/全屏导航栏；仅右列 push 模式下右列另使用独立 `JGSRightColumnNavigationController`（自身导航栏隐藏，导航项镜像到外层通栏栏或右列独立导航栏）。
 8. 分屏与单栏切换时不做整页重建动画，直接更新约束与子控制器布局；旋转/姿态变化使用系统转场动画即可。
+9. **持久化边界（仅开关设置）**：落盘到 `UserDefaults` 的仅限 UISwitch 类开关——`LabSettings` 的 `autoObservePosture`、`includeManualHint`、`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`、`fullScreenSecondary`（`jgs.lab.settings.*`）；`LabLogConfig` 的 `isEnabled`（日志总开关）、`useNSLog`（`jgs.lab.log.*`）；D03 姿态监听开关（`jgs.lab.device.d03.observe`）。不再落盘、仅当前进程内存的点击状态：`LabSettings.selectedTabIndex`（重启默认选中第 1 个 Tab，即设备 Tab）、`LabSettings.lastSelectedPageID(forTabID:)`（同会话内切换 Tab 再返回仍保留该 Tab 上次选中页；重启后各 Tab 回到默认页，设备 Tab 默认 D01，不写入 `jgs.lab.state.lastPage.*`）、`LabSettings.appearance`（外观分段点击立即生效但仅会话内，重启恢复默认「跟随系统」）、`LabLogConfig.mode`（默认 `.func`）、`level`（默认 `.debug`）、`lengthLimit`（默认 `0`）、`truncating`（默认 `.middle`）（点击/输入仅会话内生效并同步 V04/B05 与 `JGSLogger`，重启恢复默认）。报告历史/索引（`ReportStore`）、演示 UserDefaults/Keychain 数据与 B01/B02 演示键索引、Documents 导出报告不属于点击状态，保持原持久化。启动时清理历史遗留的旧键（`jgs.lab.settings.appearance`、`jgs.lab.settings.selectedTabIndex`、`jgs.lab.state.lastPage.*`、`jgs.lab.log.mode`、`jgs.lab.log.level`、`jgs.lab.log.lengthLimit`、`jgs.lab.log.truncating`），避免旧版本残留恢复；开关类键保留。
 
 ### 4.6 单栏规范
 
@@ -332,8 +333,10 @@ horizontalSizeClass == .regular
 | 单栏（Duo 展开竖屏，`duoPortraitSplit == false`） | 打开「iPhone Duo 竖屏左右分屏」（`duoPortraitSplit` → `true`） | 切换为左右 50/50 分屏，左列列表保留滚动位置，右列展示上次选中页（无则第一页） |
 | 分屏（任意开关组合） | 旋转为 iPhone Duo 展开横屏 | 始终保持左右 50/50 分屏（`duoPortraitSplit` 不影响横屏） |
 | 分屏·右列二级页（仅右列 push） | 切换「次级页全屏切换」关 → 开 | 右列弹回 Root（清空右列已 push 的二级页），恢复全屏 push 规则 |
-| 任意 | Tab 切换再返回 | 恢复该 Tab 上次的选中页、导航栈（外层导航栈为根容器或一个全屏二级页；仅右列 push 模式下另保留右列导航栈）与页面状态 |
-| 任意 | 深色/浅色切换 | 更新全部颜色与图片渲染模式，不重建页面 |
+| 任意 | Tab 切换再返回 | 恢复该 Tab 上次的选中页、导航栈（外层导航栈为根容器或一个全屏二级页；仅右列 push 模式下另保留右列导航栈）与页面状态（仅当前会话） |
+| 任意 | 深色/浅色切换 | 更新全部颜色与图片渲染模式，不重建页面（会话内切换）
+
+> 上表「状态保持」与最后两行仅限当前会话（同一应用进程内）：Tab 切换再返回、形态变化后可恢复上次选中页；应用进程重启后不恢复上次选中的 Tab、菜单页、分段/选项按钮，全部回到默认初始态；仅开关类设置从 `UserDefaults` 恢复（如 V04 外观分段回到「跟随系统」、日志模式回到 `func`、级别回到 `debug`、截断方式回到 `middle`、长度限制回到 0、B05 与 V04 共用同一 `LabLogConfig` 并同步回到默认）。
 
 **监听来源**：`viewWillTransition(to:with:)`、`traitCollectionDidChange`、`JGSDevicePostureDidChangeNotification`、`UIWindowScene` 几何变化回调，以及 `LabSettings.didChangeNotification`（`duoPortraitSplit`、`fullScreenSecondary` 等设置变化）；统一走 `setNeedsLayoutForAdaptation()` 合并处理，避免重复刷新。
 
@@ -355,6 +358,8 @@ horizontalSizeClass == .regular
 - TabBar 在滚动时不高收起/最小化；导航栏不随滚动隐藏或缩小。
 - 外屏导航栏顶部 y == 0（贴顶，无空隙）。
 - 构建产物 `Info.plist`：`CFBundleShortVersionString == JGSourceBase Tag`（当前 `1.4.6`），`CFBundleVersion` 为 12 位 `yyyyMMddHHmm` 时间戳（如 `202612172255`）；`Config/AppVersion.xcconfig` 由编译前脚本改写后的值在**下一次构建**生效。
+- 仅开关类设置重启保持：四项导航/TabBar 开关（`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`、`fullScreenSecondary`）、运行偏好（`autoObservePosture`、`includeManualHint`）、日志总开关（`isEnabled`）、`useNSLog`、D03 姿态监听开关（`jgs.lab.device.d03.observe`）写入 `UserDefaults`，应用重启后保持。
+- 非开关点击状态重启不恢复、回到默认初始态：`selectedTabIndex`（重启后 TabBar 仅第 1 个 Tab 即设备 Tab 选中）、各 Tab 最近选中页（设备 Tab 默认选中 D01 并展示 D01；安全 Tab 回到 S01）、V04 外观分段（默认「跟随系统」）、日志模式（默认 `func`）、级别（默认 `debug`）、长度限制（默认 0）、截断方式（默认 `middle`）；B05 与 V04 共用 `LabLogConfig` 并同步回到默认；启动时清理历史遗留旧键（`jgs.lab.settings.appearance`、`jgs.lab.settings.selectedTabIndex`、`jgs.lab.state.lastPage.*`、`jgs.lab.log.mode`、`jgs.lab.log.level`、`jgs.lab.log.lengthLimit`、`jgs.lab.log.truncating`），不恢复旧版本残留的点击状态。
 
 ---
 
@@ -393,7 +398,7 @@ horizontalSizeClass == .regular
 - **定位**：折叠设备（iPhone Duo）姿态能力与监听演示；非折叠设备明确展示降级结果。
 - **内容**：
   - 状态卡：`isFoldableDevice`、`isHingeAvailable`、`currentPosture`（枚举值 + 中文名）、`postureString`、`currentHingeStatus`、`currentHingeAngle`（同时显示弧度和角度值，保留 2 位小数）。
-  - 监听开关：开启/关闭 `startObservingPostureChanges` / `stopObservingPostureChanges`，状态持久化，默认开启。
+  - 监听开关：开启/关闭 `startObservingPostureChanges` / `stopObservingPostureChanges`，属 UISwitch 类开关设置，状态持久化（`jgs.lab.device.d03.observe`），默认开启，应用重启后保持。
   - 「姿态变化时间线」列表：每条记录时间（HH:mm:ss.SSS）、触发来源（折叠/展开/旋转/尺寸变化）、姿态、铰链状态、角度；最多保留 50 条，可清空。
   - 非折叠设备提示文案：「当前设备不支持折叠姿态，姿态恒为 Unknown，以下监听逻辑自动降级」。
 - **交互**：展开/折叠、旋转设备时，时间线实时追加，状态卡 500ms 内更新；姿态未变化时不追加记录。
@@ -544,12 +549,12 @@ horizontalSizeClass == .regular
 #### B05 日志与文件
 
 - **日志区**：
-  - 配置面板：日志总开关、模式（库 `JGSLogMode` 枚举）、级别（`JGSLogLevel`）、是否使用 NSLog（仅说明，Demo 默认关闭避免污染控制台）、单条长度限制与截断方式（`JGSLogTruncating`）。
+  - 配置面板：日志总开关（`LabLogConfig.isEnabled`，默认关，属 UISwitch 开关，持久化，重启保持）、模式（库 `JGSLogMode` 枚举，默认 `.func`）、级别（`JGSLogLevel`，默认 `.debug`）、是否使用 NSLog（`useNSLog`，仅说明，Demo 默认关闭避免污染控制台；属 UISwitch 开关，持久化，重启保持）、单条长度限制（默认 `0`）与截断方式（`JGSLogTruncating`，默认 `.middle`）。其中模式/级别/长度限制/截断方式为点击或输入类非开关点击状态，仅当前会话生效并同步 `JGSLogger`，不落盘，应用重启后恢复默认值（V04 与 B05 共用同一 `LabLogConfig`，同步生效与恢复）。
   - 操作：写入一条指定级别日志、写入超长日志（触发截断）、清空缓冲。
   - 日志查看器：展示当前内存日志缓冲（时间、级别、文件行号、内容，等宽字体）。
 - **文件区**：在沙盒 `Caches/JGSBaseLabDemo/` 下进行：写入文本、读取、追加、判断存在、文件大小、列出目录、删除；展示每一步结果与文件路径。
 - **API**：`JGSLogger`（`enableLogWithMode:level:useNSLog:lengthLimit:truncating:`）、`JGSLogWithArgs` 系列、`JGSFileUtils`。
-- **验收**：关闭日志后不再产生新日志；级别过滤正确；超长日志按配置被截断；文件操作结果与预期一致；退出页面/应用后临时目录可清理。
+- **验收**：关闭日志后不再产生新日志；级别过滤正确；超长日志按配置被截断；文件操作结果与预期一致；退出页面/应用后临时目录可清理；日志总开关与 NSLog 开关重启后保持（持久化），模式/级别/长度限制/截断方式重启后回到默认（`func` / `debug` / 0 / `middle`），不保留上次点击/输入值。
 
 ### 5.5 实验室 Tab（验证与设置）
 
@@ -575,18 +580,18 @@ horizontalSizeClass == .regular
 
 #### V04 设置
 
-- **外观**：跟随系统 / 浅色 / 深色（持久化，立即生效，重启保持）。
-- **导航栏与 TabBar**（共 4 个开关，默认均开启，切换后立即生效并持久化）：
+- **外观**：跟随系统 / 浅色 / 深色（分段按钮点击仅当前会话生效并立即应用（`LabSettings.appearance` 仅内存），不落盘；应用重启恢复默认「跟随系统」）。
+- **导航栏与 TabBar**（共 4 个开关，默认均开启，属 UISwitch 开关，切换后立即生效并持久化，重启保持）：
   - 「顶部通栏导航」开关（`LabSettings.unifiedTopNavigation`，默认开）：开 = 分屏时左右共用一条通栏导航栏；关 = 左右页面各自展示独立导航栏（§4.4）。
   - 「底部通栏 TabBar」开关（`LabSettings.fullWidthTabBar`，默认开）：开 = 分屏时 TabBar 横跨整屏底部；关 = 分屏时 TabBar 仅展示在左列底部（§4.3）。
   - 「iPhone Duo 竖屏左右分屏」开关（`LabSettings.duoPortraitSplit`，默认开，`accessibilityIdentifier = v04.switch.duoPortraitSplit`）：仅 iPhone Duo 展开态竖屏生效；开 = 竖屏默认维持 50/50 分屏；关 = 竖屏降级为单栏（列表 → 详情 push，TabBar 按单栏规则：一级页整屏宽度显示、次级页隐藏）。附说明：iPhone Duo 横屏始终左右分屏、不受该开关影响；折叠态外屏、iPhone 直板机、iPad 等其他设备不受影响。
   - 「次级页全屏切换」开关（`LabSettings.fullScreenSecondary`，默认开，`accessibilityIdentifier = v04.switch.fullScreenSecondary`）：仅分屏模式生效；开 = 在右侧页面内点击入口时仍 push 到 Tab 外层 `UINavigationController`，全屏切换到下一级页面（覆盖左右两列，现有行为；TabBar 通栏保持可见、仅左列模式隐藏）；关 = 右列拥有独立导航栈 `JGSRightColumnNavigationController`，只在右列内 push 下一级页面（页面范围与右列等宽高，仍显示左列列表）；返回按钮 `nav.right.back.<tab>` 仅返回右列 Root；仅右列 push 后点击左列任意行（含当前已选中行）会把右列导航重置为所选页 Root；把开关从关切回开时若右列已有二级页则右列弹回 Root。附说明：单栏布局不受该开关影响；仅右列 push 不改变 Tab 一级页状态（通栏保持可见，仅左列模式仍仅在左列底部可见）。
-  - 切换后实时生效并持久化；单栏与非分屏按 §4.3 规则仅在一级页展示 TabBar、进入次级页隐藏。
-- **日志配置**：日志开关、模式、级别、长度限制、截断方式（与 B05 共用同一配置模型，改动同步）。
-- **运行偏好**：进入 App 时自动启动姿态监听（默认开）；验证时包含手动用例提示（默认开）。
+  - 切换后实时生效并持久化（UISwitch 开关，重启保持）；单栏与非分屏按 §4.3 规则仅在一级页展示 TabBar、进入次级页隐藏。
+- **日志配置**：日志开关（`LabLogConfig.isEnabled`，默认关）、模式（默认 `.func`）、级别（默认 `.debug`）、长度限制（默认 `0`）、截断方式（默认 `.middle`）（与 B05 共用同一配置模型，改动同步）。其中仅日志总开关与「是否使用 NSLog」开关（`useNSLog`，默认关）为 UISwitch 开关，持久化（`jgs.lab.log.*`）、重启保持；模式/级别/长度限制/截断方式为分段/选项/输入类非开关点击状态，点击或输入仅当前会话生效并同步 `JGSLogger` 与 B05，不落盘，应用重启恢复默认。
+- **运行偏好**：进入 App 时自动启动姿态监听（`autoObservePosture`，开关，默认开，持久化，重启保持）；验证时包含手动用例提示（`includeManualHint`，开关，默认开，持久化，重启保持）。
 - **数据管理**：清除验证历史、清除演示数据（`jgs.lab.demo.` 前缀 UserDefaults + 演示 Keychain 项 + 临时文件）、清除页面缓存（保留设置）；每项操作需二次确认弹窗，完成后 Toast。
 - **关于入口**：进入 V05。
-- **验收**：设置项重启后保持；四项导航/TabBar 开关均可独立切换并即时重排导航栏、TabBar 与分屏布局；「iPhone Duo 竖屏左右分屏」在 Duo 展开竖屏关 → 单栏（左列列表全宽、右列详情消失、TabBar 全宽且仅一级页显示），开 → 恢复 50/50 分屏，横屏与其他设备始终分屏/不受影响；「次级页全屏切换」关 → 右列 push 只占右列（宽度 = 窗口 50%、minX = 窗口中线），左列列表仍可见，返回按钮 `nav.right.back.<tab>` 在通栏/右列独立导航栏中存在且仅返回右列 Root，左列点击任意行后右列二级页消失并显示所选页 Root、返回按钮消失，关→开时右列弹回 Root；清除数据不影响设置与已导出到 Documents 的报告文件（清除历史单独控制报告）。
+- **验收**：开关类设置项重启后保持（四项导航/TabBar 开关 `unifiedTopNavigation`/`fullWidthTabBar`/`duoPortraitSplit`/`fullScreenSecondary`、运行偏好 `autoObservePosture`/`includeManualHint`、日志总开关 `isEnabled`/`useNSLog`）；非开关点击状态（外观分段、日志模式/级别/长度限制/截断方式，以及 Tab 与菜单选中状态 `selectedTabIndex`/`lastSelectedPageID`）不落盘、重启不恢复，回到默认初始态（设备 Tab 第 1 个 Tab、菜单默认选中 D01、外观「跟随系统」、日志模式 `func`、级别 `debug`、长度限制 0、截断方式 `middle`）；四项导航/TabBar 开关均可独立切换并即时重排导航栏、TabBar 与分屏布局；「iPhone Duo 竖屏左右分屏」在 Duo 展开竖屏关 → 单栏（左列列表全宽、右列详情消失、TabBar 全宽且仅一级页显示），开 → 恢复 50/50 分屏，横屏与其他设备始终分屏/不受影响；「次级页全屏切换」关 → 右列 push 只占右列（宽度 = 窗口 50%、minX = 窗口中线），左列列表仍可见，返回按钮 `nav.right.back.<tab>` 在通栏/右列独立导航栏中存在且仅返回右列 Root，左列点击任意行后右列二级页消失并显示所选页 Root、返回按钮消失，关→开时右列弹回 Root；应用重启后 V04 外观/日志模式/级别/截断回到默认分段且不再选中修改后的分段，TabBar 回到设备 Tab 且仅设备 Tab 选中，`v04.switch.duoPortraitSplit` 等开关类设置保持原开关值；清除数据不影响设置与已导出到 Documents 的报告文件（清除历史单独控制报告）。
 
 #### V05 关于
 
@@ -858,8 +863,8 @@ JGSBaseLabUITests/    # ADP 布局断言
 
 | 类 | 职责 | 关键实现点 |
 | --- | --- | --- |
-| `JGSMainTabBarController` | 5 Tab 根容器 | `UIViewController` 子类（不继承 `UITabBarController`）；持有 5 个 `JGSBaseNavigationController` 子控制器并常驻视图树（仅切换 `isHidden` 以保留状态）；`additionalSafeAreaInsets.bottom = 56` 为底部栏让位；叠加自绘 `JGSBottomTabBarView`（底部固定、等宽 5 项、顶部 0.5pt 分隔线）；切 Tab 仅更新选中态并持久化 `selectedTabIndex`；TabBar 可见性按「当前是否仍处于该 Tab 一级页」判断（单栏：仅一级页；分屏通栏：恒可见；分屏仅左列：仅一级页），仅右列 push 不改变一级页状态，故不隐藏 TabBar |
-| `JGSAdaptiveTabController` | 每 Tab 的单栏/分屏容器 | 子控制器：`listVC`、`detailHostVC`（右列容器，承载 `JGSRightColumnNavigationController`）；顶部由外层 `UINavigationController` 提供导航栏；按 §4.2 条件计算 `usesSplitLayout`（含 `duoPortraitSplit` 对 Duo 展开竖屏的控制）；分屏约束：`list.width == detail.width == container.width * 0.5`，中间 0.5pt 分割线；单栏时列表全宽、点击 push 详情；统一管理导航栏 title/rightBarButtonItems；`fullScreenSecondary == false` 时下一级页面仅在右列导航栈 push，并把右列页标题、右侧操作按钮、返回按钮（`nav.right.back.<tab>`）镜像到外层通栏导航栏（通栏模式）或右列独立导航栏（左右分开模式）；点击左列任意行时右列原地更新详情，若右列已 push 则重置为所选页重新生成的 Root；`fullScreenSecondary` 关→开时若右列有二级页则弹回 Root；监听尺寸/姿态/trait/设置变化并调用状态机（§4.7） |
+| `JGSMainTabBarController` | 5 Tab 根容器 | `UIViewController` 子类（不继承 `UITabBarController`）；持有 5 个 `JGSBaseNavigationController` 子控制器并常驻视图树（仅切换 `isHidden` 以保留状态）；`additionalSafeAreaInsets.bottom = 56` 为底部栏让位；叠加自绘 `JGSBottomTabBarView`（底部固定、等宽 5 项、顶部 0.5pt 分隔线）；切 Tab 仅更新选中态并更新内存中的 `selectedTabIndex`（仅当前会话，不写 `UserDefaults`；应用每次启动默认选中第 1 个 Tab 即设备 Tab）；TabBar 可见性按「当前是否仍处于该 Tab 一级页」判断（单栏：仅一级页；分屏通栏：恒可见；分屏仅左列：仅一级页），仅右列 push 不改变一级页状态，故不隐藏 TabBar |
+| `JGSAdaptiveTabController` | 每 Tab 的单栏/分屏容器 | 子控制器：`listVC`、`detailHostVC`（右列容器，承载 `JGSRightColumnNavigationController`）；顶部由外层 `UINavigationController` 提供导航栏；按 §4.2 条件计算 `usesSplitLayout`（含 `duoPortraitSplit` 对 Duo 展开竖屏的控制）；分屏约束：`list.width == detail.width == container.width * 0.5`，中间 0.5pt 分割线；单栏时列表全宽、点击 push 详情；统一管理导航栏 title/rightBarButtonItems；`fullScreenSecondary == false` 时下一级页面仅在右列导航栈 push，并把右列页标题、右侧操作按钮、返回按钮（`nav.right.back.<tab>`）镜像到外层通栏导航栏（通栏模式）或右列独立导航栏（左右分开模式）；点击左列任意行时右列原地更新详情，若右列已 push 则重置为所选页重新生成的 Root；`fullScreenSecondary` 关→开时若右列有二级页则弹回 Root；监听尺寸/姿态/trait/设置变化并调用状态机（§4.7）；`lastSelectedPageID(forTabID:)` 仅内存保存（同一会话内切换 Tab 再返回仍保留该 Tab 上次选中页；应用重启后不恢复、各 Tab 回到默认页，设备 Tab 默认 D01），不写入 `jgs.lab.state.lastPage.*` |
 | `JGSRightColumnNavigationController` | 右列独立导航栈（仅右列 push 模式） | `UINavigationController` 子类，嵌入 `detailHostVC`，frame 与右列等宽高；自身导航栏始终隐藏（`setNavigationBarHidden(true, animated: false)`）；导航栈 Root = 当前选中页；`pushViewController` 仅在右列内展示下一级页面，返回只 pop 右列栈；导航项（返回按钮 `nav.right.back.<tab>`、标题、右侧按钮）由 `JGSAdaptiveTabController` 镜像到外层通栏导航栏或右列独立导航栏；切换左列选中行 / 开关关→开时 `popToRootViewController` 并重建所选页 Root |
 | `JGSFeatureRegistry` | 页面注册表 | 静态数据：Tab、分组、页面描述（`id/title/subtitle/icon/factory/caseIDs`）；新增页面只改此处 |
 | `JGSBasePageViewController` | 功能详情页基类 | 提供滚动容器、`addCard`、`addVerificationSection(pageID:)`、`runCasesForPage()`；自动收集本页用例 ID 并展示状态；`viewWillAppear` 仅当 `navigationController?.topViewController === self` 且不属于 `JGSRightColumnNavigationController` 时才恢复外层/自身导航栏，右列 push 页面由右列导航栏隐藏 + 外层/列头镜像提供导航 chrome |
@@ -867,8 +872,9 @@ JGSBaseLabUITests/    # ADP 布局断言
 | `VerificationEngine` | 用例执行 | `@MainActor` 状态发布；自动用例串行执行并计时、超时控制（`Task` + `Task.sleep` 或带超时的 `withThrowingTaskGroup`）；异常捕获转为 failed；手动/UI 用例按类型处理 |
 | `CaseRegistry` | 用例清单 | 集中注册 67 条用例，ID 与附录 A 一一对应；启动时断言无重复 ID |
 | `ReportStore` / `ReportExporter` | 报告持久化与导出 | JSON（附录 B schema）、Markdown 模板、20 份上限清理、分享面板 |
-| `LabSettings` | 设置模型 | 基于 `JGSUserDefaults`，键前缀 `jgs.lab.settings.`；键：`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`（默认 `true`，仅 Duo 展开竖屏控制单栏/分屏）、`fullScreenSecondary`（默认 `true`，分屏下次级页全屏切换/仅右列 push）；外观通过 `window.overrideUserInterfaceStyle` 生效 |
-| `PageStateStore` | 页面状态缓存 | 按页面 `id` 缓存输入内容与滚动偏移，Tab 切换/旋转后恢复；「清除页面缓存」清空 |
+| `LabSettings` | 设置模型 | 基于 `JGSUserDefaults`，键前缀 `jgs.lab.settings.`；**仅 UISwitch 类开关键持久化**：`autoObservePosture`（默认 `true`）、`includeManualHint`（默认 `true`）、`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`（默认 `true`，仅 Duo 展开竖屏控制单栏/分屏）、`fullScreenSecondary`（默认 `true`，分屏下次级页全屏切换/仅右列 push）；`selectedTabIndex`（启动默认第 1 个 Tab 即设备 Tab）、`lastSelectedPageID(forTabID:)`（各 Tab 最近选中页，设备 Tab 默认 D01）、`appearance`（默认「跟随系统」）仅内存、当前会话生效，不落盘，应用重启恢复默认；外观通过 `window.overrideUserInterfaceStyle` 立即生效；启动时清理历史遗留键 `jgs.lab.settings.appearance`、`jgs.lab.settings.selectedTabIndex`、`jgs.lab.state.lastPage.*`（开关类键保留） |
+| `LabLogConfig` | 日志配置模型 | 与 B05/V04 共用，键前缀 `jgs.lab.log.`；**仅 UISwitch 类开关键持久化**：`isEnabled`（日志总开关，默认关）、`useNSLog`（NSLog 开关，默认关）；`mode`（默认 `.func`）、`level`（默认 `.debug`）、`lengthLimit`（默认 `0`）、`truncating`（默认 `.middle`）仅内存、当前会话生效并同步 V04/B05 与 `JGSLogger`，不落盘，应用重启恢复默认；启动时清理历史遗留键 `jgs.lab.log.mode`、`jgs.lab.log.level`、`jgs.lab.log.lengthLimit`、`jgs.lab.log.truncating`（开关类键保留） |
+| `PageStateStore` | 页面状态缓存 | 按页面 `id` 缓存输入内容与滚动偏移（仅当前会话/页面生命周期内，不落盘；Tab 切换/旋转后恢复；应用重启后不恢复）；「清除页面缓存」清空 |
 
 ### 8.4 分屏与导航实现要点（防踩坑清单）
 
@@ -892,13 +898,14 @@ JGSBaseLabUITests/    # ADP 布局断言
 18. **`fullScreenSecondary` 适用范围**：仅影响分屏布局下的下一级页面，单栏布局不受影响；关闭时右列导航栈仍为每 Tab 常驻，切回开启且右列有二级页时必须 `popToRootViewController` 弹回 Root，并同步刷新镜像到外层/右列导航栏的标题、右侧按钮与返回按钮。
 19. **xcconfig 工程级与 Pods target 级分层**：`Config/AppVersion.xcconfig` 配置在工程（Project）级 base configuration；App Target 的 target 级配置仍为 CocoaPods 生成的 `Pods-JGSBaseLab.debug.xcconfig` / `Pods-JGSBaseLab.release.xcconfig`，不要用 `AppVersion.xcconfig` 覆盖 Pods 的 `OTHER_LDFLAGS` 等设置；同时移除 `project.pbxproj` / `project.yml` 中硬编码的 `MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`，避免覆盖 xcconfig 注入值。
 20. **脚本首构建时序**：`update_version_xcconfig.sh` 必须是 app target 的第一个 Build Phase（Compile Sources 之前）；Xcode 在构建阶段开始前已读取 xcconfig，故脚本写入的新 Version/Build 在**下一次构建**才进入产物 `Info.plist`（与 `JGSScripts/JGSModifyConfigBeforeCompile.sh` 约定一致）；每次编译都会改写受版本控制的 `Config/AppVersion.xcconfig`，属于预期变更；验收/测试需连续构建两次或直接校验产物；macOS 下 `sed -i` 必须写为 `sed -i ''`，无 Tag / 非 Git 仓库时按「`JGSVersion` → 当前值/`1.0.0`」回退，不得中断构建。
+21. **点击状态不得落盘（仅 UISwitch 类开关设置持久化）**：只允许将 `LabSettings.autoObservePosture`、`includeManualHint`、`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`、`fullScreenSecondary`（`jgs.lab.settings.*`），`LabLogConfig.isEnabled`、`useNSLog`（`jgs.lab.log.*`），以及 D03 姿态监听开关（`jgs.lab.device.d03.observe`）写入 `UserDefaults`；`LabSettings.selectedTabIndex`、`LabSettings.lastSelectedPageID(forTabID:)`、`LabSettings.appearance` 与 `LabLogConfig.mode`/`level`/`lengthLimit`/`truncating` 必须仅保存在内存（当前会话生效），不得落盘，应用启动不得从 `UserDefaults` 恢复上次点击选中的 Tab/菜单行/分段或选项按钮，均回到默认初始值（第 1 个 Tab 即设备 Tab、设备 Tab 默认 D01、外观「跟随系统」、日志模式 `func`、级别 `debug`、长度限制 0、截断方式 `middle`）；启动时清理历史遗留的旧键 `jgs.lab.settings.appearance`、`jgs.lab.settings.selectedTabIndex`、`jgs.lab.state.lastPage.*`、`jgs.lab.log.mode`、`jgs.lab.log.level`、`jgs.lab.log.lengthLimit`、`jgs.lab.log.truncating`，避免旧版本残留恢复；报告历史/索引（`ReportStore`）、演示 UserDefaults/Keychain 数据与 B01/B02 演示键索引、Documents 导出报告保持原持久化，不受此限制。
 
 ### 8.5 测试要求
 
 | 测试 | 范围 | 要求 |
 | --- | --- | --- |
-| 单元测试 `JGSBaseLabTests` | VerificationEngine、CaseRegistry（ID 唯一性、数量 67）、ReportExporter（JSON/Markdown 快照字段）、PageStateStore、LabSettings | 通过率 100%；纯逻辑用例（JSON、集合、Base64、AES 往返等）可脱离 UI 单测；`duoPortraitSplit`、`fullScreenSecondary` 默认值 `true` 与持久化/变更通知可单测 |
-| UI 自动化 `JGSBaseLabUITests` | ADP-01 ~ ADP-09 + 页面全量冒烟 + 新增行为扩展用例 | 在 iPhone、iPad、iPhone Duo 模拟器上断言几何、顶部通栏/左右分开切换、底部通栏/仅左列切换、非分屏与仅左列时次级页隐藏 TabBar、状态保持、滚动不收起；并覆盖 25 页打开、无原始 key 泄漏与验证中心一键运行导出。新增扩展用例：`testDuoPortraitSplitToggle`（Duo 展开竖屏关闭「iPhone Duo 竖屏左右分屏」→ 单栏：左列列表全宽、右列详情消失、TabBar 全宽且仅一级页可见；开启 → 恢复 50/50 分屏；旋转横屏仍 50/50 分屏；其他设备不受影响）与 `testRightPaneSecondaryPushAndLeftReset`（关闭「次级页全屏切换」后右列 push：`detail.<page>` 宽度 ≈ 窗口 50%、minX ≈ 窗口中线、左列列表仍可见；返回按钮 `nav.right.back.<tab>` 存在于通栏/右列独立导航栏，右列自身导航栏隐藏，点击后仅返回右列 Root；左列点击任意行后右列二级页消失并显示所选页 Root、返回按钮消失；外层 Tab 导航栈不变；仅左列模式下右列 push 不隐藏左列底部 TabBar；开关关→开时右列弹回 Root） |
+| 单元测试 `JGSBaseLabTests` | VerificationEngine、CaseRegistry（ID 唯一性、数量 67）、ReportExporter（JSON/Markdown 快照字段）、PageStateStore、LabSettings、LabLogConfig | 通过率 100%；纯逻辑用例（JSON、集合、Base64、AES 往返等）可脱离 UI 单测；`duoPortraitSplit`、`fullScreenSecondary` 默认值 `true` 与持久化/变更通知可单测；仅 UISwitch 类开关落盘，`selectedTabIndex`/`lastSelectedPageID`/`appearance` 与 `LabLogConfig.mode`/`level`/`lengthLimit`/`truncating` 不落盘、启动清理历史遗留旧键可单测 |
+| UI 自动化 `JGSBaseLabUITests` | ADP-01 ~ ADP-09 + 页面全量冒烟 + 新增行为扩展用例 | 在 iPhone、iPad、iPhone Duo 模拟器上断言几何、顶部通栏/左右分开切换、底部通栏/仅左列切换、非分屏与仅左列时次级页隐藏 TabBar、状态保持（仅会话内）、非开关点击状态重启不恢复（仅开关持久化）、滚动不收起；并覆盖 25 页打开、无原始 key 泄漏与验证中心一键运行导出。新增扩展用例：`testDuoPortraitSplitToggle`（Duo 展开竖屏关闭「iPhone Duo 竖屏左右分屏」→ 单栏：左列列表全宽、右列详情消失、TabBar 全宽且仅一级页可见；开启 → 恢复 50/50 分屏；旋转横屏仍 50/50 分屏；其他设备不受影响）与 `testRightPaneSecondaryPushAndLeftReset`（关闭「次级页全屏切换」后右列 push：`detail.<page>` 宽度 ≈ 窗口 50%、minX ≈ 窗口中线、左列列表仍可见；返回按钮 `nav.right.back.<tab>` 存在于通栏/右列独立导航栏，右列自身导航栏隐藏，点击后仅返回右列 Root；左列点击任意行后右列二级页消失并显示所选页 Root、返回按钮消失；外层 Tab 导航栈不变；仅左列模式下右列 push 不隐藏左列底部 TabBar；开关关→开时右列弹回 Root）与 `testNonSwitchClickStateNotPersistedAcrossRelaunch`（位于 `JGSBaseLabUITests/JGSAdaptiveLayoutUITests.swift`：先以 `-JGSBaseLabResetState` 启动清理磁盘状态并退出；不带该参数启动后切换 Tab（安全 Tab）、选中 S02、进入实验室 Tab 的 V04 修改外观分段（深色）、日志模式/级别/截断分段并关闭「iPhone Duo 竖屏左右分屏」开关；退出后再次不带参数启动，断言 TabBar 回到设备 Tab 且仅设备 Tab 选中、设备列表默认选中 D01 并展示 D01、安全 Tab 回到 S01（非 S02）、V04 外观/日志模式/级别/截断回到默认分段且非修改后分段、`v04.switch.duoPortraitSplit` 保持关闭（"0"）；用例结束清理标准 UserDefaults） |
 | 构建产物与版本配置验证 | `Config/AppVersion.xcconfig`、`Tools/update_version_xcconfig.sh`、构建产物 `Info.plist` | 验证构建产物 `Info.plist` 的 `CFBundleShortVersionString == JGSourceBase Tag`（当前 `1.4.6`）、`CFBundleVersion` 为 12 位 `yyyyMMddHHmm` 时间戳；脚本改写 `AppVersion.xcconfig` 后再次构建生效；无 Tag 时回退 `JGSVersion`、再回退当前值/`1.0.0` 的逻辑可验证；工程级与 Pods target 级配置分层正确、无硬编码版本覆盖 |
 | 手工走查 | 适配矩阵（7.6）、可访问性、深色模式 | 按第 10 章验收清单逐项打勾并留 screenshot |
 | 真机 | 至少 1 台 iPhone、1 台 iPad；iPhone Duo 真机可用时补测 | 性能与安全键盘、完整性校验、RSA/AES 结果以真机为准 |
@@ -1165,7 +1172,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 | ADP-08 | 滚动不收起导航栏与 TabBar | U | 导航栏滚动不隐藏/缩小；可见的 TabBar 不随滚动最小化或收起；按可见性规则展示 |
 | ADP-09 | 深色模式可用 | U | 切换深色模式后页面不空白、文字/背景对比清晰；TabBar 与导航栏背景符合主题；不产生布局错位 |
 
-> 新增行为（iPhone Duo 竖屏单栏/分屏切换、分屏右列独立 push 与左列点击重置 Root）由 UI 自动化扩展用例 `testDuoPortraitSplitToggle`、`testRightPaneSecondaryPushAndLeftReset` 覆盖；ADP 用例数量保持 9 条、总用例数量保持 67 条。
+> 新增行为（iPhone Duo 竖屏单栏/分屏切换、分屏右列独立 push 与左列点击重置 Root、仅开关持久化且非开关点击状态重启不恢复）由 UI 自动化扩展用例 `testDuoPortraitSplitToggle`、`testRightPaneSecondaryPushAndLeftReset`、`testNonSwitchClickStateNotPersistedAcrossRelaunch` 覆盖；ADP 用例数量保持 9 条、总用例数量保持 67 条。`testNonSwitchClickStateNotPersistedAcrossRelaunch` 覆盖：切换安全 Tab 选中 S02、在 V04 修改外观分段（深色）与日志模式/级别/截断分段并关闭「iPhone Duo 竖屏左右分屏」开关后退出，再次不带参数启动，断言 TabBar 回到设备 Tab 且仅设备 Tab 选中、设备列表默认选中 D01 并展示 D01、安全 Tab 回到 S01（非 S02）、V04 外观/日志模式/级别/截断回到默认分段且非修改后分段、`v04.switch.duoPortraitSplit` 保持关闭（"0"）；用例开始以 `-JGSBaseLabResetState` 清理磁盘状态，结束清理标准 UserDefaults；该扩展用例不计入 ADP 用例数。
 
 ---
 

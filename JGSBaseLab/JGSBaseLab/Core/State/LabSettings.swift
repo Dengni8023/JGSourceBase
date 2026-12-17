@@ -1,6 +1,11 @@
 import UIKit
 
-/// App-level settings persisted in UserDefaults (PRD §5.5 V04, §8.3).
+/// App-level settings (PRD §4.5, §5.5 V04, §8.3).
+///
+/// Persistence boundary: only `UISwitch`-style toggles are stored in `UserDefaults`.
+/// Click-selection states (selected tab, selected page menu row, appearance segment) live in
+/// memory only, so a relaunch always starts from the default state instead of restoring what
+/// the user clicked in the previous session.
 final class LabSettings {
     static let shared = LabSettings(defaults: makeDefaults())
 
@@ -38,38 +43,52 @@ final class LabSettings {
 
     private enum Keys {
         static let prefix = "jgs.lab.settings."
-        static let appearance = prefix + "appearance"
-        static let selectedTabIndex = prefix + "selectedTabIndex"
+        /// Legacy keys from builds that persisted click-selection states; purged on launch.
+        static let legacyAppearance = prefix + "appearance"
+        static let legacySelectedTabIndex = prefix + "selectedTabIndex"
+        static let legacyLastPagePrefix = "jgs.lab.state.lastPage."
         static let autoObservePosture = prefix + "autoObservePosture"
         static let includeManualHint = prefix + "includeManualHint"
         static let unifiedTopNavigation = prefix + "unifiedTopNavigation"
         static let fullWidthTabBar = prefix + "fullWidthTabBar"
         static let duoPortraitSplit = prefix + "duoPortraitSplit"
         static let fullScreenSecondary = prefix + "fullScreenSecondary"
-        static let lastPagePrefix = "jgs.lab.state.lastPage."
     }
 
     private let defaults: UserDefaults
 
+    // Session-only click states (never written to disk).
+    private var storedAppearance: Appearance = .system
+    private var storedSelectedTabIndex: Int = 0
+    private var lastSelectedPageIDs: [String: String] = [:]
+
     private init(defaults: UserDefaults) {
         self.defaults = defaults
+        purgeLegacyClickState()
     }
 
-    var appearance: Appearance {
-        get {
-            guard let raw = defaults.string(forKey: Keys.appearance),
-                  let value = Appearance(rawValue: raw) else { return .system }
-            return value
+    /// Removes click-state keys written by older builds so an upgrade cannot restore them.
+    private func purgeLegacyClickState() {
+        defaults.removeObject(forKey: Keys.legacyAppearance)
+        defaults.removeObject(forKey: Keys.legacySelectedTabIndex)
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Keys.legacyLastPagePrefix) {
+            defaults.removeObject(forKey: key)
         }
+    }
+
+    /// Appearance segment click is session-only; relaunch returns to `.system` (PRD §5.5 V04).
+    var appearance: Appearance {
+        get { storedAppearance }
         set {
-            defaults.set(newValue.rawValue, forKey: Keys.appearance)
+            storedAppearance = newValue
             applyAppearanceToAllWindows()
         }
     }
 
+    /// Bottom tab selection is session-only; relaunch starts on the first tab (PRD §4.3, §4.5).
     var selectedTabIndex: Int {
-        get { min(max(defaults.integer(forKey: Keys.selectedTabIndex), 0), 4) }
-        set { defaults.set(min(max(newValue, 0), 4), forKey: Keys.selectedTabIndex) }
+        get { min(max(storedSelectedTabIndex, 0), 4) }
+        set { storedSelectedTabIndex = min(max(newValue, 0), 4) }
     }
 
     var autoObservePosture: Bool {
@@ -143,16 +162,17 @@ final class LabSettings {
         }
     }
 
+    /// Left-menu selection is kept in memory per tab for the current session only; relaunch
+    /// falls back to each tab's default page (PRD §4.5, §4.7).
     func lastSelectedPageID(forTabID tabID: String) -> String? {
-        defaults.string(forKey: Keys.lastPagePrefix + tabID)
+        lastSelectedPageIDs[tabID]
     }
 
     func setLastSelectedPageID(_ pageID: String?, forTabID tabID: String) {
-        let key = Keys.lastPagePrefix + tabID
         if let pageID {
-            defaults.set(pageID, forKey: key)
+            lastSelectedPageIDs[tabID] = pageID
         } else {
-            defaults.removeObject(forKey: key)
+            lastSelectedPageIDs.removeValue(forKey: tabID)
         }
     }
 

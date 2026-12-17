@@ -2,7 +2,10 @@ import Foundation
 import JGSourceBase
 
 /// Shared logger configuration model used by B05 (日志与文件) and V04 (设置) — PRD §5.4 B05, §5.5 V04.
-/// Persisted in `UserDefaults.standard` (cleared by `-JGSBaseLabResetState`) and applied to `JGSLogger`.
+///
+/// Persistence boundary: only `UISwitch`-style toggles (`isEnabled`, `useNSLog`) are stored in
+/// `UserDefaults`. Segment/chip selections and the length limit are session-only and reset to
+/// their defaults on relaunch (PRD §5.4 B05, §5.5 V04).
 final class LabLogConfig {
 
     static let shared = LabLogConfig()
@@ -12,17 +15,28 @@ final class LabLogConfig {
     private enum Keys {
         static let prefix = "jgs.lab.log."
         static let enabled = prefix + "enabled"
-        static let mode = prefix + "mode"
-        static let level = prefix + "level"
         static let useNSLog = prefix + "useNSLog"
-        static let lengthLimit = prefix + "lengthLimit"
-        static let truncating = prefix + "truncating"
+        /// Legacy keys from builds that persisted non-switch selections; purged on launch.
+        static let legacyMode = prefix + "mode"
+        static let legacyLevel = prefix + "level"
+        static let legacyLengthLimit = prefix + "lengthLimit"
+        static let legacyTruncating = prefix + "truncating"
     }
 
     private let defaults: UserDefaults
 
+    // Session-only non-switch configuration (never written to disk).
+    private var storedMode: JGSLogMode = .func
+    private var storedLevel: JGSLogLevel = .debug
+    private var storedLengthLimit: Int = 0
+    private var storedTruncating: JGSLogTruncating = .middle
+
     private init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        defaults.removeObject(forKey: Keys.legacyMode)
+        defaults.removeObject(forKey: Keys.legacyLevel)
+        defaults.removeObject(forKey: Keys.legacyLengthLimit)
+        defaults.removeObject(forKey: Keys.legacyTruncating)
     }
 
     /// Master switch. Off by default so the demo does not pollute the console (PRD B05).
@@ -35,25 +49,21 @@ final class LabLogConfig {
         }
     }
 
+    /// Mode segment/chip selection is session-only (default `.func`).
     var mode: JGSLogMode {
-        get {
-            let raw = defaults.object(forKey: Keys.mode) as? Int ?? JGSLogMode.func.rawValue
-            return JGSLogMode(rawValue: raw) ?? .func
-        }
+        get { storedMode }
         set {
-            defaults.set(newValue.rawValue, forKey: Keys.mode)
+            storedMode = newValue
             apply()
             notifyChange()
         }
     }
 
+    /// Level segment/chip selection is session-only (default `.debug`).
     var level: JGSLogLevel {
-        get {
-            let raw = defaults.object(forKey: Keys.level) as? Int ?? JGSLogLevel.debug.rawValue
-            return JGSLogLevel(rawValue: raw) ?? .debug
-        }
+        get { storedLevel }
         set {
-            defaults.set(newValue.rawValue, forKey: Keys.level)
+            storedLevel = newValue
             apply()
             notifyChange()
         }
@@ -69,23 +79,21 @@ final class LabLogConfig {
         }
     }
 
-    /// 0 means unlimited; values below `JGSLogger.lengthMin` are treated as unlimited by the library.
+    /// Length limit input is session-only (default 0, meaning unlimited).
     var lengthLimit: Int {
-        get { defaults.integer(forKey: Keys.lengthLimit) }
+        get { storedLengthLimit }
         set {
-            defaults.set(max(0, newValue), forKey: Keys.lengthLimit)
+            storedLengthLimit = max(0, newValue)
             apply()
             notifyChange()
         }
     }
 
+    /// Truncating segment/chip selection is session-only (default `.middle`).
     var truncating: JGSLogTruncating {
-        get {
-            let raw = defaults.object(forKey: Keys.truncating) as? Int ?? JGSLogTruncating.middle.rawValue
-            return JGSLogTruncating(rawValue: raw) ?? .middle
-        }
+        get { storedTruncating }
         set {
-            defaults.set(newValue.rawValue, forKey: Keys.truncating)
+            storedTruncating = newValue
             apply()
             notifyChange()
         }
