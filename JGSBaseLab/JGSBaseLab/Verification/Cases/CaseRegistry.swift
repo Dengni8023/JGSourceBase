@@ -1,3 +1,15 @@
+//
+//  CaseRegistry.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:33.
+//  Modified by 梅继高 on 2026/12/17 00:11.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：验证用例中央注册表，按分组汇总全部自动、UI 自动化与手动用例并校验 ID 唯一。
+//
+
 import Foundation
 
 /// Central registry of verification cases (PRD §6.1, §8.3).

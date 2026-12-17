@@ -1,3 +1,15 @@
+//
+//  JGSAdaptiveLayoutUITests.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:22.
+//  Modified by 梅继高 on 2026/12/17 23:50.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：自适应布局与状态持久化 UI 自动化测试，覆盖分屏、导航、TabBar、Duo 竖屏与重启重置。
+//
+
 import XCTest
 import UIKit
 

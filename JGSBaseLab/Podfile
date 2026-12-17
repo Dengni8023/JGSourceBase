@@ -1,3 +1,15 @@
+#
+#  Podfile
+#  JGSBaseLab
+#
+#  Created by 梅继高 on 2026/12/16 22:21.
+#  Modified by 梅继高 on 2026/12/16 22:21.
+#
+#  Copyright © 2026 MeiJiGao. All rights reserved.
+#
+#  功能说明：CocoaPods 依赖配置，声明 iOS 平台、工作区并本地引入 JGSourceBase。
+#
+
 source 'https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
 
 platform :ios, '15.0'

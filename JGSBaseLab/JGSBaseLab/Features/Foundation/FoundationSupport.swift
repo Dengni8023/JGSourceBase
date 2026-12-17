@@ -1,3 +1,15 @@
+//
+//  FoundationSupport.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:32.
+//  Modified by 梅继高 on 2026/12/17 00:32.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：基础模块文件辅助工具（文件信息、写入读取、MIME 类型与路径处理）。
+//
+
 import Foundation
 import JGSourceBase
 

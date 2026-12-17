@@ -1,3 +1,15 @@
+//
+//  DevicePages.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:11.
+//  Modified by 梅继高 on 2026/12/17 00:26.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：设备 Tab 的页面工厂集合（D01–D06）。
+//
+
 import UIKit
 
 /// Page factories for the Device tab (D01–D06).

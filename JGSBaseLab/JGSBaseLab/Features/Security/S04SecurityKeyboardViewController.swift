@@ -1,3 +1,15 @@
+//
+//  S04SecurityKeyboardViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:36.
+//  Modified by 梅继高 on 2026/12/17 00:36.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：S04 安全键盘页，演示自定义安全键盘输入与校验。
+//
+
 import UIKit
 import JGSourceBase
 

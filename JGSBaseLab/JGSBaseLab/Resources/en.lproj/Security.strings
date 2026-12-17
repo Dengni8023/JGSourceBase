@@ -1,3 +1,15 @@
+/*
+//  Security.strings
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 19:40.
+//  Modified by 梅继高 on 2026/12/17 19:41.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：安全模块（S01–S05）英文文案。
+*/
+
 /* JGSBase Lab - Security tab S01-S05 & SEC cases (en) */
 
 /* S01 AES 加解密 */

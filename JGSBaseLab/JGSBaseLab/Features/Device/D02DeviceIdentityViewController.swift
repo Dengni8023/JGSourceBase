@@ -1,3 +1,15 @@
+//
+//  D02DeviceIdentityViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:24.
+//  Modified by 梅继高 on 2026/12/17 00:28.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：D02 机型识别页，将机器标识映射为内置设备列表与市场名称。
+//
+
 import UIKit
 import JGSourceBase
 

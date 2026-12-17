@@ -1,3 +1,15 @@
+//
+//  V01VerificationCenterViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 00:29.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：V01 验证中心页，展示通过率、分组列表、一键运行/取消与最近报告入口。
+//
+
 import UIKit
 import JGSourceBase
 

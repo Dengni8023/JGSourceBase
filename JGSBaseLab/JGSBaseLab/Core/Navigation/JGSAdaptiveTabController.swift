@@ -1,3 +1,15 @@
+//
+//  JGSAdaptiveTabController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:21.
+//  Modified by 梅继高 on 2026/12/17 23:08.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：单 Tab 自适应容器：单栏/左右双屏布局切换、右列独立导航栈、导航栏通栏或分列镜像、页面选中与设置变化响应。
+//
+
 import UIKit
 import JGSourceBase
 

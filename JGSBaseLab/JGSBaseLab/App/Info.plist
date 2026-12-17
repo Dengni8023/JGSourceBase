@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Info.plist
+  JGSBaseLab
+
+  Created by 梅继高 on 2026/12/16 22:14.
+  Modified by 梅继高 on 2026/12/16 22:25.
+
+  Copyright © 2026 MeiJiGao. All rights reserved.
+
+  功能说明：应用 Info.plist，配置显示名、Bundle ID、版本号、启动页、场景配置与支持方向。
+-->
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>

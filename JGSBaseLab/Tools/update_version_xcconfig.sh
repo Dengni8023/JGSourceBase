@@ -1,17 +1,16 @@
 #!/bin/sh
 #
-# update_version_xcconfig.sh
-# JGSBaseLab
+#  update_version_xcconfig.sh
+#  JGSBaseLab
 #
-# 编译前同步应用 Version / Build 到 Config/AppVersion.xcconfig（工程级 base configuration）：
-# 1. Version（MARKETING_VERSION）：读取 JGSourceBase 的 Git Tag（优先，去除前导 v）；
-#    若无 Tag，则回退读取 JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig 中的 JGSVersion；
-#    仍无法获取时保留 xcconfig 当前值，最后兜底 1.0.0。
-# 2. Build（CURRENT_PROJECT_VERSION）：读取系统时间「年月日时分」yyyyMMddHHmm（12 位数字）。
+#  Created by 梅继高 on 2026/12/17 23:07.
+#  Modified by 梅继高 on 2026/12/17 23:07.
 #
-# 说明：Xcode 在 Build Phase 执行前已经读取 xcconfig，因此本次改写对下一次构建生效
-# （与仓库 JGSScripts/JGSModifyConfigBeforeCompile.sh 的约定一致）；每次编译都会更新该受控文件。
+#  Copyright © 2026 MeiJiGao. All rights reserved.
 #
+#  功能说明：编译前脚本，读取 JGSourceBase 最新 Tag/JGSVersion 作为 Version、系统年月日时分作为 Build，并同步写入 Config/AppVersion.xcconfig。
+#
+
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -48,11 +47,19 @@ fi
 BUILD="$(date '+%Y%m%d%H%M')"
 
 if [ ! -f "${CONFIG_FILE}" ]; then
+    NOW="$(date '+%Y/%m/%d %H:%M')"
     cat > "${CONFIG_FILE}" <<EOF
+//
 //  AppVersion.xcconfig
 //  JGSBaseLab
 //
-//  由 Tools/update_version_xcconfig.sh 在编译前自动更新，请勿手工修改。
+//  Created by 梅继高 on ${NOW}.
+//  Modified by 梅继高 on ${NOW}.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：应用 Version / Build 统一配置（工程级 base configuration），由编译前脚本 Tools/update_version_xcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase 最新 Git Tag（无 Tag 回退 JGSVersion），CURRENT_PROJECT_VERSION 取编译时系统时间 yyyyMMddHHmm。
+//
 
 MARKETING_VERSION = ${VERSION}
 CURRENT_PROJECT_VERSION = ${BUILD}

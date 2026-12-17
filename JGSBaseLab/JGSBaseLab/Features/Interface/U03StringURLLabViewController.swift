@@ -1,3 +1,15 @@
+//
+//  U03StringURLLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:26.
+//  Modified by 梅继高 on 2026/12/17 00:28.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：U03 字符串与 URL 页，演示字符串操作与 URL 解析。
+//
+
 import UIKit
 import JGSourceBase
 

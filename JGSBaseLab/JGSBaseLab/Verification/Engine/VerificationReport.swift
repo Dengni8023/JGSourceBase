@@ -1,3 +1,15 @@
+//
+//  VerificationReport.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:23.
+//  Modified by 梅继高 on 2026/12/17 00:23.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：验证报告模型与 ISO 8601 日期编解码，定义报告序列化结构。
+//
+
 import Foundation
 
 /// ISO 8601 date codec used by the report schema (Appendix B: dates carry a timezone offset,

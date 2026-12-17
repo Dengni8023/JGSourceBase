@@ -1,3 +1,15 @@
+//
+//  VerificationModels.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:33.
+//  Modified by 梅继高 on 2026/12/17 00:23.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：验证领域模型（用例类型、结果状态、分组与报告条目）。
+//
+
 import Foundation
 
 /// Verification case type (PRD §6.1).

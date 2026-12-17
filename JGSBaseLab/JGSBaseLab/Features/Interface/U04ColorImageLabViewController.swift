@@ -1,3 +1,15 @@
+//
+//  U04ColorImageLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:27.
+//  Modified by 梅继高 on 2026/12/17 00:28.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：U04 颜色与图片页，演示 UIColor / UIImage 扩展能力。
+//
+
 import UIKit
 import JGSourceBase
 

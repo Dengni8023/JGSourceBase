@@ -1,3 +1,15 @@
+//
+//  U02AlertLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 00:25.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：U02 弹窗实验室页，演示 UIAlertController 封装能力。
+//
+
 import UIKit
 import JGSourceBase
 

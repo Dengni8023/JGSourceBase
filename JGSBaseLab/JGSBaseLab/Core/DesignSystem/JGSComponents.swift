@@ -1,3 +1,15 @@
+//
+//  JGSComponents.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:16.
+//  Modified by 梅继高 on 2026/12/17 21:22.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：通用 UI 组件库（卡片、徽章、键值行、开关行、分段行等页面复用控件）。
+//
+
 import UIKit
 
 /// Card container used by every page (PRD §4.1).

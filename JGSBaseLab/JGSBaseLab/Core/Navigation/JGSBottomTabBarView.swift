@@ -1,3 +1,15 @@
+//
+//  JGSBottomTabBarView.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:30.
+//  Modified by 梅继高 on 2026/12/17 21:38.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：自定义底部 TabBar 视图，展示五个固定 Tab 的选中态并回调点击事件。
+//
+
 import UIKit
 
 protocol JGSBottomTabBarViewDelegate: AnyObject {

@@ -1,3 +1,15 @@
+//
+//  JGSMainTabBarController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:21.
+//  Modified by 梅继高 on 2026/12/17 21:38.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：根 Tab 容器，管理五个固定 Tab 的切换、底部 TabBar 可见性与选中态。
+//
+
 import UIKit
 
 /// Root tab container: five fixed tabs with a custom bottom bar (PRD §3.1, §4.3).

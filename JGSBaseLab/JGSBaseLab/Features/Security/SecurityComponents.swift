@@ -1,3 +1,15 @@
+//
+//  SecurityComponents.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:32.
+//  Modified by 梅继高 on 2026/12/17 21:22.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：安全模块共享格式化辅助与通用 Hero 头部组件。
+//
+
 import UIKit
 
 /// Formatting helpers shared by the Security tab pages and cases.

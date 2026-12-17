@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  PrivacyInfo.xcprivacy
+  JGSBaseLab
+
+  Created by 梅继高 on 2026/12/16 22:14.
+  Modified by 梅继高 on 2026/12/16 22:14.
+
+  Copyright © 2026 MeiJiGao. All rights reserved.
+
+  功能说明：应用隐私清单，声明跟踪状态、跟踪域与需理由 API 的使用。
+-->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

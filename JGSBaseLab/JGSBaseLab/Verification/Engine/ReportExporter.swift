@@ -1,3 +1,15 @@
+//
+//  ReportExporter.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:23.
+//  Modified by 梅继高 on 2026/12/17 00:23.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：报告导出器，生成 Markdown 与 JSON 两种格式并保证敏感信息脱敏。
+//
+
 import Foundation
 
 /// Builds the two export formats: Markdown (PRD §6.4 template) and JSON (Appendix B schema).

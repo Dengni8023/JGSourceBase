@@ -1,3 +1,15 @@
+//
+//  FoundationCases.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:11.
+//  Modified by 梅继高 on 2026/12/17 00:46.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：基础 Tab 自动验证用例（BASE-01 ~ BASE-16），并在结束时恢复被修改状态。
+//
+
 import Foundation
 import JGSourceBase
 

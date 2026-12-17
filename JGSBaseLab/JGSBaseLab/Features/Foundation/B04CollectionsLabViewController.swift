@@ -1,3 +1,15 @@
+//
+//  B04CollectionsLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:35.
+//  Modified by 梅继高 on 2026/12/17 00:35.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：B04 集合与数据扩展页，演示 NSArray/NSDictionary/NSSet/NSNumber/NSData/NSDate 扩展能力。
+//
+
 import UIKit
 
 /// B04 集合与数据扩展 — NSArray/NSDictionary/NSSet/NSNumber/NSData/NSDate category demos (PRD §5.4 B04).

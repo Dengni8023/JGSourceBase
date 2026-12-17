@@ -1,4 +1,19 @@
+#
+#  project.yml
+#  JGSBaseLab
+#
+#  Created by 梅继高 on 2026/12/16 22:21.
+#  Modified by 梅继高 on 2026/12/18 07:20.
+#
+#  Copyright © 2026 MeiJiGao. All rights reserved.
+#
+#  功能说明：XcodeGen 工程描述文件，定义工程属性与组织名、Target、构建配置、编译前脚本与 Scheme。
+#
+
 name: JGSBaseLab
+
+attributes:
+  ORGANIZATIONNAME: MeiJiGao
 
 options:
   bundleIdPrefix: com.meijigao
@@ -39,7 +54,7 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.jgsbaselab
+        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.JGSourceBaseLab-Pod
         PRODUCT_NAME: JGSBaseLab
         INFOPLIST_FILE: JGSBaseLab/App/Info.plist
         GENERATE_INFOPLIST_FILE: "NO"
@@ -58,7 +73,7 @@ targets:
       - path: JGSBaseLabUITests
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.jgsbaselab.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.JGSourceBaseLab-Pod.uitests
         GENERATE_INFOPLIST_FILE: "YES"
         TEST_TARGET_NAME: JGSBaseLab
     dependencies:

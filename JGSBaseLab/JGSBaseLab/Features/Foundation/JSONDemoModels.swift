@@ -1,3 +1,15 @@
+//
+//  JSONDemoModels.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:32.
+//  Modified by 梅继高 on 2026/12/17 00:43.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：B03 演示用 JSON 模型定义与转换辅助数据。
+//
+
 import Foundation
 import JGSourceBase
 

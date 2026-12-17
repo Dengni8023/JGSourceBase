@@ -1,3 +1,15 @@
+//
+//  LabAppInfo.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:23.
+//  Modified by 梅继高 on 2026/12/17 00:23.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：应用与库元数据统一来源（版本、构建号、Bundle ID、系统信息等），供报告与 V05 使用。
+//
+
 import UIKit
 import JGSourceBase
 

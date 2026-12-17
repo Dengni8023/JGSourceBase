@@ -1,3 +1,15 @@
+//
+//  SceneDelegate.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:21.
+//  Modified by 梅继高 on 2026/12/17 21:22.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：窗口场景代理，创建主窗口并装配根导航容器。
+//
+
 import UIKit
 import JGSourceBase
 

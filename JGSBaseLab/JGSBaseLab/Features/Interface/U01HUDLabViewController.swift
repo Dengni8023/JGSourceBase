@@ -1,3 +1,15 @@
+//
+//  U01HUDLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 21:22.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：U01 HUD 实验室页，演示 Loading HUD 与 Toast 能力。
+//
+
 import UIKit
 import JGSourceBase
 

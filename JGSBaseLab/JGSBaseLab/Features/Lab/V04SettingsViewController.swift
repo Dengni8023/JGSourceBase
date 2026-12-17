@@ -1,3 +1,15 @@
+//
+//  V04SettingsViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:26.
+//  Modified by 梅继高 on 2026/12/17 23:06.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：V04 设置页，管理外观、日志配置、运行偏好、导航开关、数据清理与关于入口。
+//
+
 import UIKit
 import JGSourceBase
 

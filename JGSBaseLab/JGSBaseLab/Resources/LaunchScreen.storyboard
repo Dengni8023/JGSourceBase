@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LaunchScreen.storyboard
+  JGSBaseLab
+
+  Created by 梅继高 on 2026/12/16 22:14.
+  Modified by 梅继高 on 2026/12/17 22:00.
+
+  Copyright © 2026 MeiJiGao. All rights reserved.
+
+  功能说明：启动屏幕故事板，展示品牌渐变背景与启动 Logo。
+-->
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="26500" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="JGS-Launch-VC">
     <device id="retina6_12" orientation="portrait" appearance="dark"/>
     <dependencies>

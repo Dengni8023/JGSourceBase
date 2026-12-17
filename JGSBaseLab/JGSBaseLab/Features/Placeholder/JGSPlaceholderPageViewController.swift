@@ -1,3 +1,15 @@
+//
+//  JGSPlaceholderPageViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:19.
+//  Modified by 梅继高 on 2026/12/16 22:19.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：M1 占位页面，用于早期验证导航、分屏布局与状态保持。
+//
+
 import UIKit
 
 /// M1 placeholder page. It validates navigation, split layout and state restoration

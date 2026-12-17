@@ -1,3 +1,15 @@
+//
+//  D03PostureViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:24.
+//  Modified by 梅继高 on 2026/12/17 00:28.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：D03 姿态与折叠页，展示折叠设备姿态、铰链数据及变化监听。
+//
+
 import UIKit
 import JGSourceBase
 

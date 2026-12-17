@@ -1,3 +1,15 @@
+//
+//  JGSFeatureListViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:20.
+//  Modified by 梅继高 on 2026/12/16 22:23.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：功能菜单列表页，渲染分组与页面行，在单栏或左列承载点击选中。
+//
+
 import UIKit
 
 protocol JGSFeatureListViewControllerDelegate: AnyObject {

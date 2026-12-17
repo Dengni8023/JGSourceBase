@@ -6,7 +6,7 @@
 | 项目 | 取值 |
 | --- | --- |
 | 应用名称 | JGSBase Lab（中文显示名：JGSBase 实验室） |
-| Bundle ID | `com.meijigao.jgsbaselab` |
+| Bundle ID | `com.meijigao.JGSourceBaseLab-Pod` |
 | 平台 | iOS（iPhone、iPad，含 iPhone Duo 折叠设备） |
 | 兼容性 | iOS 15.0+；Xcode 27.2+ |
 | 依赖基线 | JGSourceBase 1.4.7（本地 Pod：`:path` 指向仓库根目录） |
@@ -789,7 +789,8 @@ end
 ```
 
 - 工程配置：
-  - `PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.jgsbaselab`
+  - `PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBaseLab-Pod`（应用主 Target；UI 测试 Target `JGSBaseLabUITests` 为 `com.meijigao.JGSourceBaseLab-Pod.uitests`）
+  - `ORGANIZATIONNAME = MeiJiGao`（Xcode 工程 Organization 设为 `MeiJiGao`）
   - `IPHONEOS_DEPLOYMENT_TARGET = 15.0`；`SWIFT_VERSION` 随 Xcode 27.2 模板；`TARGETED_DEVICE_FAMILY = 1,2`
   - `OTHER_LDFLAGS` 追加 `-ObjC`（保证 Objective-C Category 被加载）
   - 如需在 Swift 中直接使用全部头文件，可建 Bridging Header：`#import <JGSourceBase/JGSourceBase.h>`
@@ -806,6 +807,25 @@ end
   - **配置分层**：`AppVersion.xcconfig` 为工程级（Project）base configuration；App Target 仍保留 CocoaPods 生成的 `Pods-JGSBaseLab.debug.xcconfig` / `Pods-JGSBaseLab.release.xcconfig` 作为 target 级配置（继承工程级设置，xcconfig 中不覆盖 Pods 的 `OTHER_LDFLAGS` 等设置）。工程构建配置中不再硬编码 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`（`project.yml` 的 `MARKETING_VERSION: "1.0.0"`、`CURRENT_PROJECT_VERSION: "1"` 一并移除）。
   - **时序注意（已知行为）**：Xcode 在构建阶段开始前已读取 xcconfig，因此脚本改写后的值在**下一次构建**生效（与仓库现有 `JGSScripts/JGSModifyConfigBeforeCompile.sh` 的约定一致）；每次编译都会更新受版本控制的 `AppVersion.xcconfig`（属于预期变更，不视为脏文件）。
   - 脚本仅使用系统自带 `sh`、`git`、`sed`、`date`，不引入任何第三方依赖。
+- **代码/配置文件头部注释规范**：项目所有代码与配置文件统一采用 Xcode 模板风格头部注释，包含以下要素：
+  - 文件名（与磁盘实际文件名一致）；
+  - 创建时间与修改时间（精确到分，格式 `yyyy/MM/dd HH:mm`）；
+  - 创建/修改人：`梅继高`；
+  - 版权声明：`Copyright © 2026 MeiJiGao. All rights reserved.`；
+  - 中文功能说明（简述文件职责与用途）。
+  - 适用范围：`.swift`、`.strings`、`.xcconfig`、`.sh`/`.py`、`Info.plist`、`project.yml`、`Podfile` 等可注释的代码与配置文件；JSON 等不支持注释的资源文件除外。`.sh`/`.py` 脚本的头部注释紧随 shebang 行。
+  - 示例（`.swift`）：
+    ```swift
+    //
+    //  AppDelegate.swift
+    //  JGSBaseLab
+    //
+    //  Created by 梅继高 on 2026/12/18 10:30.
+    //  Modified by 梅继高 on 2026/12/18 11:05.
+    //  Copyright © 2026 MeiJiGao. All rights reserved.
+    //
+    //  功能说明：应用入口，负责应用生命周期与主窗口创建。
+    ```
 - 不引入 Masonry、SDWebImage、IQKeyboardManager、SnapKit 等任何第三方依赖；UI 全部用原生 Auto Layout（`NSLayoutConstraint.activate`）或 `UIStackView`。
 
 ### 8.2 目录结构
@@ -920,7 +940,7 @@ JGSBaseLabUITests/    # ADP 布局断言
 | --- | --- |
 | App 名称（30 字符内） | `JGSBase Lab` |
 | 副标题（30 字符内） | `JGSourceBase 功能实验室` |
-| Bundle ID | `com.meijigao.jgsbaselab` |
+| Bundle ID | `com.meijigao.JGSourceBaseLab-Pod` |
 | SKU | `jgsbaselab-ios-001` |
 | 主语言 | 简体中文 |
 | 分类 | 主要：开发者工具（Developer Tools）；次要：效率（Utilities） |
@@ -1188,7 +1208,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
     "name": "JGSBase Lab",
     "version": "1.4.6",
     "build": "202612172255",
-    "bundleId": "com.meijigao.jgsbaselab"
+    "bundleId": "com.meijigao.JGSourceBaseLab-Pod"
   },
   "library": {
     "name": "JGSourceBase",

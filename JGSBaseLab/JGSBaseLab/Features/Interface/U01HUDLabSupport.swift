@@ -1,3 +1,15 @@
+//
+//  U01HUDLabSupport.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 20:11.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：U01 HUD 与 Toast 运行时探针及验证用例共享支撑。
+//
+
 import UIKit
 import JGSourceBase
 

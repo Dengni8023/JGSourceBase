@@ -1,3 +1,15 @@
+//
+//  JGSVerificationSectionView.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:34.
+//  Modified by 梅继高 on 2026/12/16 23:34.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：功能页底部验证区块视图，展示页面关联用例的最新结果与运行按钮。
+//
+
 import UIKit
 
 /// Verification section appended to every feature page (PRD §4.1, §8.3).

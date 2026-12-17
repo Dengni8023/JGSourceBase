@@ -1,3 +1,15 @@
+//
+//  V02CaseDetailViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 00:29.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：V02 用例详情页，展示用例元信息、步骤预期、最新结果并支持运行与手动标记。
+//
+
 import UIKit
 import JGSourceBase
 

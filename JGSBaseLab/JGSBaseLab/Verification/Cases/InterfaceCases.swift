@@ -1,3 +1,15 @@
+//
+//  InterfaceCases.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:11.
+//  Modified by 梅继高 on 2026/12/17 22:00.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：界面 Tab 自动验证用例（UI-01 起）。
+//
+
 import Foundation
 import UIKit
 import JGSourceBase

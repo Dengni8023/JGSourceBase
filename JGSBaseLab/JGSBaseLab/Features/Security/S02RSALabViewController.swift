@@ -1,3 +1,15 @@
+//
+//  S02RSALabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:34.
+//  Modified by 梅继高 on 2026/12/17 00:34.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：S02 RSA 加解密与签名页，演示非对称加解密与签名验签。
+//
+
 import UIKit
 import JGSourceBase
 

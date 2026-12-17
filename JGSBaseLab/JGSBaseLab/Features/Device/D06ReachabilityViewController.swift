@@ -1,3 +1,15 @@
+//
+//  D06ReachabilityViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 00:27.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：D06 网络与可达性页，展示网络状态并演示多监听者。
+//
+
 import UIKit
 import JGSourceBase
 

@@ -1,3 +1,15 @@
+//
+//  S03HashBase64LabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:35.
+//  Modified by 梅继高 on 2026/12/17 00:35.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：S03 Hash 与 Base64 页，演示摘要计算与 Base64 编解码。
+//
+
 import UIKit
 import JGSourceBase
 

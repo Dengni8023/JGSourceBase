@@ -1,3 +1,15 @@
+//
+//  LabLogConfig.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:14.
+//  Modified by 梅继高 on 2026/12/17 23:51.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：日志配置模型（总开关、NSLog、模式、级别、截断与长度限制），同步到 JGSLogger 并通知界面。
+//
+
 import Foundation
 import JGSourceBase
 

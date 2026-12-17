@@ -1,3 +1,15 @@
+//
+//  LabSettings.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:16.
+//  Modified by 梅继高 on 2026/12/17 23:51.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：应用级设置存储，仅开关类设置落盘，点击选中状态仅会话内存保存。
+//
+
 import UIKit
 
 /// App-level settings (PRD §4.5, §5.5 V04, §8.3).

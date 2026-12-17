@@ -1,3 +1,15 @@
+//
+//  JGSTheme.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:15.
+//  Modified by 梅继高 on 2026/12/17 21:59.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：全局设计令牌与主题管理（品牌色、背景、文字、圆角、间距及外观切换与深色适配）。
+//
+
 import UIKit
 
 /// Design tokens shared by every page (PRD §4.1).

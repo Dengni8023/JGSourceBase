@@ -1,3 +1,15 @@
+//
+//  S05IntegrityCheckViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:40.
+//  Modified by 梅继高 on 2026/12/17 00:46.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：S05 完整性校验页，展示资源 Hash 记录与校验结果。
+//
+
 import UIKit
 import JGSourceBase
 

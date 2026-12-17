@@ -1,3 +1,15 @@
+//
+//  B03JSONLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:35.
+//  Modified by 梅继高 on 2026/12/17 00:35.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：B03 JSON 转换页，演示模型与 JSON 对象的互转及容错。
+//
+
 import UIKit
 import JGSourceBase
 

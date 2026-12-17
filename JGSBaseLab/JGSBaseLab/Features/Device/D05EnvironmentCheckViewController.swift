@@ -1,3 +1,15 @@
+//
+//  D05EnvironmentCheckViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:25.
+//  Modified by 梅继高 on 2026/12/17 00:25.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：D05 环境检测页，提供越狱、重签名与运行环境只读自检。
+//
+
 import UIKit
 import JGSourceBase
 

@@ -1,3 +1,15 @@
+//
+//  JGSDeviceOverviewUITests.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:41.
+//  Modified by 梅继高 on 2026/12/18 07:19.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：D01 设备概览 UI 自动化测试，覆盖字段完整性、刷新与复制操作。
+//
+
 import XCTest
 
 final class JGSDeviceOverviewUITests: XCTestCase {
@@ -99,7 +111,7 @@ final class JGSDeviceOverviewUITests: XCTestCase {
             )
         }
 
-        XCTAssertEqual(app.staticTexts["d01.value.bundleId"].label, "com.meijigao.jgsbaselab")
+        XCTAssertEqual(app.staticTexts["d01.value.bundleId"].label, "com.meijigao.JGSourceBaseLab-Pod")
         let windowSize = app.staticTexts["d01.value.windowSize"].label
         XCTAssertTrue(windowSize.contains("pt") && windowSize.contains("×"), "窗口尺寸应含宽高：\(windowSize)")
         XCTAssertTrue(app.staticTexts["d01.value.deviceModel"].label == modelText, "hero 型号应与设备信息一致")

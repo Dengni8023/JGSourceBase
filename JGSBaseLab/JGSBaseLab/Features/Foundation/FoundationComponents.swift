@@ -1,3 +1,15 @@
+//
+//  FoundationComponents.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:31.
+//  Modified by 梅继高 on 2026/12/17 21:22.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：基础模块共享常量与通用 UI 组件（Keychain/UserDefaults 演示域、Hero 头部等）。
+//
+
 import UIKit
 import JGSourceBase
 

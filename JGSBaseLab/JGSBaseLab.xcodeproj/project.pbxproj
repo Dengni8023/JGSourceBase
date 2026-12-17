@@ -560,6 +560,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
+				ORGANIZATIONNAME = MeiJiGao;
 				TargetAttributes = {
 					232154D2471D6A4E5C4788C9 = {
 						TestTargetID = 72703932F59A961CD73BBEF0;
@@ -879,7 +880,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.jgsbaselab;
+				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBaseLab-Pod;
 				PRODUCT_NAME = JGSBaseLab;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -897,7 +898,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.jgsbaselab.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBaseLab-Pod.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = JGSBaseLab;
@@ -986,7 +987,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.jgsbaselab.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBaseLab-Pod.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = JGSBaseLab;
@@ -1073,7 +1074,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.jgsbaselab;
+				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBaseLab-Pod;
 				PRODUCT_NAME = JGSBaseLab;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

@@ -1,3 +1,15 @@
+//
+//  V05AboutViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:26.
+//  Modified by 梅继高 on 2026/12/17 00:30.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：V05 关于页，展示应用与 JGSourceBase 信息、许可、隐私、仓库链接与报告存储位置。
+//
+
 import UIKit
 import JGSourceBase
 

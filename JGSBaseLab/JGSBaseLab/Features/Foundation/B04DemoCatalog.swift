@@ -1,3 +1,15 @@
+//
+//  B04DemoCatalog.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:33.
+//  Modified by 梅继高 on 2026/12/17 00:33.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：B04 演示目录与内置输入输出数据，同时供基础验证用例使用。
+//
+
 import Foundation
 import JGSourceBase
 

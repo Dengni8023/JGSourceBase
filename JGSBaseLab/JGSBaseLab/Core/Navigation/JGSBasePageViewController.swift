@@ -1,3 +1,15 @@
+//
+//  JGSBasePageViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:19.
+//  Modified by 梅继高 on 2026/12/17 23:06.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：所有功能页的基类，统一页面骨架、内容滚动容器与导航栏显隐约定。
+//
+
 import UIKit
 
 /// Base class for all feature pages (PRD §4.1 通用页面结构, §8.3).

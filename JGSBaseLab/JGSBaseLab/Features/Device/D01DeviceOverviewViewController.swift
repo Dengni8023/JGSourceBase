@@ -1,3 +1,15 @@
+//
+//  D01DeviceOverviewViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:36.
+//  Modified by 梅继高 on 2026/12/16 23:41.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：D01 设备概览页，展示应用、设备、屏幕与运行时信息并支持刷新与复制。
+//
+
 import UIKit
 import JGSourceBase
 

@@ -1,3 +1,15 @@
+//
+//  DeviceCases.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:33.
+//  Modified by 梅继高 on 2026/12/17 20:01.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：设备 Tab 自动验证用例（DEV-01 起）。
+//
+
 import Darwin
 import Foundation
 import UIKit

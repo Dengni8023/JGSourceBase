@@ -1,3 +1,15 @@
+//
+//  SecurityDemoKeys.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:31.
+//  Modified by 梅继高 on 2026/12/17 00:31.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：演示用 RSA-2048 密钥对，仅供本地演示与验证用例使用。
+//
+
 import Foundation
 
 /// Demo-only RSA-2048 key pair for S02 and SEC-07/SEC-08.

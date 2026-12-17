@@ -1,3 +1,15 @@
+//
+//  JGSFullCatalogUITests.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 19:46.
+//  Modified by 梅继高 on 2026/12/17 21:40.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：全目录 UI 冒烟测试，遍历 25 个功能页与验证中心关键流程。
+//
+
 import XCTest
 
 /// Full-catalog smoke coverage for the 25 feature pages and the verification center (PRD §5).

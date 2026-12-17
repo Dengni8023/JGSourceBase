@@ -1,3 +1,15 @@
+//
+//  ReportStore.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:23.
+//  Modified by 梅继高 on 2026/12/17 20:22.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：验证报告存储与索引管理，持久化到 Documents/Reports。
+//
+
 import Foundation
 
 /// Persists verification reports in `Documents/Reports/` as Appendix B JSON files (PRD §6.3).

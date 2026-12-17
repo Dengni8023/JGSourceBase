@@ -1,3 +1,15 @@
+//
+//  B02UserDefaultsLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:34.
+//  Modified by 梅继高 on 2026/12/17 00:34.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：B02 UserDefaults 页，在演示域内进行类型化读写与删除。
+//
+
 import UIKit
 import CoreFoundation
 import JGSourceBase

@@ -1,3 +1,15 @@
+//
+//  VerificationCenter.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 23:33.
+//  Modified by 梅继高 on 2026/12/17 20:10.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：验证运行引擎，负责用例调度、进度状态、结果汇总与报告发布。
+//
+
 import Foundation
 
 /// Engine lifecycle state (PRD §6.3: idle → running → finished / cancelled).

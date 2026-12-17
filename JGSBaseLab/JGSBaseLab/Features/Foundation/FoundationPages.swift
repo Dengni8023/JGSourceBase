@@ -1,3 +1,15 @@
+//
+//  FoundationPages.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:11.
+//  Modified by 梅继高 on 2026/12/17 00:38.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：基础 Tab 的页面工厂集合（B01–B05）。
+//
+
 import UIKit
 
 /// Page factories for the Foundation tab (B01–B05, PRD §5.4).

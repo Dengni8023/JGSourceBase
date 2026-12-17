@@ -1,3 +1,15 @@
+//
+//  SecurityCases.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:11.
+//  Modified by 梅继高 on 2026/12/17 20:01.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：安全 Tab 自动验证用例（SEC-01 ~ SEC-17）。
+//
+
 import Foundation
 import UIKit
 import JGSourceBase

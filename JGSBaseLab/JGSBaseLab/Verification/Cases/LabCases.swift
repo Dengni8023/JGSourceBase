@@ -1,3 +1,15 @@
+//
+//  LabCases.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:11.
+//  Modified by 梅继高 on 2026/12/17 00:24.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：实验室 Tab 用例（ADP-01 ~ ADP-09，对应 UI 自动化测试）。
+//
+
 import Foundation
 
 /// Verification cases for the Lab tab (PRD Appendix A.5 — layout & adaptation, 9 UI-test cases).

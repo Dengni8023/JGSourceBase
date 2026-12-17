@@ -1,3 +1,15 @@
+//
+//  B05LogFileLabViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:36.
+//  Modified by 梅继高 on 2026/12/17 00:36.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：B05 日志与文件页，配置日志参数、查看镜像日志并演示文件操作。
+//
+
 import UIKit
 import JGSourceBase
 

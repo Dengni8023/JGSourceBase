@@ -1,3 +1,15 @@
+//
+//  SecurityCrypto.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:33.
+//  Modified by 梅继高 on 2026/12/17 00:40.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：安全模块加解密、摘要、编码与临时文件往返辅助实现。
+//
+
 import Foundation
 import JGSourceBase
 

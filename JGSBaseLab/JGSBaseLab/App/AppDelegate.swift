@@ -1,3 +1,15 @@
+//
+//  AppDelegate.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:21.
+//  Modified by 梅继高 on 2026/12/16 22:34.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：应用入口与生命周期代理，负责应用启动、外观初始化及调试状态重置。
+//
+
 import UIKit
 import JGSourceBase
 

@@ -1,3 +1,15 @@
+//
+//  LabComponents.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:24.
+//  Modified by 梅继高 on 2026/12/17 00:25.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：实验室模块共享的展示辅助与小控件（验证结果样式、标签等）。
+//
+
 import UIKit
 
 /// Shared presentation helpers and small UI pieces used by the Lab tab pages V01–V05.

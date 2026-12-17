@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+#
+#  generate_assets.py
+#  JGSBaseLab
+#
+#  Created by 梅继高 on 2026/12/16 22:11.
+#  Modified by 梅继高 on 2026/12/17 22:01.
+#
+#  Copyright © 2026 MeiJiGao. All rights reserved.
+#
+#  功能说明：资源生成脚本，从应用图标派生启动 Logo、启动渐变背景与强调色。
+#
+
 """Generate JGSBase Lab launch assets from the shared app icon.
 
 Design tokens (docs/PRD-JGSBaseLab.md §4.1), sampled from the app icon:

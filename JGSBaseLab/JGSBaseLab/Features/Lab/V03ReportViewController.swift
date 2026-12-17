@@ -1,3 +1,15 @@
+//
+//  V03ReportViewController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/17 00:26.
+//  Modified by 梅继高 on 2026/12/17 00:30.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：V03 报告详情与导出页，展示报告汇总、失败用例、分组结果并支持 Markdown/JSON 导出分享。
+//
+
 import UIKit
 import JGSourceBase
 

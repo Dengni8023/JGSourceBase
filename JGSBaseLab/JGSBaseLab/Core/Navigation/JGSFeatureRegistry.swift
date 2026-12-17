@@ -1,3 +1,15 @@
+//
+//  JGSFeatureRegistry.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:17.
+//  Modified by 梅继高 on 2026/12/17 00:11.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：页面、分组与 Tab 描述符注册中心，统一维护五个 Tab 及其页面元数据。
+//
+
 import UIKit
 
 /// Descriptor for a single feature page inside a tab.

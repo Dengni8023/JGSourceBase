@@ -1,3 +1,15 @@
+//
+//  JGSBaseNavigationController.swift
+//  JGSBaseLab
+//
+//  Created by 梅继高 on 2026/12/16 22:21.
+//  Modified by 梅继高 on 2026/12/17 23:06.
+//
+//  Copyright © 2026 MeiJiGao. All rights reserved.
+//
+//  功能说明：各 Tab 外层导航控制器与分列模式下的列头视图（标题、返回按钮、右侧按钮镜像）。
+//
+
 import UIKit
 
 /// Navigation controller used by every tab.
