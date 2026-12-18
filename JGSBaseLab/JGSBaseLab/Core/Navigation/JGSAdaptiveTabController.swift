@@ -3,7 +3,7 @@
 //  JGSBaseLab
 //
 //  Created by 梅继高 on 2026/12/16 22:21.
-//  Modified by 梅继高 on 2026/12/17 23:08.
+//  Modified by 梅继高 on 2026/12/18 12:55.
 //
 //  Copyright © 2026 MeiJiGao. All rights reserved.
 //
@@ -451,17 +451,22 @@ final class JGSAdaptiveTabController: UIViewController, JGSFeatureListViewContro
 
     private func updateColumnHeadersLayout() {
         guard isViewLoaded, headersVisible else { return }
-        let windowTopInset = view.window?.safeAreaInsets.top ?? 0
-        let topInset = max(view.safeAreaInsets.top, windowTopInset)
-        let height = topInset + JGSColumnHeaderView.barHeight
+        let metrics: (topInset: CGFloat, barHeight: CGFloat)
+        if let navigation = navigationController as? JGSBaseNavigationController {
+            metrics = navigation.systemNavigationBarMetrics(in: view.window)
+        } else {
+            let safeTop = max(view.safeAreaInsets.top, view.window?.safeAreaInsets.top ?? 0)
+            metrics = (safeTop, JGSColumnHeaderView.minimumBarHeight)
+        }
+        let height = metrics.topInset + metrics.barHeight
         if let constraint = leftHeaderHeightConstraint, abs(constraint.constant - height) > 0.5 {
             constraint.constant = height
         }
         if let constraint = rightHeaderHeightConstraint, abs(constraint.constant - height) > 0.5 {
             constraint.constant = height
         }
-        leftHeader.update(topInset: topInset)
-        rightHeader.update(topInset: topInset)
+        leftHeader.update(topInset: metrics.topInset, barHeight: metrics.barHeight)
+        rightHeader.update(topInset: metrics.topInset, barHeight: metrics.barHeight)
     }
 
     /// Hides the outer navigation bar while the split root uses per-column headers. Pushed

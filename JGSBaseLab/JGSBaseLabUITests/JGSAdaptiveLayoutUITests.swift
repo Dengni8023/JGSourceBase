@@ -3,7 +3,7 @@
 //  JGSBaseLab
 //
 //  Created by 梅继高 on 2026/12/16 22:22.
-//  Modified by 梅继高 on 2026/12/17 23:50.
+//  Modified by 梅继高 on 2026/12/18 19:34.
 //
 //  Copyright © 2026 MeiJiGao. All rights reserved.
 //
@@ -178,6 +178,7 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
 
         // 默认：通栏顶部导航 + 通栏底部 TabBar
         XCTAssertTrue(app.navigationBars["nav.lab"].exists, "默认应展示通栏导航栏")
+        let unifiedNavFrame = app.navigationBars["nav.lab"].frame
         XCTAssertTrue(app.buttons["tab.lab"].exists, "默认底部通栏 TabBar 应可见")
         XCTAssertGreaterThan(app.buttons["tab.lab"].frame.maxX, window.frame.midX, "默认 TabBar 应横跨整屏")
 
@@ -196,6 +197,10 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         XCTAssertEqual(leftNav.frame.width, window.frame.width * 0.5, accuracy: 1.5, "左列导航栏宽度应为窗口一半")
         XCTAssertEqual(rightNav.frame.width, window.frame.width * 0.5, accuracy: 1.5, "右列导航栏宽度应为窗口一半")
         XCTAssertEqual(leftNav.frame.minY, rightNav.frame.minY, accuracy: 1.0, "左右导航栏顶部应对齐")
+        XCTAssertEqual(leftNav.frame.height, unifiedNavFrame.height, accuracy: 1.0, "左列导航栏高度应与通栏导航栏一致")
+        XCTAssertEqual(rightNav.frame.height, unifiedNavFrame.height, accuracy: 1.0, "右列导航栏高度应与通栏导航栏一致")
+        XCTAssertEqual(leftNav.frame.minY, unifiedNavFrame.minY, accuracy: 1.0, "左列导航栏顶部应与通栏导航栏一致")
+        XCTAssertEqual(rightNav.frame.minY, unifiedNavFrame.minY, accuracy: 1.0, "右列导航栏顶部应与通栏导航栏一致")
         XCTAssertTrue(leftNav.staticTexts["实验室"].exists, "左列导航栏标题应为 Tab 名称")
         XCTAssertTrue(rightNav.staticTexts["设置"].exists, "右列导航栏标题应为当前页名")
 
@@ -369,7 +374,7 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         scrollToVisible(duoSwitch, in: detailV04)
         XCTAssertEqual(duoSwitch.value as? String, "1", "竖屏分屏开关默认应开启")
         duoSwitch.tap()
-        XCTAssertEqual(duoSwitch.value as? String, "0", "竖屏分屏开关应已关闭")
+        // 关闭后竖屏立即收为单栏，开关所在右列详情移除，无法再读取该元素的值；行为由下方单栏断言与步骤 7 的开关值 "0" 验证
 
         // 3. 竖屏切换为单栏：列表占满整宽，TabBar 整屏
         XCTAssertTrue(waitUntil(timeout: 4) { !app.scrollViews["detail.V04"].exists }, "关闭开关后竖屏应切换为单栏列表")
@@ -379,30 +384,9 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         assertTabBarDockedToBottom()
         XCTAssertGreaterThan(app.buttons["tab.lab"].frame.maxX, window.frame.midX, "单栏根页 TabBar 应横跨整屏")
 
-        // 4. 横屏仍为 50/50 分屏（开关保持关闭也不受影响）
-        XCUIDevice.shared.orientation = .landscapeLeft
-        let landscapeReady = waitUntil(timeout: 4) { self.window.frame.width > self.window.frame.height }
-        XCTAssertTrue(landscapeReady, "应切换到横屏方向")
-        let landscapeDetail = app.scrollViews["detail.V04"]
-        XCTAssertTrue(landscapeDetail.waitForExistence(timeout: 4), "横屏后应恢复分屏展示 V04")
-        let landscapeList = app.tables["list.lab"]
-        XCTAssertTrue(landscapeList.exists, "横屏分屏左列列表应存在")
-        XCTAssertEqual(landscapeDetail.frame.width, window.frame.width * 0.5, accuracy: 2.0, "横屏始终分屏，右列宽度应为窗口一半")
-        XCTAssertEqual(landscapeList.frame.width, window.frame.width * 0.5, accuracy: 2.0, "横屏始终分屏，左列宽度应为窗口一半")
-        assertTabBarDockedToBottom()
-
-        // 5. 转回竖屏恢复单栏
-        XCUIDevice.shared.orientation = .portrait
-        let backToPortrait = waitUntil(timeout: 4) { self.window.frame.height > self.window.frame.width }
-        XCTAssertTrue(backToPortrait, "应转回竖屏方向")
-        XCTAssertTrue(waitUntil(timeout: 4) { !app.scrollViews["detail.V04"].exists }, "转回竖屏后应恢复单栏列表")
-        let restoredList = app.tables["list.lab"]
-        XCTAssertTrue(restoredList.exists, "转回竖屏单栏列表应存在")
-        XCTAssertEqual(restoredList.frame.width, window.frame.width, accuracy: 1.5, "转回竖屏单栏列表应占满窗口宽度")
-
-        // 6. 单栏点击 V04 push 全屏详情，次级页隐藏 TabBar
-        let singleColumnRow = restoredList.cells["page.row.V04"]
-        scrollToVisible(singleColumnRow, in: restoredList)
+        // 4. 单栏点击 V04 push 全屏详情，次级页隐藏 TabBar
+        let singleColumnRow = app.tables["list.lab"].cells["page.row.V04"]
+        scrollToVisible(singleColumnRow, in: app.tables["list.lab"])
         singleColumnRow.tap()
         let pushedDetail = app.scrollViews["detail.V04"]
         XCTAssertTrue(pushedDetail.waitForExistence(timeout: 5), "单栏点击 V04 应 push 到全屏详情")
@@ -411,7 +395,7 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["nav.lab"].staticTexts["设置"].waitForExistence(timeout: 2), "单栏详情导航栏标题应为设置")
         XCTAssertTrue(waitUntil(timeout: 3) { !app.buttons["tab.lab"].exists }, "单栏次级页应隐藏底部 TabBar")
 
-        // 7. 在单栏详情中重新开启开关：恢复左右分屏与整屏 TabBar
+        // 5. 在单栏详情中重新开启开关：恢复左右分屏与整屏 TabBar
         let detailOnSingle = app.scrollViews["detail.V04"]
         let detailDuoSwitch = app.switches["v04.switch.duoPortraitSplit"]
         scrollToVisible(detailDuoSwitch, in: detailOnSingle)
@@ -429,6 +413,72 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
         XCTAssertTrue(app.tables["list.lab"].exists, "恢复分屏后左列列表应存在")
         assertTabBarDockedToBottom()
         XCTAssertGreaterThan(app.buttons["tab.lab"].frame.maxX, window.frame.midX, "恢复分屏后 TabBar 应横跨整屏")
+    }
+
+    /// 竖屏分屏开关关闭后旋转到横屏仍为 50/50 分屏，转回竖屏恢复单栏（需设备支持 XCUIDevice 旋转）
+    func testDuoPortraitSplitDisabledLandscapeRotation() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let portraitReady = waitUntil(timeout: 4) { self.window.frame.height > self.window.frame.width }
+        guard portraitReady else {
+            throw XCTSkip("竖屏方向未生效，跳过竖屏分屏旋转用例")
+        }
+        guard isDuoPortraitLayout() else {
+            throw XCTSkip("仅 iPhone Duo 展开态竖屏验证竖屏分屏旋转")
+        }
+
+        app.buttons["tab.lab"].tap()
+        let list = app.tables["list.lab"]
+        XCTAssertTrue(list.waitForExistence(timeout: 3), "实验室列表应出现")
+        let v04Row = list.cells["page.row.V04"]
+        scrollRowIntoView(v04Row, in: list)
+        v04Row.tap()
+        let detailV04 = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detailV04.waitForExistence(timeout: 5), "V04 设置页应展示在右列")
+
+        // 关闭「竖屏分屏」开关，竖屏收为单栏
+        let duoSwitch = app.switches["v04.switch.duoPortraitSplit"]
+        scrollToVisible(duoSwitch, in: detailV04)
+        XCTAssertEqual(duoSwitch.value as? String, "1", "竖屏分屏开关默认应开启")
+        duoSwitch.tap()
+        XCTAssertTrue(waitUntil(timeout: 4) { !app.scrollViews["detail.V04"].exists }, "关闭开关后竖屏应切换为单栏列表")
+
+        // 横屏仍为 50/50 分屏（开关保持关闭也不受影响）
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let landscapeReady = waitUntil(timeout: 4) { self.window.frame.width > self.window.frame.height }
+        guard landscapeReady else {
+            // 模拟器内屏方向由宿主模拟器机身方向控制时 XCUIDevice 旋转不生效，恢复开关后跳过
+            app.terminate()
+            throw XCTSkip("当前环境不支持通过 XCUIDevice 旋转 Duo 内屏，跳过横竖屏切换断言")
+        }
+        let landscapeDetail = app.scrollViews["detail.V04"]
+        XCTAssertTrue(landscapeDetail.waitForExistence(timeout: 4), "横屏后应恢复分屏展示 V04")
+        let landscapeList = app.tables["list.lab"]
+        XCTAssertTrue(landscapeList.exists, "横屏分屏左列列表应存在")
+        XCTAssertEqual(landscapeDetail.frame.width, window.frame.width * 0.5, accuracy: 2.0, "横屏始终分屏，右列宽度应为窗口一半")
+        XCTAssertEqual(landscapeList.frame.width, window.frame.width * 0.5, accuracy: 2.0, "横屏始终分屏，左列宽度应为窗口一半")
+        assertTabBarDockedToBottom()
+
+        // 转回竖屏恢复单栏
+        XCUIDevice.shared.orientation = .portrait
+        let backToPortrait = waitUntil(timeout: 4) { self.window.frame.height > self.window.frame.width }
+        XCTAssertTrue(backToPortrait, "应转回竖屏方向")
+        XCTAssertTrue(waitUntil(timeout: 4) { !app.scrollViews["detail.V04"].exists }, "转回竖屏后应恢复单栏列表")
+        let restoredList = app.tables["list.lab"]
+        XCTAssertTrue(restoredList.exists, "转回竖屏单栏列表应存在")
+        XCTAssertEqual(restoredList.frame.width, window.frame.width, accuracy: 1.5, "转回竖屏单栏列表应占满窗口宽度")
+        assertTabBarDockedToBottom()
+
+        // 还原默认开关，避免影响后续用例
+        let singleRow = restoredList.cells["page.row.V04"]
+        scrollToVisible(singleRow, in: restoredList)
+        singleRow.tap()
+        let detailOnSingle = app.scrollViews["detail.V04"]
+        XCTAssertTrue(detailOnSingle.waitForExistence(timeout: 5), "单栏点击 V04 应 push 到全屏详情")
+        let detailDuoSwitch = app.switches["v04.switch.duoPortraitSplit"]
+        scrollToVisible(detailDuoSwitch, in: detailOnSingle)
+        XCTAssertEqual(detailDuoSwitch.value as? String, "0", "单栏详情中竖屏分屏开关应保持关闭")
+        detailDuoSwitch.tap()
+        XCTAssertEqual(detailDuoSwitch.value as? String, "1", "竖屏分屏开关应已重新开启")
     }
 
     /// 分屏模式「全屏次级页」开关关闭后：右列页面内 push 下一级（左列列表仍可见、TabBar 保持通栏），
@@ -584,9 +634,9 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
             && app.tables["list.lab"].isHittable
             && detailV04.exists
         duoSwitch.tap()
-        XCTAssertEqual(duoSwitch.value as? String, "0", "竖屏分屏开关应已关闭")
         if duoPortraitSplitWasActive {
-            // Duo 展开态竖屏关闭分屏后会降级为单栏列表，需重新点击 V04 行进入详情继续操作。
+            // Duo 展开态竖屏关闭分屏后会立即降级为单栏列表，开关所在右列详情随之移除，无法再读取原元素；
+            // 重新进入 V04 后校验开关值为关闭。
             XCTAssertTrue(waitUntil(timeout: 5) { !app.scrollViews["detail.V04"].exists }, "Duo 竖屏关闭分屏后应降级为单栏列表")
             let singleList = app.tables["list.lab"]
             XCTAssertTrue(singleList.waitForExistence(timeout: 3), "降级单栏后实验室列表应存在")
@@ -594,6 +644,9 @@ final class JGSAdaptiveLayoutUITests: XCTestCase {
             scrollRowIntoView(reopenRow, in: singleList)
             reopenRow.tap()
             XCTAssertTrue(app.scrollViews["detail.V04"].waitForExistence(timeout: 5), "降级单栏后重新点击 V04 应进入设置页")
+            XCTAssertEqual(app.switches["v04.switch.duoPortraitSplit"].value as? String, "0", "竖屏分屏开关应已关闭")
+        } else {
+            XCTAssertEqual(duoSwitch.value as? String, "0", "竖屏分屏开关应已关闭")
         }
         let v04DetailOnly = app.scrollViews["detail.V04"]
 
