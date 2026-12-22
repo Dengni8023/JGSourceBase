@@ -42,11 +42,29 @@ static NSPointerArray *jg_ShowingAlertControllers = nil;
     
     if (!sysAlertWindow) {
         
-        if (keyWindow.windowScene) {
-            sysAlertWindow = [[UIWindow alloc] initWithWindowScene:keyWindow.windowScene];
+        // 优先挂载到当前场景，避免折叠/多场景下窗口脱离场景
+        UIWindowScene *windowScene = keyWindow.windowScene;
+        if (!windowScene) {
+            for (UIScene *scene in app.connectedScenes) {
+                if ([scene isKindOfClass:[UIWindowScene class]]) {
+                    windowScene = (UIWindowScene *)scene;
+                    break;
+                }
+            }
+        }
+        
+        if (windowScene) {
+            sysAlertWindow = [[UIWindow alloc] initWithWindowScene:windowScene];
         }
         if (!sysAlertWindow) {
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_26_0
+            // iOS 26 起 initWithFrame: 已废弃，仅用于未接入 UIScene 的旧工程兜底
+            JGSSuppressWarning_DeprecatedDeclarations({
+                sysAlertWindow = [[UIWindow alloc] initWithFrame:keyWindow ? keyWindow.bounds : CGRectMake(0, 0, 375, 667)];
+            });
+#else
             sysAlertWindow = [[UIWindow alloc] initWithFrame:keyWindow ? keyWindow.bounds : CGRectMake(0, 0, 375, 667)];
+#endif
         }
         sysAlertWindow.windowLevel = UIWindowLevelAlert;
         

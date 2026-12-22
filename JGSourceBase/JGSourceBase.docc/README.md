@@ -17,8 +17,8 @@
 | 项目 | 要求 |
 | --- | --- |
 | `iOS` 最低支持版本 | `iOS 15.0`（`JGSourceBase.h` 编译期校验，不区分 `Xcode` 版本） |
-| `Xcode` / SDK | `Xcode 26.0+`（`iOS 26 SDK` 起，编译期校验） |
-| 高版本适配 | `Xcode 27` / `iOS 27` / `iPhone Duo` 条件编译隔离，`Xcode 26` 下自动降级编译 |
+| `Xcode` / SDK | `Xcode 26.0+`（`iOS 26 SDK` 起，编译期校验）；已同时验证 `Xcode 26.1` 与 `Xcode 27.2` |
+| 高版本适配 | `Xcode 27` / `iOS 27` / `iPhone Duo` 条件编译隔离（`__IPHONE_OS_VERSION_MAX_ALLOWED` / `__has_include` + `@available`），`Xcode 26` 下自动降级编译 |
 | `CocoaPods` | `>= 1.10` |
 | 语言 | `Objective-C` / `Swift` 混编，纯 `OC` 工程需配置 `Bridging-Header` |
 

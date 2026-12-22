@@ -15,12 +15,65 @@
 | 项目 | 要求 |
 | --- | --- |
 | `iOS` 最低支持版本 | `iOS 15.0`（`JGSourceBase.h` 中通过 `__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__` 编译期校验，低于该版本直接 `#error`） |
-| `Xcode` / SDK | `Xcode 26.0+`（`iOS 26 SDK` 起；`__IPHONE_OS_VERSION_MAX_ALLOWED` 编译期校验，低于该版本直接 `#error`） |
-| 高版本适配 | `Xcode 27` / `iOS 27` / 折叠设备（`iPhone Duo`）相关代码全部通过条件编译隔离，`Xcode 26` 下自动降级编译；部署版本不区分 `Xcode` 版本，统一为 `iOS 15.0` |
+| `Xcode` / SDK | `Xcode 26.0+`（`iOS 26 SDK` 起；`__IPHONE_OS_VERSION_MAX_ALLOWED` 编译期校验，低于该版本直接 `#error`）；已同时验证 `Xcode 26.1` 与 `Xcode 27.2` |
+| 高版本适配 | `Xcode 27` / `iOS 27` / 折叠设备（`iPhone Duo`）相关代码全部通过条件编译隔离，`Xcode 26` 下自动降级编译；部署版本不区分 `Xcode` 版本，统一为 `iOS 15.0`（详见 [iOS 27 / iPhone Duo 适配事项](#ios-27--iphone-duo-适配事项)） |
 | `CocoaPods` | `>= 1.10` |
 | 语言 | `Objective-C` / `Swift` 混编（纯 `OC` 工程需配置 `Bridging-Header`，见下文） |
 
 > `1.4.7` 起最低支持版本保持 `iOS 15.0`，最低支持 `Xcode 26.0+`（`Xcode 27` / `iOS 27` / `iPhone Duo` 适配经条件编译隔离），并按 `iOS 27` SDK 清理了全部已废弃`API`；高版本能力通过 `__IPHONE_OS_VERSION_MAX_ALLOWED`、`__has_include` 编译期条件编译与运行时 `@available` 隔离，`Xcode 26` 下自动降级编译（详见 [CHANGELOG](JGSourceBase/JGSourceBase.docc/CHANGELOG.md)）。
+
+## `iOS 27` / `iPhone Duo` 适配事项
+
+`1.4.7` 起同时支持 `Xcode 26.1`（`iOS 26.1 SDK`）与 `Xcode 27.2`（`iOS 27.2 SDK`）构建运行；`iOS 27` / `iPhone Duo` 新增 `API` 一律通过条件编译 + 运行时 `@available` 双重隔离，`Xcode 26` 下自动降级编译，`iOS 27.2` 特性在低版本系统上自动回退，部署版本统一为 `iOS 15.0`。
+
+### 条件编译策略
+
+| 能力 | 编译期条件 | 运行时保护 | 低版本行为 |
+| --- | --- | --- | --- |
+| `iOS 27.1` 铰链 API（`UIHinge` / `UIHingeInteraction`） | `#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_1 && __has_include(<UIKit/UIHingeInteraction.h>)` | `if (@available(iOS 27.1, *))` | `Xcode 26.1` 无该头文件，整段不参与编译；低版本系统不创建交互对象，`JGSDevice` 恒返回非折叠状态 |
+| `iOS 27.0` 场景方向回调（`supportedInterfaceOrientationsForWindowScene:`） | `#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_0` | `API_AVAILABLE(ios(27.0))` | `Xcode 26.1` 不声明该方法，Demo 沿用 `Info.plist` 方向配置 |
+| `iOS 26.0` 场景几何回调（`windowScene:didUpdateEffectiveGeometry:`） | `API_AVAILABLE(ios(26.0))` | 系统仅在 `iOS 26+` 调用 | 低版本不走该回调，由 `viewWillTransitionToSize:` 等传统回调刷新布局 |
+| `iOS 26.0` 弃用 API（`UIScreen.mainScreen`、`UIWindow.initWithFrame:`、`windowScene.interfaceOrientation`） | `#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_26_0` | 优先走新 API，旧 API 仅在兜底分支使用 | 兜底分支屏蔽弃用告警，保证 `iOS 15-25` 可运行 |
+| `iOS 16.0` 场景方向（`effectiveGeometry.interfaceOrientation`） | `#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_16_0` | `if (@available(iOS 16.0, *))` | 低版本降级为 `windowScene.interfaceOrientation` |
+| `iOS 17.0` 截屏态（`traitCollection.sceneCaptureState`） | 运行时 `@available(iOS 17.0, *)` | 低版本回退 `UIScreen.mainScreen.isCaptured` | — |
+
+### 适配事项清单
+
+| # | 事项 | 涉及文件 | 适配内容 |
+| --- | --- | --- | --- |
+| 1 | 最低版本与双 `Xcode` 校验 | `JGSourceBase.h` | 部署版本低于 `iOS 15.0`、SDK 低于 `iOS 26.0`（`Xcode 26.0`）直接 `#error`；`Xcode 26.1`、`Xcode 27.2` 均可通过编译 |
+| 2 | 多场景窗口取值 | `JGSBaseUtils.m` | `JGSKeyWindow()` 按「前台 Active/Inactive 场景 KeyWindow → 前台 normal 层窗口 → 全部场景可见窗口 → AppDelegate.window」查找，替代 `UIApplication.keyWindow` |
+| 3 | 界面方向取值 | `JGSBaseUtils.m` | `JGSInterfaceOrientation()` 优先 `effectiveGeometry.interfaceOrientation`（`iOS 16+`），旧 `windowScene.interfaceOrientation`（`iOS 26` 起弃用）仅作低版本兜底；无窗口时以竖屏为默认值 |
+| 4 | 屏幕缩放与窗口尺寸 | `JGSBaseUtils.m` | `JGSDisplayScale()` / `JGSWindowSize()` 优先取当前窗口及其场景屏幕，无窗口时按已连接场景屏幕回退，`UIScreen.mainScreen` 仅作条件编译最后兜底 |
+| 5 | 屏幕捕获态 | `JGSSecurityKeyboard.m` | 安全键盘高亮判断在 `iOS 17+` 使用窗口 `traitCollection.sceneCaptureState`，低版本回退 `UIScreen.mainScreen.isCaptured` |
+| 6 | 折叠设备能力 | `JGSDevice.h/.m` | 新增 `JGSDevicePosture` / `JGSDeviceHingeStatus` 与 `isFoldableDevice`、`isHingeAvailable`、`currentPosture`、`currentHingeStatus`、`currentHingeAngle`、`postureString`；`UIHingeInteraction` 挂载到当前 `KeyWindow`，回调实时更新铰链状态与角度 |
+| 7 | 姿态变化监听 | `JGSDevice.m` | `startObservingPostureChanges` / `stopObservingPostureChanges` 监听应用激活、设备方向变化及铰链回调，姿态或窗口尺寸变化时发送 `JGSDevicePostureDidChangeNotification`，未变化不重复发送 |
+| 8 | 去缓存实时取值 | `JGSDevice.m`、`JGSKeyboardConstants.m` | `safeAreaInsets`、`isFullScreen`、`deviceInfo`、`JGSKeyboardSizeInfo()` 不再单例缓存，折叠/展开、旋转、多窗口切换后实时读取 |
+| 9 | 安全键盘尺寸刷新 | `JGSSecurityKeyboard.m` | 键盘高度按 `UIKeyboardWillChangeFrameNotification` 实时计算，`safeAreaInsets` 取当前 `JGSKeyWindow()`，折叠/展开、转屏后跟随更新 |
+| 10 | 系统弹窗窗口 | `UIAlertController+JGSBase.m` | 弹窗窗口优先 `initWithWindowScene:` 挂载到当前场景，场景切换或窗口场景不一致时重建；无场景旧工程才走 `initWithFrame:` 兜底 |
+| 11 | 设备标识与机型映射 | `JGSDevice.m`、`JGSiOSDeviceList.json` | 新增 `deviceMachineIdentifier`（模拟器取 `SIMULATOR_MODEL_IDENTIFIER`，真机取 `uname().machine`），设备清单补充 `iPhone Duo`（`iPhone19,4`）、`iPhone 18 Pro` 等新机型 |
+| 12 | Demo 自适应布局 | `SceneDelegate.m`、`Classes/Split/` | 折叠态/展开态竖屏/直板机使用单栏，展开态横屏使用 `UISplitViewController`；实现 `didUpdateEffectiveGeometry:` 与 `supportedInterfaceOrientationsForWindowScene:`；外屏悬浮状态栏区域用导航栏同色补齐 |
+
+### 构建验证
+
+两种 `Xcode` 分别构建 `JGSourceBase` 与 `JGSourceBaseDemo`（均使用 `workspace`，`Pods` 依赖随工程安装）：
+
+```bash
+# Xcode 27.2（iOS 27.2 SDK）
+xcodebuild -workspace JGSourceBase.xcworkspace -scheme JGSourceBase \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath /tmp/jgs-dd-27 ENABLE_USER_SCRIPT_SANDBOXING=NO build
+
+# Xcode 26.1（iOS 26.1 SDK）
+DEVELOPER_DIR="/Applications/Xcode 26.1.app/Contents/Developer" \
+xcodebuild -workspace JGSourceBase.xcworkspace -scheme JGSourceBase \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath /tmp/jgs-dd-26 ENABLE_USER_SCRIPT_SANDBOXING=NO build
+```
+
+将 `-scheme` 改为 `JGSourceBaseDemo` 可验证示例工程；两个 `Xcode` 下 `framework` 与 `Demo` 源码均为 0 错误、0 新增弃用告警（第三方 `Pods` 自身告警除外）。
+
+> 说明：`ENABLE_USER_SCRIPT_SANDBOXING=NO` 用于规避受限环境下 `CocoaPods` 的 `Check Pods Manifest.lock` 脚本阶段 `sandbox-exec: Operation not permitted` 报错，与 `JGSourceBase.podspec` 中 `user_target_xcconfig` 默认配置一致。
 
 ## 功能模块
 

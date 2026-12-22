@@ -219,6 +219,27 @@ UIWindow * _Nullable JGSKeyWindow(void) {
     return nil;
 }
 
+// 无可用窗口时的屏幕兜底：优先取已连接场景的屏幕，折叠设备存在内外屏，避免直接使用 mainScreen
+static UIScreen * _Nullable JGSFallbackScreen(void) {
+    
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]]) {
+            return ((UIWindowScene *)scene).screen;
+        }
+    }
+    
+    UIScreen *screen = nil;
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_26_0
+    // iOS 26 起 UIScreen.mainScreen 已废弃，仅作为未接入 UIScene 的旧工程兜底
+    JGSSuppressWarning_DeprecatedDeclarations({
+        screen = [UIScreen mainScreen];
+    });
+#else
+    screen = [UIScreen mainScreen];
+#endif
+    return screen;
+}
+
 CGFloat JGSDisplayScale(void) {
     
     UIWindow *window = JGSKeyWindow();
@@ -226,9 +247,8 @@ CGFloat JGSDisplayScale(void) {
         return window.windowScene.screen.scale ?: window.screen.scale;
     }
     
-    JGSSuppressWarning_DeprecatedDeclarations({
-        return [UIScreen mainScreen].scale;
-    });
+    CGFloat scale = JGSFallbackScreen().scale;
+    return scale > 0 ? scale : 1.f;
 }
 
 CGSize JGSWindowSize(void) {
@@ -238,15 +258,21 @@ CGSize JGSWindowSize(void) {
         return window.bounds.size;
     }
     
-    JGSSuppressWarning_DeprecatedDeclarations({
-        return [UIScreen mainScreen].bounds.size;
-    });
+    return JGSFallbackScreen().bounds.size;
 }
 
 UIInterfaceOrientation JGSInterfaceOrientation(void) {
     UIWindowScene *windowScene = JGSKeyWindow().windowScene;
     if (windowScene) {
-        return windowScene.interfaceOrientation;
+        // iOS 26 起 windowScene.interfaceOrientation 已废弃，优先通过 effectiveGeometry 获取（iOS 16+）
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_16_0
+        if (@available(iOS 16.0, *)) {
+            return windowScene.effectiveGeometry.interfaceOrientation;
+        }
+#endif
+        JGSSuppressWarning_DeprecatedDeclarations({
+            return windowScene.interfaceOrientation;
+        });
     }
     
     // 无窗口场景时，以竖屏为默认方向（折叠设备折叠态及直板机默认均为竖屏）

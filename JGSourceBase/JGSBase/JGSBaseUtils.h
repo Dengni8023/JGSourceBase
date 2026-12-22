@@ -46,7 +46,7 @@ FOUNDATION_EXTERN CGSize JGSWindowSize(void);
 
 /// 当前界面方向
 /// iOS 13 之后 [UIApplication sharedApplication].statusBarOrientation 已废弃，且折叠设备支持任意窗口尺寸，
-/// 统一通过当前KeyWindow所在场景获取界面方向
+/// 统一通过当前KeyWindow所在场景的 effectiveGeometry 获取界面方向（iOS 16+，低版本回退 windowScene.interfaceOrientation）
 FOUNDATION_EXTERN UIInterfaceOrientation JGSInterfaceOrientation(void);
 FOUNDATION_EXTERN BOOL JGSInterfaceOrientationIsPortrait(void);
 FOUNDATION_EXTERN BOOL JGSInterfaceOrientationIsLandscape(void);

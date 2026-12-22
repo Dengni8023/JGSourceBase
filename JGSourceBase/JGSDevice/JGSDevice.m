@@ -625,13 +625,10 @@ static void JGSDeviceNotifyPostureIfNeeded(BOOL force) {
     
 #if __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_1 && __has_include(<UIKit/UIHingeInteraction.h>)
     if (@available(iOS 27.1, *)) {
-        if ([self isHingeAvailable]) {
-            
-            // 窗口可能尚未创建，或KeyWindow发生切换，此处做挂载与重新挂载处理
-            UIWindow *window = JGSKeyWindow();
-            if (!window || (jgs_hingeInteraction && jgs_hingeWindow == window)) {
-                return;
-            }
+        
+        // 窗口可能尚未创建，或KeyWindow发生切换，此处做挂载与重新挂载处理
+        UIWindow *window = JGSKeyWindow();
+        if ([self isHingeAvailable] && window && !(jgs_hingeInteraction && jgs_hingeWindow == window)) {
             
             if (jgs_hingeInteraction && jgs_hingeWindow) {
                 [jgs_hingeWindow removeInteraction:jgs_hingeInteraction];
@@ -646,6 +643,7 @@ static void JGSDeviceNotifyPostureIfNeeded(BOOL force) {
                     jgs_hingeAngle = hinge.angle;
                 } else {
                     // 离开提供铰链状态的视图层级
+                    jgs_hingeDetected = NO;
                     jgs_hingeStatus = JGSDeviceHingeStatusUnknown;
                     jgs_hingeAngle = 0;
                 }

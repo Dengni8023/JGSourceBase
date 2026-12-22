@@ -16,6 +16,7 @@
 8. `iOS` 设备清单更新：`iPhone 18 Pro`、`iPhone 18 Pro Max`、`iPhone Duo`、`iPad mini (A20 Pro)` 等已发布设备；资源文件同步重新加密
 9. `Demo` 新增设备形态自适应方案（`Classes/Split/`）：折叠态、展开态竖屏、普通直板机使用单栏 UI，展开态横屏使用 `UISplitViewController` 左右分屏；新增分屏导航栏样式开关（顶部通栏 / 左右分别展示，`NSUserDefaults` 持久化），并适配 `UIScene` 生命周期与新 `UIWindowScene` 几何变化回调
 10. `Demo` 单栏导航栏贴顶处理：折叠设备外屏状态栏为悬浮样式（`safeArea.top` 为 `0`、状态栏浮于右上），系统导航栏背景不延伸到屏幕顶端会露出一条空隙；按「导航栏顶部与 `safeArea.top` 的差值」用导航栏同色背景补齐，使外屏与普通直板机一致地从屏幕顶端展示导航栏，同时分屏仅在铰链完全展开时启用，避免外屏横屏误入分屏
+11. 双 `Xcode` 支持：`Xcode 26.1`（`iOS 26.1 SDK`）与 `Xcode 27.2`（`iOS 27.2 SDK`）均可编译运行 `JGSourceBase` 与 `JGSourceBaseDemo`；`JGSInterfaceOrientation()` 改用 `effectiveGeometry.interfaceOrientation`（`iOS 16+`），`UIAlertController` 弹窗窗口优先挂载当前场景，`iOS 26` 起弃用的 `UIScreen.mainScreen` / `UIWindow.initWithFrame:` / `windowScene.interfaceOrientation` 均收敛至条件编译兜底分支并屏蔽弃用告警，适配事项见根目录 `README.md`
 
 ---
 ### V1.4.6 - 2026.03.18
