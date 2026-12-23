@@ -259,8 +259,10 @@
 "s04.kind.general" = "General";
 "s04.kind.number" = "Number";
 "s04.kind.idCard" = "ID Card";
+"s04.switch.cipherDisplay" = "Masked Display";
+"s04.switch.cipherDisplay.detail" = "Maps to secureTextEntry; shows masked dots when on, and plain text like the system keyboard when off";
 "s04.switch.charByChar" = "Encrypt Char by Char";
-"s04.switch.charByChar.detail" = "Maps to aesEncryptInputCharByChar; each character is AES-encrypted separately";
+"s04.switch.charByChar.detail" = "Maps to aesEncryptInputCharByChar; each character is AES-encrypted separately while masked display is on";
 "s04.switch.randomPad" = "Random Letter Pad";
 "s04.switch.randomPad.detail" = "Maps to randomPad; shuffles letter keys";
 "s04.switch.randomNumPad" = "Random Number Pad";
@@ -280,7 +282,7 @@
 "s04.field.keyboardSummary" = "Keyboard Summary";
 "s04.card.config" = "Keyboard Configuration";
 "s04.note.keyboardType" = "Changing type or switches recreates the keyboard with the matching initializer";
-"s04.note.switches" = "Toggles are applied to the new instance when the keyboard is rebuilt";
+"s04.note.switches" = "Masked display applies immediately; char-by-char encryption is configurable only while masked display is on; other toggles are applied to the new instance when the keyboard is rebuilt";
 "s04.card.interaction" = "Interaction Notes";
 "s04.note.interaction" = "General uses JGSSecurityKeyboard(textInput:title:), number uses number(with:title:), ID card uses idCardKeyboard(with:title:). All are attached to UITextView.inputView with system input assistant bars cleared.";
 "s04.keyboard.title" = "Security Keyboard";

@@ -5,6 +5,9 @@
       location = "group:JGSourceBase.xcodeproj">
    </FileRef>
    <FileRef
+      location="group:JGSBaseLab/JGSBaseLab.xcodeproj">
+   </FileRef>
+   <FileRef
       location = "group:Pods/Pods.xcodeproj">
    </FileRef>
 </Workspace>

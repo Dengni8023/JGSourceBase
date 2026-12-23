@@ -530,6 +530,14 @@ final class SecuritySwitchView: UIView {
         set { toggle.isOn = newValue }
     }
 
+    var isEnabled: Bool {
+        get { toggle.isEnabled }
+        set {
+            toggle.isEnabled = newValue
+            alpha = newValue ? 1 : 0.5
+        }
+    }
+
     @objc private func handleToggle() {
         onChange?(toggle.isOn)
     }

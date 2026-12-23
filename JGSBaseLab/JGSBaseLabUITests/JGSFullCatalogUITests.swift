@@ -200,6 +200,54 @@ final class JGSFullCatalogUITests: XCTestCase {
         }
     }
 
+    /// S04 masked/plain display toggle drives secureTextEntry and gates char-by-char encryption.
+    func testSecurityKeyboardCipherDisplaySwitch() {
+        openPage(Page(id: "S04", tab: "security"))
+        let detail = app.scrollViews["detail.S04"]
+        let textView = app.textViews["s04.textView.input"]
+        let cipherSwitch = app.switches["s04.switch.cipherDisplay"]
+        let charByCharSwitch = app.switches["s04.switch.charByChar"]
+
+        XCTAssertTrue(textView.waitForExistence(timeout: 5), "演示输入框应展示")
+        // 默认密文展示下输入应显示掩码
+        if !textView.isHittable {
+            detail.swipeDown()
+        }
+        XCTAssertTrue(textView.isHittable, "演示输入框应可见")
+        textView.tap()
+        let key = app.staticTexts.matching(NSPredicate(format: "label == %@", "a")).firstMatch
+        XCTAssertTrue(key.waitForExistence(timeout: 5), "安全键盘字母按键应展示")
+        key.tap()
+        XCTAssertEqual(textView.value as? String, "•", "密文展示时输入应显示掩码")
+
+        // 收起安全键盘后再滚动到配置开关
+        let doneButton = app.buttons.matching(NSPredicate(format: "label IN %@", ["完成", "Done"])).firstMatch
+        if doneButton.waitForExistence(timeout: 2) && doneButton.isHittable {
+            doneButton.tap()
+        }
+        XCTAssertEqual(textView.value as? String, "•", "收起键盘后应保留密文")
+
+        var attempts = 0
+        while !(cipherSwitch.exists && cipherSwitch.isHittable) && attempts < 12 {
+            detail.swipeUp()
+            attempts += 1
+        }
+        XCTAssertTrue(cipherSwitch.exists && cipherSwitch.isHittable, "密文展示开关应可见")
+        XCTAssertEqual(cipherSwitch.value as? String, "1", "默认应开启密文展示")
+        XCTAssertTrue(charByCharSwitch.isEnabled, "密文展示时逐字符加密开关应可用")
+
+        cipherSwitch.tap()
+        XCTAssertEqual(cipherSwitch.value as? String, "0", "关闭后应切换为明文展示")
+        XCTAssertFalse(charByCharSwitch.isEnabled, "明文展示时逐字符加密开关不应生效")
+        XCTAssertEqual(charByCharSwitch.value as? String, "0", "明文展示时逐字符加密应关闭")
+        XCTAssertEqual(textView.value as? String, "a", "切换明文展示后应立即显示原文")
+
+        cipherSwitch.tap()
+        XCTAssertEqual(cipherSwitch.value as? String, "1", "重新开启后应恢复密文展示")
+        XCTAssertTrue(charByCharSwitch.isEnabled, "密文展示时逐字符加密开关应恢复可用")
+        XCTAssertEqual(textView.value as? String, "•", "切回密文展示后应立即显示掩码")
+    }
+
     /// Captures one screenshot per page (saved as xcresult attachments named `page-<ID>`).
     func testCaptureAllPageScreenshots() {
         for page in pages {

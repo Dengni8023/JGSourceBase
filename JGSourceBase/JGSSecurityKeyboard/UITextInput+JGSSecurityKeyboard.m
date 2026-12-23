@@ -128,8 +128,14 @@ static NSMapTable *JGSSecurityKeyboardTextInputDelegate = nil; // 存储Input对
 
 - (void)JGSSwizzing_setSecureTextEntry:(BOOL)secureTextEntry {
     
+    // 系统切换 secureTextEntry 时会重置 text 并触发 setText:，先保存原始内容，切换后再按新模式恢复
+    BOOL isSecurityInput = [self.inputView isKindOfClass:[JGSSecurityKeyboard class]];
+    NSString *originText = isSecurityInput ? self.jg_securityOriginText : nil;
     [self JGSSwizzing_setSecureTextEntry:secureTextEntry];
-    self.text = self.jg_securityOriginText;
+    if (isSecurityInput) {
+        self.jg_securityOriginText = originText;
+        self.text = originText;
+    }
 }
 
 #pragma mark - UITextFieldDelegate
@@ -528,8 +534,14 @@ static NSMapTable *JGSSecurityKeyboardTextInputDelegate = nil; // 存储Input对
 
 - (void)JGSSwizzing_setSecureTextEntry:(BOOL)secureTextEntry {
     
+    // 系统切换 secureTextEntry 时会重置 text 并触发 setText:，先保存原始内容，切换后再按新模式恢复
+    BOOL isSecurityInput = [self.inputView isKindOfClass:[JGSSecurityKeyboard class]];
+    NSString *originText = isSecurityInput ? self.jg_securityOriginText : nil;
     [self JGSSwizzing_setSecureTextEntry:secureTextEntry];
-    self.text = self.jg_securityOriginText;
+    if (isSecurityInput) {
+        self.jg_securityOriginText = originText;
+        self.text = originText;
+    }
 }
 
 #pragma mark - UITextViewDelegate

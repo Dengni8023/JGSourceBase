@@ -259,8 +259,10 @@
 "s04.kind.general" = "通用键盘";
 "s04.kind.number" = "数字键盘";
 "s04.kind.idCard" = "身份证键盘";
+"s04.switch.cipherDisplay" = "密文展示";
+"s04.switch.cipherDisplay.detail" = "对应 secureTextEntry，开启后以掩码展示；关闭后按系统键盘明文效果展示";
 "s04.switch.charByChar" = "逐字符加密";
-"s04.switch.charByChar.detail" = "对应 aesEncryptInputCharByChar，开启后每个字符单独 AES 加密";
+"s04.switch.charByChar.detail" = "对应 aesEncryptInputCharByChar，密文展示时每个字符单独 AES 加密";
 "s04.switch.randomPad" = "随机字母键盘";
 "s04.switch.randomPad.detail" = "对应 randomPad，随机打乱字母键位置";
 "s04.switch.randomNumPad" = "随机数字键盘";
@@ -280,7 +282,7 @@
 "s04.field.keyboardSummary" = "键盘配置摘要";
 "s04.card.config" = "键盘配置";
 "s04.note.keyboardType" = "切换类型或开关后调用对应构造方法重新创建键盘";
-"s04.note.switches" = "开关在重建键盘时写入实例属性，重新唤起后生效";
+"s04.note.switches" = "密文展示开关立即生效；逐字符加密仅在密文展示时可配置，其余开关在重建键盘时写入实例属性，重新唤起后生效";
 "s04.card.interaction" = "交互说明";
 "s04.note.interaction" = "通用键盘使用 JGSSecurityKeyboard(textInput:title:)，数字键盘使用 number(with:title:)，身份证键盘使用 idCardKeyboard(with:title:)，统一挂载到 UITextView.inputView 并清空系统输入辅助栏。";
 "s04.keyboard.title" = "安全键盘";

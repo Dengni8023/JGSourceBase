@@ -143,7 +143,15 @@
         
         // 高版本系统外接扩展扩展/模拟器Mac键盘输入时会提示：Strong password，此处设置文本类型以屏蔽该提示
         if (textInput.isSecureTextEntry || textInput.textContentType == UITextContentTypePassword) {
+            // 安全输入状态下设置 textContentType 可能触发系统重置输入框文本，先保存原始内容，设置后恢复
+            NSString *origin = textInput.jg_securityOriginText;
             textInput.textContentType = UITextContentTypeNewPassword;
+            if (origin.length > 0) {
+                textInput.jg_securityOriginText = origin;
+                if ([textInput respondsToSelector:@selector(setText:)]) {
+                    [(id)textInput setText:origin];
+                }
+            }
         }
         
         _keyboardOptions = options & (JGSKeyboardOptionLetter | JGSKeyboardOptionSymbol | JGSKeyboardOptionNumber | JGSKeyboardOptionIDCard);

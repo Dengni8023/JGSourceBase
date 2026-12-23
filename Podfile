@@ -88,6 +88,20 @@ abstract_target "JGSBase" do
     project "JGSourceBase.xcodeproj"
   end
   
+  target "JGSBaseLab" do
+    # 本地引入 JGSourceBase（仓库根目录）
+    pod 'JGSourceBase', :path => './'
+
+    # 按需引入方式（M2 需要时可切换为显式子模块）
+    # pod 'JGSourceBase', :path => '../', :subspecs => [
+    #   'Base', 'Category', 'DataStorage', 'Device', 'Encryption',
+    #   'HUD', 'IntegrityCheck', 'JSON', 'Reachability', 'SecurityKeyboard'
+    # ]
+
+    # project
+    project "JGSBaseLab/JGSBaseLab.xcodeproj"
+  end
+
 end
 
 # 参考: https://www.jianshu.com/p/d8eb397b835e/

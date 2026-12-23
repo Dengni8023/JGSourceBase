@@ -50,6 +50,13 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
         identifier: "s04.switch.charByChar"
     )
 
+    private lazy var cipherDisplaySwitch = SecuritySwitchView(
+        title: L10n.tr("s04.switch.cipherDisplay"),
+        detail: L10n.tr("s04.switch.cipherDisplay.detail"),
+        isOn: true,
+        identifier: "s04.switch.cipherDisplay"
+    )
+
     private lazy var randomPadSwitch = SecuritySwitchView(
         title: L10n.tr("s04.switch.randomPad"),
         detail: L10n.tr("s04.switch.randomPad.detail"),
@@ -78,6 +85,7 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
         identifier: "s04.switch.highlight"
     )
 
+    private var preferredCharByChar = false
     private var rows: [String: JGSKeyValueRowView] = [:]
     private var copyValues: [String: String] = [:]
     private var keyboard: JGSSecurityKeyboard?
@@ -150,6 +158,7 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
             keyboardKindView,
             kindNote,
             SecurityUI.separator(),
+            cipherDisplaySwitch,
             charByCharSwitch,
             randomPadSwitch,
             randomNumPadSwitch,
@@ -183,7 +192,8 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
     private func configureTextViewForSecurityKeyboard() {
         let textView = demoInputView.textView
         demoTextView = textView
-        textView.isSecureTextEntry = false
+        textView.isSecureTextEntry = cipherDisplaySwitch.isOn
+        applyCipherDisplayState()
         textView.inputAccessoryView = nil
         textView.inputAssistantItem.leadingBarButtonGroups = []
         textView.inputAssistantItem.trailingBarButtonGroups = []
@@ -208,8 +218,13 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
         keyboardKindView.onChange = { [weak self] _ in
             self?.rebuildKeyboard(showToast: false)
         }
+        cipherDisplaySwitch.onChange = { [weak self] _ in
+            self?.handleCipherDisplayChange()
+        }
         charByCharSwitch.onChange = { [weak self] _ in
-            self?.rebuildKeyboard(showToast: false)
+            guard let self else { return }
+            self.preferredCharByChar = self.charByCharSwitch.isOn
+            self.rebuildKeyboard(showToast: false)
         }
         randomPadSwitch.onChange = { [weak self] _ in
             self?.rebuildKeyboard(showToast: false)
@@ -231,10 +246,36 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
         KeyboardKind(rawValue: keyboardKindView.selectedIndex) ?? .general
     }
 
+    private func applyCipherDisplayState() {
+        if cipherDisplaySwitch.isOn {
+            charByCharSwitch.isOn = preferredCharByChar
+            charByCharSwitch.isEnabled = true
+        } else {
+            if charByCharSwitch.isEnabled {
+                preferredCharByChar = charByCharSwitch.isOn
+            }
+            charByCharSwitch.isOn = false
+            charByCharSwitch.isEnabled = false
+        }
+    }
+
+    private func handleCipherDisplayChange() {
+        let isCipher = cipherDisplaySwitch.isOn
+        applyCipherDisplayState()
+        // 逐字符加密仅在密文展示时生效；明文展示时按系统键盘明文效果呈现
+        rebuildKeyboard(showToast: false)
+        demoInputView.textView.isSecureTextEntry = isCipher
+        demoInputView.refreshPlaceholder()
+        updateInputMetrics()
+    }
+
     private func rebuildKeyboard(showToast: Bool) {
         let textView = demoInputView.textView
         let title = L10n.tr("s04.keyboard.title")
         let kind = currentKind()
+        let newCharByChar = cipherDisplaySwitch.isOn && charByCharSwitch.isOn
+        // 重建键盘过程中系统可能重置输入框内容，重建后按新加密配置重新写入原始内容
+        let origin = textView.jg_securityOriginText ?? ""
 
         let newKeyboard: JGSSecurityKeyboard
         switch kind {
@@ -246,7 +287,7 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
             newKeyboard = JGSSecurityKeyboard.idCardKeyboard(with: textView, title: title)
         }
 
-        newKeyboard.aesEncryptInputCharByChar = charByCharSwitch.isOn
+        newKeyboard.aesEncryptInputCharByChar = newCharByChar
         newKeyboard.randomPad = randomPadSwitch.isOn
         newKeyboard.randomNumPad = randomNumPadSwitch.isOn
         newKeyboard.enableFullAngle = fullAngleSwitch.isOn
@@ -257,6 +298,10 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
         textView.inputAssistantItem.trailingBarButtonGroups = []
         textView.inputView = newKeyboard
         keyboard = newKeyboard
+
+        textView.jg_securityOriginText = origin
+        textView.text = origin
+        demoInputView.refreshPlaceholder()
         if textView.isFirstResponder {
             textView.reloadInputViews()
         }
@@ -296,7 +341,7 @@ final class S04SecurityKeyboardViewController: JGSBasePageViewController {
         let text = demoInputView.textView.text ?? ""
         let charCount = text.count
         let byteCount = text.utf8.count
-        let charByChar = keyboard?.aesEncryptInputCharByChar ?? charByCharSwitch.isOn
+        let charByChar = cipherDisplaySwitch.isOn && (keyboard?.aesEncryptInputCharByChar ?? charByCharSwitch.isOn)
         let units: Int
         if charCount == 0 {
             units = 0
