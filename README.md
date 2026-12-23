@@ -140,6 +140,7 @@ xcodebuild -workspace JGSourceBase.xcworkspace -scheme JGSourceBase \
 2. 符号键盘支持与数字混合展示，支持全角、半角字符
 3. 数字键盘支持随机/非随机
 4. 输入内容内存加密存储（整体 `AES` 加密或逐字符加密），禁止复制、粘贴
+5. 按设备形态与横竖屏推荐键盘高度并自适应按键尺寸；转屏、折叠/展开自动刷新；工具条高度固定 `44pt`，`iOS 26` 起隐藏系统按钮气泡效果
 
 详见 [设计说明](JGSourceBase/JGSSecurityKeyboard/README.md)。
 

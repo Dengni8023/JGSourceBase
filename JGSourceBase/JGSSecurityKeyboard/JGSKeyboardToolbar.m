@@ -49,6 +49,10 @@
         highlightedAttributes[NSForegroundColorAttributeName] = highlightedColor;
         [self setTitleTextAttributes:normalAttributes forState:UIControlStateNormal];
         [self setTitleTextAttributes:highlightedAttributes forState:UIControlStateHighlighted];
+        
+        if (@available(iOS 26, *)) {
+            self.hidesSharedBackground = true;
+        }
     }
     return self;
 }

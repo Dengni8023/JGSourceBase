@@ -34,7 +34,7 @@ FOUNDATION_EXTERN UIFont * const JGSKeyboardKeyInputTitleFont(void);
 FOUNDATION_EXTERN UIFont * const JGSKeyboardKeyFuncTitleFont(void);
 
 FOUNDATION_EXTERN CGFloat const JGSKeyboardHighlightedColorAlpha; // 高亮透明度
-FOUNDATION_EXTERN CGFloat const JGSKeyboardToolbarHeight; // 键盘顶部工具条高度
+FOUNDATION_EXTERN CGFloat const JGSKeyboardToolbarHeight; // 键盘顶部工具条高度（固定 44pt）
 FOUNDATION_EXTERN NSInteger const JGSKeyboardLinesNumber; // 键盘按键行数
 FOUNDATION_EXTERN NSInteger const JGSKeyboardMaxItemsInLine; // 键盘单行最多按键
 FOUNDATION_EXTERN NSInteger const JGSKeyboardNumberItemsInLine; // 数字键盘单行按键数

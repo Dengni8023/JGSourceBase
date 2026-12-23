@@ -29,6 +29,12 @@
 
 @property (nonatomic, strong) NSTimer *deleteTimer;
 
+// 记录上次布局时的窗口尺寸、方向与安全区，仅在旋转、折叠/展开、分屏等变化时修正高度，避免干扰系统悬浮键盘等布局
+@property (nonatomic, assign) BOOL jg_hasLayoutContext;
+@property (nonatomic, assign) CGSize jg_lastLayoutWindowSize;
+@property (nonatomic, assign) BOOL jg_lastLayoutPortrait;
+@property (nonatomic, assign) UIEdgeInsets jg_lastLayoutSafeAreaInsets;
+
 @end
 
 @implementation JGSSecurityKeyboard
@@ -155,7 +161,9 @@
         CGSize keyboardSize = CGSizeFromString(sizeInfo);
         
         _keyboardFrame = CGRectMake(0, self.title.length > 0 ? JGSKeyboardToolbarHeight : 0, keyboardSize.width, keyboardSize.height);
-        CGFloat keyboardHeight = keyboardSize.height + (self.title.length > 0 ? JGSKeyboardToolbarHeight : 0);
+        // 键盘高度包含底部安全区与顶部工具条，精确高度在键盘展示/转屏时按当前窗口实时更新
+        UIEdgeInsets safeAreaInsets = JGSKeyWindow().safeAreaInsets;
+        CGFloat keyboardHeight = keyboardSize.height + safeAreaInsets.bottom + (self.title.length > 0 ? JGSKeyboardToolbarHeight : 0);
         
         // 此处做初步的键盘高度计算，精确高度待键盘展示时更新高度约束
         // 此处高度必须非0，否则键盘不会展示，高度更新无效
@@ -179,6 +187,33 @@
         return;
     }
     
+    [self jg_updateKeyboardHeight];
+}
+
+#pragma mark - Layout
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    
+    // 旋转、折叠/展开、分屏等导致键盘区域变化时，按当前方向与窗口安全区兜底修正键盘高度
+    CGSize windowSize = JGSWindowSize();
+    BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
+    UIEdgeInsets safeAreaInsets = JGSKeyWindow().safeAreaInsets;
+    if (self.jg_hasLayoutContext &&
+        self.jg_lastLayoutPortrait == isPortrait &&
+        CGSizeEqualToSize(self.jg_lastLayoutWindowSize, windowSize) &&
+        UIEdgeInsetsEqualToEdgeInsets(self.jg_lastLayoutSafeAreaInsets, safeAreaInsets)) {
+        return;
+    }
+    
+    self.jg_hasLayoutContext = YES;
+    self.jg_lastLayoutPortrait = isPortrait;
+    self.jg_lastLayoutWindowSize = windowSize;
+    self.jg_lastLayoutSafeAreaInsets = safeAreaInsets;
+    [self jg_updateKeyboardHeightConstraint];
+}
+
+- (CGFloat)jg_keyboardHeight {
+    
     BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
     NSString *sizeInfo = [JGSKeyboardSizeInfo() objectForKey:orientation];
@@ -191,17 +226,43 @@
     if (self.title.length > 0) {
         keyboardHeight += JGSKeyboardToolbarHeight;
     }
+    return keyboardHeight;
+}
 
-    // 键盘高度更新，此处仅做初步的键盘高度计算
-    // JGSPrivateLog(@"%@, %@", NSStringFromCGRect(self.frame), @(keyboardHeight));
+- (BOOL)jg_updateKeyboardHeightConstraint {
+    
+    CGFloat keyboardHeight = [self jg_keyboardHeight];
+    if (keyboardHeight <= 0) {
+        return NO;
+    }
+    
+    __block BOOL found = NO;
     [self.constraints enumerateObjectsUsingBlock:^(__kindof NSLayoutConstraint * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
         
         if ([obj.firstItem isEqual:self] && obj.firstAttribute == NSLayoutAttributeHeight && obj.secondItem == nil) {
-            // JGSPrivateLog(@"Update Height");
-            obj.constant = keyboardHeight;
+            found = YES;
+            if (fabs(obj.constant - keyboardHeight) > 0.5) {
+                obj.constant = keyboardHeight;
+            }
             *stop = YES;
         }
     }];
+    return found;
+}
+
+- (void)jg_updateKeyboardHeight {
+    
+    if ([self jg_updateKeyboardHeightConstraint]) {
+        return;
+    }
+    
+    // 系统未注入高度约束时以 frame 兜底更新
+    CGFloat keyboardHeight = [self jg_keyboardHeight];
+    CGRect frame = self.frame;
+    if (keyboardHeight > 0 && fabs(CGRectGetHeight(frame) - keyboardHeight) > 0.5) {
+        frame.size.height = keyboardHeight;
+        self.frame = frame;
+    }
 }
 
 #pragma mark - View

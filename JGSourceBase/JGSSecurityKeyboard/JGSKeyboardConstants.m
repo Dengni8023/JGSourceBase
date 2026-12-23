@@ -59,7 +59,42 @@ FOUNDATION_EXTERN UIFont * const JGSKeyboardKeyFuncTitleFont(void) {
 }
 
 CGFloat const JGSKeyboardHighlightedColorAlpha = 0.6;
-CGFloat const JGSKeyboardToolbarHeight = 40.f;
+CGFloat const JGSKeyboardToolbarHeight = 44.f;
+
+/// 当前键盘宽度下的布局设备类别：iPad 分屏/侧拉等窄窗口（宽度小于 500pt）使用紧凑参数
+static NSString *JGSKeyboardLayoutDeviceKey(CGFloat keyboardWidth) {
+    
+    if ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad &&
+        keyboardWidth >= 500.f) {
+        return @"iPad";
+    }
+    return @"iPhone";
+}
+
+/// 推荐键盘输入区域高度（不含顶部工具条与底部安全区）
+/// 说明：
+/// - 紧凑设备（iPhone 及 iPad 窄窗口）：竖屏随键盘宽度在 200~236pt 递增，横屏固定 162pt，保证按键高度 33~48pt
+/// - iPad 常规窗口：竖屏 240~330pt，横屏 260~360pt，避免大屏横向按键高度无限放大
+static CGFloat JGSKeyboardRecommendedHeight(CGFloat keyboardWidth, BOOL isPortrait) {
+    
+    NSString *deviceKey = JGSKeyboardLayoutDeviceKey(keyboardWidth);
+    if ([deviceKey isEqualToString:@"iPad"]) {
+        if (isPortrait) {
+            CGFloat height = keyboardWidth * 0.34f;
+            return round(MIN(MAX(height, 240.f), 330.f));
+        }
+        CGFloat height = keyboardWidth * 0.29f;
+        return round(MIN(MAX(height, 260.f), 360.f));
+    }
+    
+    if (isPortrait) {
+        CGFloat clampedWidth = MIN(MAX(keyboardWidth, 320.f), 440.f);
+        CGFloat height = 216.f + (clampedWidth - 375.f) * 0.28f;
+        return round(MIN(MAX(height, 200.f), 236.f));
+    }
+    return 162.f;
+}
+
 NSInteger const JGSKeyboardLinesNumber = 4;
 NSInteger const JGSKeyboardMaxItemsInLine = 10;
 NSInteger const JGSKeyboardNumberItemsInLine = 3;
@@ -128,7 +163,7 @@ CGFloat const JGSKeyboardKeyInterSpacing(void) {
     
     BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
-    NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
+    NSString *device = JGSKeyboardLayoutDeviceKey(JGSWindowSize().width);
     
     NSDictionary<NSString *, NSDictionary<NSString *, NSNumber *> *> *spacingInfo = JGSKeyboardInterItemSpacing();
     NSNumber *spacing = spacingInfo[device][orientation];
@@ -140,7 +175,7 @@ CGFloat const JGSKeyboardKeyLineSpacing(void) {
     
     BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
-    NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
+    NSString *device = JGSKeyboardLayoutDeviceKey(JGSWindowSize().width);
     
     NSDictionary<NSString *, NSDictionary<NSString *, NSNumber *> *> *spacingInfo = JGSKeyboardLineSpacing();
     NSNumber *spacing = spacingInfo[device][orientation];
@@ -152,7 +187,7 @@ CGFloat const JGSKeyboardKeyWidthHeightRatio(void) {
     
     BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
     NSString *orientation = isPortrait ? @"Portrait" : @"Landscape";
-    NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
+    NSString *device = JGSKeyboardLayoutDeviceKey(JGSWindowSize().width);
     
     NSDictionary<NSString *, NSDictionary<NSString *, NSNumber *> *> *whRatioInfo = JGSKeyboardKeyWHRatio();
     NSNumber *ratio = whRatioInfo[device][orientation];
@@ -174,44 +209,37 @@ NSDictionary *JGSKeyboardSizeInfo(void) {
     }
     
     BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
-    NSString *device = [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
-    NSDictionary *itemSpacingInfo = JGSKeyboardInterItemSpacing();
-    NSDictionary *lineSpacingInfo = JGSKeyboardLineSpacing();
-    NSDictionary *whRatioInfo = JGSKeyboardKeyWHRatio();
+    CGFloat shortSide = MIN(screenSize.width, screenSize.height);
+    CGFloat longSide = MAX(screenSize.width, screenSize.height);
     
-    CGFloat protraitWidth = MIN(screenSize.width, screenSize.height); // 竖屏左右不做处理
-    CGFloat landscapeWidth = MAX(screenSize.width, screenSize.height); // 横屏左右安全区处理
+    // 竖屏键盘宽度取窗口短边；横屏键盘宽度取长边并扣除左右安全区
+    CGFloat protraitWidth = MAX(shortSide - (isPortrait ? safeAreaInsets.left + safeAreaInsets.right : 0), 0);
+    CGFloat landscapeWidth = longSide;
     if (isPortrait) {
-        landscapeWidth -= (safeAreaInsets.top + safeAreaInsets.bottom);
+        // 刘海/灵动岛等机型的竖屏顶部安全区与横屏左右安全区基本一致，先按此估算；旋转后按实际安全区重算
+        if (safeAreaInsets.top >= 44.f) {
+            landscapeWidth -= safeAreaInsets.top * 2.f;
+        }
     }
     else {
         landscapeWidth -= (safeAreaInsets.left + safeAreaInsets.right);
     }
+    landscapeWidth = MAX(landscapeWidth, 0);
+    
     NSDictionary<NSString *, NSNumber *> *keyboardWidthInfo = @{
         @"Portrait": @(protraitWidth),
-        @"Landscape": @(MAX(landscapeWidth, 0))
+        @"Landscape": @(landscapeWidth)
     };
     
     NSMutableDictionary<NSString *, NSString *> *sizeInfo = @{}.mutableCopy;
     [keyboardWidthInfo enumerateKeysAndObjectsUsingBlock:^(NSString * _Nonnull key, NSNumber * _Nonnull obj, BOOL * _Nonnull stop) {
         
-        NSString *orientation = key;
-        CGFloat itemSpacing = [itemSpacingInfo[device][orientation] floatValue];
-        CGFloat lineSpacing = [lineSpacingInfo[device][orientation] floatValue];
-        CGFloat whRatio = [whRatioInfo[device][orientation] floatValue];
-        
+        BOOL portrait = [key isEqualToString:@"Portrait"];
         CGFloat keyboardWidth = obj.floatValue;
-        CGFloat itemWidth = floor((keyboardWidth - itemSpacing * JGSKeyboardMaxItemsInLine) / JGSKeyboardMaxItemsInLine);
-        CGFloat itemHeight = floor(itemWidth / whRatio);
-        CGFloat keyboardHeight = lineSpacing + (itemHeight + lineSpacing) * JGSKeyboardLinesNumber;
-        //if ([orientation isEqualToString:@"Portrait"]) {
-        //    if (isPortrait) {
-        //        keyboardHeight += safeAreaInsets.bottom * 0.5;
-        //    }
-        //}
-        
-        CGSize size = CGSizeMake(keyboardWidth, ceil(keyboardHeight));
-        sizeInfo[orientation] = NSStringFromCGSize(size);
+        // 键盘高度按设备类别、横竖方向与当前可用宽度推荐取值，按键大小随键盘高度与宽度自适应
+        CGFloat keyboardHeight = JGSKeyboardRecommendedHeight(keyboardWidth, portrait);
+        CGSize size = CGSizeMake(keyboardWidth, keyboardHeight);
+        sizeInfo[key] = NSStringFromCGSize(size);
     }];
     
     return sizeInfo;
