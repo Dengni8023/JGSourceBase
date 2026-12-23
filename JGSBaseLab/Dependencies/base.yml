@@ -1,0 +1,101 @@
+#
+#  base.yml
+#  JGSBaseLab
+#
+#  Created by 梅继高 on 2026/12/23.
+#  Copyright © 2026 MeiJiGao. All rights reserved.
+#
+#  功能说明：JGSBaseLab 公共工程描述，依赖引入差异由 Dependencies/<framework|pod|spm>.yml 提供，
+#  经 project.yml（由 Tools/use.sh 生成）include 合并后交给 XcodeGen。
+#  注意：XcodeGen 以当前文件所在目录解析相对路径。
+#
+
+name: JGSBaseLab
+
+attributes:
+  ORGANIZATIONNAME: MeiJiGao
+
+options:
+  bundleIdPrefix: com.meijigao
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+  minimumXcodeGenVersion: "2.40.0"
+
+configFiles:
+  Debug: ../Config/AppVersion.xcconfig
+  Release: ../Config/AppVersion.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    OTHER_LDFLAGS:
+      - "$(inherited)"
+      - "-ObjC"
+
+targets:
+  JGSBaseLab:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: ../JGSBaseLab
+        excludes:
+          - "App/Info.plist"
+    preBuildScripts:
+      - name: Sync Version & Build xcconfig
+        script: |
+          "${SRCROOT}/Tools/update_version_xcconfig.sh"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        # 集成方式标识（Framework / Pod / SPM），由对应模式片段设置，用于 Bundle ID 与关于页展示
+        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE)
+        PRODUCT_NAME: JGSBaseLab
+        # 构建配置中的相对路径以工程目录（JGSBaseLab）为基准
+        INFOPLIST_FILE: JGSBaseLab/App/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  JGSBaseLabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: ../JGSBaseLabUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE).uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: JGSBaseLab
+    dependencies:
+      - target: JGSBaseLab
+
+schemes:
+  JGSBaseLab:
+    build:
+      targets:
+        JGSBaseLab: all
+        JGSBaseLabUITests:
+          - test
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - JGSBaseLabUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

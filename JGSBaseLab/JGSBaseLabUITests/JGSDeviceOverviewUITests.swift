@@ -111,7 +111,10 @@ final class JGSDeviceOverviewUITests: XCTestCase {
             )
         }
 
-        XCTAssertEqual(app.staticTexts["d01.value.bundleId"].label, "com.meijigao.JGSourceBaseLab-Pod")
+        XCTAssertTrue(
+            app.staticTexts["d01.value.bundleId"].label.hasPrefix("com.meijigao.JGSourceBaseLab-"),
+            "Bundle ID 应包含引入模式后缀：\(app.staticTexts["d01.value.bundleId"].label)"
+        )
         let windowSize = app.staticTexts["d01.value.windowSize"].label
         XCTAssertTrue(windowSize.contains("pt") && windowSize.contains("×"), "窗口尺寸应含宽高：\(windowSize)")
         XCTAssertTrue(app.staticTexts["d01.value.deviceModel"].label == modelText, "hero 型号应与设备信息一致")

@@ -17,6 +17,7 @@
 		1CAA851F5C55EFDC8345E0A5 /* D01DeviceOverviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7414BB7B67C9DCF0F38041A1 /* D01DeviceOverviewViewController.swift */; };
 		205F32C70F859F1DBA4B1B13 /* ReportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 306549E3EDF3254062233852 /* ReportStore.swift */; };
 		227F7F23541910B7CE64DFF6 /* DeviceCases.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E9BF6E233EED886D6DF07B /* DeviceCases.swift */; };
+		280C784159F76F55A87F23F0 /* JGSourceBase.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1F0C767EB1A8EFA46604A389 /* JGSourceBase.xcframework */; };
 		2852AF6600C244C5C2BC18DE /* FoundationCases.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A7E8FFCDB09332409EF3B7 /* FoundationCases.swift */; };
 		28F519A542F2C837FF9E3F9B /* D03PostureViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FF5AF4B05760F1101F7694 /* D03PostureViewController.swift */; };
 		29D625B7B4682368CE3F208B /* Interface.strings in Resources */ = {isa = PBXBuildFile; fileRef = 696C8AE64237991660D642B4 /* Interface.strings */; };
@@ -36,6 +37,7 @@
 		55CBDE93273B19CD9E1D2394 /* B04DemoCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5590D0745BAEA40D07E8C43 /* B04DemoCatalog.swift */; };
 		55E8A352E9A10E9F4F00425E /* JGSAdaptiveTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7AC28B4FEBE1674128E5506 /* JGSAdaptiveTabController.swift */; };
 		5DBCCD6BB1E08427DAC381C6 /* LabComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 961FF55A073D72511F7FD5F1 /* LabComponents.swift */; };
+		5F2A8D15CFDAA65DAA0321D3 /* JGSourceBase.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1F0C767EB1A8EFA46604A389 /* JGSourceBase.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		6544E58F218ACBC87CF2D729 /* D06ReachabilityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769D545979656EB40E4022F7 /* D06ReachabilityViewController.swift */; };
 		690C85DF09DB8B331BEEB224 /* D04WindowSafeAreaViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE445FB1DBCA6A1025CEE4AC /* D04WindowSafeAreaViewController.swift */; };
 		6B0491B6FDB5A39AA0A809A8 /* JGSFeaturePageFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9574E5680D8973A07E58A7 /* JGSFeaturePageFactory.swift */; };
@@ -83,7 +85,6 @@
 		E3F53D24B6416013B1C07CC6 /* CaseRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A175A39D72F0BCF865D9BFE5 /* CaseRegistry.swift */; };
 		E5ED63B5F34576BF2D26FAC6 /* JGSFullCatalogUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D3C1FA6EED2728E777AFBB /* JGSFullCatalogUITests.swift */; };
 		E754F70C94A61D9A982B4DDE /* JGSFeatureRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29DCF78D41D957455CE4A31 /* JGSFeatureRegistry.swift */; };
-		E757304C9944EF9322B3268D /* Pods_JGSBase_JGSBaseLab.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 80970386DCFE7D5E1DBE5F83 /* Pods_JGSBase_JGSBaseLab.framework */; };
 		E7AC0863A3CD024ABBD3E7A4 /* V01VerificationCenterViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67BC566890A0D150D5CF1E81 /* V01VerificationCenterViewController.swift */; };
 		E927E9058354A776255DB631 /* U01HUDLabSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFA5C8A972C9D7D6F539175 /* U01HUDLabSupport.swift */; };
 		EDE848BBFDC5994DDF7C0691 /* SecurityComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DB58090D9889AB1FE45B87 /* SecurityComponents.swift */; };
@@ -104,6 +105,20 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		A9D8C51BF9A527E4A900F404 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				5F2A8D15CFDAA65DAA0321D3 /* JGSourceBase.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		00F87387894B31C60C4DFAF6 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		01BAD84E27921430819EF518 /* VerificationReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerificationReport.swift; sourceTree = "<group>"; };
@@ -115,6 +130,7 @@
 		15944582E446ABDBB5F26666 /* VerificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerificationCenter.swift; sourceTree = "<group>"; };
 		19A42F73C8D5D958E10AE33E /* LabSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabSettings.swift; sourceTree = "<group>"; };
 		1DE28773EB38971C52A76903 /* SecurityCases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityCases.swift; sourceTree = "<group>"; };
+		1F0C767EB1A8EFA46604A389 /* JGSourceBase.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = JGSourceBase.xcframework; path = ../Dist/JGSourceBase.xcframework; sourceTree = "<group>"; };
 		20407587BC5E06E6B5C22C32 /* JGSPlaceholderPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSPlaceholderPageViewController.swift; sourceTree = "<group>"; };
 		20E04107AED732F183B5F156 /* PageStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageStateStore.swift; sourceTree = "<group>"; };
 		21B72E0E0DBC5AA8B88C4805 /* S04SecurityKeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S04SecurityKeyboardViewController.swift; sourceTree = "<group>"; };
@@ -143,7 +159,6 @@
 		5CD19EAC33DFC6E2E9BBC1C3 /* LabLogConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabLogConfig.swift; sourceTree = "<group>"; };
 		67BC566890A0D150D5CF1E81 /* V01VerificationCenterViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V01VerificationCenterViewController.swift; sourceTree = "<group>"; };
 		69FF5AF4B05760F1101F7694 /* D03PostureViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = D03PostureViewController.swift; sourceTree = "<group>"; };
-		6EB46863E1236DEF8AA41B73 /* Pods-JGSBase-JGSBaseLab.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JGSBase-JGSBaseLab.release.xcconfig"; path = "Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab.release.xcconfig"; sourceTree = "<group>"; };
 		6F5A92412D80F55F7DF240AD /* U04ColorImageLabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = U04ColorImageLabViewController.swift; sourceTree = "<group>"; };
 		702AD5F8EAC0F50A1357012C /* InterfacePages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfacePages.swift; sourceTree = "<group>"; };
 		73DAF854870376BEB4F8C073 /* FoundationPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationPages.swift; sourceTree = "<group>"; };
@@ -154,7 +169,6 @@
 		76E9BF6E233EED886D6DF07B /* DeviceCases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCases.swift; sourceTree = "<group>"; };
 		7896F6D7C52659FBE0C97C0F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		78FB440DE3350BBCA79915E2 /* JGSBaseNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSBaseNavigationController.swift; sourceTree = "<group>"; };
-		80970386DCFE7D5E1DBE5F83 /* Pods_JGSBase_JGSBaseLab.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_JGSBase_JGSBaseLab.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		8484830B76AA766B5B751FDB /* U04ColorImageLabSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = U04ColorImageLabSupport.swift; sourceTree = "<group>"; };
 		8884756C5422B8DDA9214B89 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		961FF55A073D72511F7FD5F1 /* LabComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabComponents.swift; sourceTree = "<group>"; };
@@ -166,14 +180,13 @@
 		A19A9D6D2EEDEFC4ABCB940A /* SecurityCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityCrypto.swift; sourceTree = "<group>"; };
 		A44E28E52DFA295380CF79F2 /* JGSDeviceOverviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSDeviceOverviewUITests.swift; sourceTree = "<group>"; };
 		A62B1EEDC1B4F3CA8A3391B9 /* B04CollectionsLabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = B04CollectionsLabViewController.swift; sourceTree = "<group>"; };
+		A634209A740701D8BB36DB63 /* AppVersion.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppVersion.xcconfig; sourceTree = "<group>"; };
 		AD00158EFA121EF8197AA253 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B52A4B401D41898B86572299 /* S05IntegrityCheckViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S05IntegrityCheckViewController.swift; sourceTree = "<group>"; };
 		B57E9AA337538B3551379BC6 /* S01AESLabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S01AESLabViewController.swift; sourceTree = "<group>"; };
-		BC3F19816B8FE5D505D5BE89 /* JGSBaseLabUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JGSBaseLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC3F19816B8FE5D505D5BE89 /* JGSBaseLabUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JGSBaseLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE6A4788E3A5BA798253200E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BF52401FD003303680E5B78D /* JGSMainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSMainTabBarController.swift; sourceTree = "<group>"; };
-		C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppVersion.xcconfig; sourceTree = "<group>"; };
-		C55E61BE6D5210344669ED33 /* Pods-JGSBase-JGSBaseLab.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JGSBase-JGSBaseLab.debug.xcconfig"; path = "Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab.debug.xcconfig"; sourceTree = "<group>"; };
 		C72BC062764FBC477092D356 /* LabAppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabAppInfo.swift; sourceTree = "<group>"; };
 		CA6BD5F0CAB32A76C4EEA021 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Device.strings"; sourceTree = "<group>"; };
 		CC5D70EF31AD6B2BE81FA333 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Interface.strings"; sourceTree = "<group>"; };
@@ -186,11 +199,11 @@
 		DC2599441D5726E62BD2F8DE /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		DE445FB1DBCA6A1025CEE4AC /* D04WindowSafeAreaViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = D04WindowSafeAreaViewController.swift; sourceTree = "<group>"; };
 		E15C7A5935F3CE6BD16D6CFE /* B01KeychainLabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = B01KeychainLabViewController.swift; sourceTree = "<group>"; };
-		E38796ABDEF6DCE0DF963212 /* JGSBaseLab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JGSBaseLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E38796ABDEF6DCE0DF963212 /* JGSBaseLab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JGSBaseLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E5590D0745BAEA40D07E8C43 /* B04DemoCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = B04DemoCatalog.swift; sourceTree = "<group>"; };
 		E815286A0F9D4810E0670BD6 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Foundation.strings"; sourceTree = "<group>"; };
 		E8A7E8FFCDB09332409EF3B7 /* FoundationCases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationCases.swift; sourceTree = "<group>"; };
-		EA71414193185A5A6B88D0E6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EA71414193185A5A6B88D0E6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ED6D4CA9B9FB767B7495D8FE /* JSONDemoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONDemoModels.swift; sourceTree = "<group>"; };
 		F12FAFB15F0A8853D9B7CCB9 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Interface.strings; sourceTree = "<group>"; };
 		F132D1A12D94FB4A4B29B38A /* JGSBasePageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSBasePageViewController.swift; sourceTree = "<group>"; };
@@ -205,11 +218,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		58741237858BCD3A87D278B3 /* Frameworks */ = {
+		BEEE182FE35397E3F71EDC1E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E757304C9944EF9322B3268D /* Pods_JGSBase_JGSBaseLab.framework in Frameworks */,
+				280C784159F76F55A87F23F0 /* JGSourceBase.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -357,14 +370,6 @@
 			path = Cases;
 			sourceTree = "<group>";
 		};
-		5E28490BBFE1EFA60BA85A9A /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				80970386DCFE7D5E1DBE5F83 /* Pods_JGSBase_JGSBaseLab.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		5F9AFA575A8009892F93CAF3 /* Security */ = {
 			isa = PBXGroup;
 			children = (
@@ -399,12 +404,11 @@
 		79FEBC6EDA4F427B93046A72 = {
 			isa = PBXGroup;
 			children = (
+				DFC317ABB9E75EBCEFAB1EF1 /* Config */,
 				B0CB6CADDD11A02F3405D6F4 /* JGSBaseLab */,
-				C0F1A2B3C4D5E6F708192A3C /* Config */,
 				94E5022D05B4CADD46295D2E /* JGSBaseLabUITests */,
+				9585B0ADFCEFF2BB7372E97F /* Frameworks */,
 				34F30254D60AFCEADFC92C02 /* Products */,
-				A03F3DC9F466D14DFA6579B9 /* Pods */,
-				5E28490BBFE1EFA60BA85A9A /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -432,14 +436,12 @@
 			path = JGSBaseLabUITests;
 			sourceTree = "<group>";
 		};
-		A03F3DC9F466D14DFA6579B9 /* Pods */ = {
+		9585B0ADFCEFF2BB7372E97F /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				C55E61BE6D5210344669ED33 /* Pods-JGSBase-JGSBaseLab.debug.xcconfig */,
-				6EB46863E1236DEF8AA41B73 /* Pods-JGSBase-JGSBaseLab.release.xcconfig */,
+				1F0C767EB1A8EFA46604A389 /* JGSourceBase.xcframework */,
 			);
-			name = Pods;
-			path = ../Pods;
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		B0CB6CADDD11A02F3405D6F4 /* JGSBaseLab */ = {
@@ -452,14 +454,6 @@
 				07B484D7625D942AE58CEEDF /* Verification */,
 			);
 			path = JGSBaseLab;
-			sourceTree = "<group>";
-		};
-		C0F1A2B3C4D5E6F708192A3C /* Config */ = {
-			isa = PBXGroup;
-			children = (
-				C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */,
-			);
-			path = Config;
 			sourceTree = "<group>";
 		};
 		CB5DEEA4C9D35AB4FA727F7B /* Navigation */ = {
@@ -486,6 +480,14 @@
 				279E17F2535E385E1FE71A7A /* State */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		DFC317ABB9E75EBCEFAB1EF1 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A634209A740701D8BB36DB63 /* AppVersion.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		E8CCD4CA7A6DFDF17E909ECB /* Foundation */ = {
@@ -528,6 +530,8 @@
 				9B730937136AA94DDE356CE8 /* PBXTargetDependency */,
 			);
 			name = JGSBaseLabUITests;
+			packageProductDependencies = (
+			);
 			productName = JGSBaseLabUITests;
 			productReference = BC3F19816B8FE5D505D5BE89 /* JGSBaseLabUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -536,19 +540,19 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52317118E2B6D5F7304CD428 /* Build configuration list for PBXNativeTarget "JGSBaseLab" */;
 			buildPhases = (
-				3F720A9A9647E141469C1DC0 /* [CP] Check Pods Manifest.lock */,
-				C0F1A2B3C4D5E6F708192A3D /* Sync Version & Build xcconfig */,
+				909F2A61019E898AC3983AFD /* Sync Version & Build xcconfig */,
 				61DB812DFDC326928173E422 /* Sources */,
 				8691C48D60C3ED9A96543A18 /* Resources */,
-				58741237858BCD3A87D278B3 /* Frameworks */,
-				DD98322FC05D5F3DEE8F30C1 /* [CP] Embed Pods Frameworks */,
-				F7941956BBC3D2592D224076 /* [CP] Copy Pods Resources */,
+				BEEE182FE35397E3F71EDC1E /* Frameworks */,
+				A9D8C51BF9A527E4A900F404 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = JGSBaseLab;
+			packageProductDependencies = (
+			);
 			productName = JGSBaseLab;
 			productReference = E38796ABDEF6DCE0DF963212 /* JGSBaseLab.app */;
 			productType = "com.apple.product-type.application";
@@ -567,6 +571,7 @@
 						TestTargetID = 72703932F59A961CD73BBEF0;
 					};
 					72703932F59A961CD73BBEF0 = {
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -613,29 +618,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		3F720A9A9647E141469C1DC0 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-JGSBase-JGSBaseLab-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		C0F1A2B3C4D5E6F708192A3D /* Sync Version & Build xcconfig */ = {
+		909F2A61019E898AC3983AFD /* Sync Version & Build xcconfig */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -653,41 +636,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${SRCROOT}/Tools/update_version_xcconfig.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		DD98322FC05D5F3DEE8F30C1 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		F7941956BBC3D2592D224076 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSBaseLab/Pods-JGSBase-JGSBaseLab-resources.sh\"\n";
-			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -859,21 +807,25 @@
 /* Begin XCBuildConfiguration section */
 		377EF40A5D80D066100C1C94 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6EB46863E1236DEF8AA41B73 /* Pods-JGSBase-JGSBaseLab.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = Z28L6TKG58;
+				DEVELOPMENT_TEAM = "";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"../Dist\"",
+				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JGSBaseLab/App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				JGS_DEPENDENCY_MODE = Framework;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-Pod";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE)";
 				PRODUCT_NAME = JGSBaseLab;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -891,7 +843,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-Pod.uitests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE).uitests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = JGSBaseLab;
@@ -900,7 +852,7 @@
 		};
 		74BCDF7EF7B04CF6D170225B /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */;
+			baseConfigurationReference = A634209A740701D8BB36DB63 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -980,7 +932,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-Pod.uitests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE).uitests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = JGSBaseLab;
@@ -989,7 +941,7 @@
 		};
 		A64338844F407B8B31070312 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C0F1A2B3C4D5E6F708192A3B /* AppVersion.xcconfig */;
+			baseConfigurationReference = A634209A740701D8BB36DB63 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -1053,21 +1005,25 @@
 		};
 		DCE53942B7BEE4FA949C2853 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C55E61BE6D5210344669ED33 /* Pods-JGSBase-JGSBaseLab.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = Z28L6TKG58;
+				DEVELOPMENT_TEAM = "";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"../Dist\"",
+				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JGSBaseLab/App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				JGS_DEPENDENCY_MODE = Framework;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-Pod";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE)";
 				PRODUCT_NAME = JGSBaseLab;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

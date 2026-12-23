@@ -83,16 +83,92 @@ FOUNDATION_EXTERN void JGSRuntimeSwizzledClassMethod(Class cls, SEL originSelect
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         
-        NSString *path = [[self classBundle].resourcePath stringByAppendingPathComponent:JGSourceBaseResourceBundleName];
-        bundle = [NSBundle bundleWithPath:path];
-        if (bundle) {
-            return;
+        // bundle 可能位于：Framework 根目录（XCFramework/Framework 内嵌）、主工程根目录（Pod/静态库复制）、SPM 资源包
+        NSArray<NSString *> *bundleNames = @[
+            JGSourceBaseResourceBundleName,
+            @"JGSourceBase_JGSourceBase.bundle",
+        ];
+        NSMutableArray<NSString *> *basePaths = @[].mutableCopy;
+        NSBundle *classBundle = [self classBundle];
+        if (classBundle.resourcePath.length > 0) {
+            [basePaths addObject:classBundle.resourcePath];
+        }
+        if (classBundle.bundlePath.length > 0) {
+            [basePaths addObject:classBundle.bundlePath];
+        }
+        NSBundle *mainBundle = [NSBundle mainBundle];
+        if (mainBundle.resourcePath.length > 0) {
+            [basePaths addObject:mainBundle.resourcePath];
+        }
+        if (mainBundle.bundlePath.length > 0) {
+            [basePaths addObject:mainBundle.bundlePath];
         }
         
-        path = [[NSBundle mainBundle] pathForResource:JGSourceBaseResourceBundleName ofType:nil];
-        bundle = path.length > 0 ? [NSBundle bundleWithPath:path] : nil;
+        NSFileManager *fileManager = [NSFileManager defaultManager];
+        for (NSString *basePath in basePaths) {
+            for (NSString *bundleName in bundleNames) {
+                NSString *path = [basePath stringByAppendingPathComponent:bundleName];
+                if ([fileManager fileExistsAtPath:path]) {
+                    bundle = [NSBundle bundleWithPath:path];
+                    if (bundle) {
+                        return;
+                    }
+                }
+            }
+        }
+        
+        // 兜底：通过 mainBundle 资源查找
+        for (NSString *bundleName in bundleNames) {
+            NSString *path = [mainBundle pathForResource:bundleName ofType:nil];
+            if (path.length > 0) {
+                bundle = [NSBundle bundleWithPath:path];
+                if (bundle) {
+                    return;
+                }
+            }
+        }
     });
     return bundle;
+}
+
++ (NSString *)pathInResourceBundle:(NSString *)resourceFile {
+    
+    if (resourceFile.length == 0) {
+        return nil;
+    }
+    
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSBundle *bundle = [self resourceBundle];
+    if (bundle) {
+        NSString *path = [bundle pathForResource:resourceFile ofType:nil];
+        if (path.length > 0 && [fileManager fileExistsAtPath:path]) {
+            return path;
+        }
+        if (bundle.resourcePath.length > 0) {
+            path = [bundle.resourcePath stringByAppendingPathComponent:resourceFile];
+            if ([fileManager fileExistsAtPath:path]) {
+                return path;
+            }
+        }
+    }
+    
+    // 旧路径兜底：源码直接引用、Pod 资源直接拷贝等场景
+    NSString *relativePath = [self fileInResourceBundle:resourceFile];
+    if (relativePath.length > 0) {
+        NSBundle *mainBundle = [NSBundle mainBundle];
+        NSString *path = [mainBundle pathForResource:relativePath ofType:nil];
+        if (path.length > 0 && [fileManager fileExistsAtPath:path]) {
+            return path;
+        }
+        if (mainBundle.resourcePath.length > 0) {
+            path = [mainBundle.resourcePath stringByAppendingPathComponent:relativePath];
+            if ([fileManager fileExistsAtPath:path]) {
+                return path;
+            }
+        }
+    }
+    
+    return nil;
 }
 
 + (NSString *)fileInResourceBundle:(NSString *)resourceFile {
@@ -125,9 +201,13 @@ FOUNDATION_EXTERN void JGSRuntimeSwizzledClassMethod(Class cls, SEL originSelect
 
 + (UIImage *)imageInResourceBundle:(NSString *)name {
     
-    UIImage *image = [UIImage imageNamed:[self fileInResourceBundle:name]];
+    UIImage *image = nil;
+    NSBundle *bundle = [self resourceBundle];
+    if (bundle && name.length > 0) {
+        image = [UIImage imageNamed:name inBundle:bundle compatibleWithTraitCollection:nil];
+    }
     if (!image) {
-        image = [UIImage imageNamed:name inBundle:[self resourceBundle] compatibleWithTraitCollection:nil];
+        image = [UIImage imageNamed:[self fileInResourceBundle:name]];
     }
     
     // tint color 渲染图片，可能导致图片未按照原图展示

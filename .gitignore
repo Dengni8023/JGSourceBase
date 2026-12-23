@@ -45,6 +45,11 @@ Pods/
 
 Carthage/Build
 
+# JGSBaseLab 多依赖模式产物
+.build/
+Dist/
+JGSBaseLab/Dependencies/pod/*.xcworkspace
+
 # fastlane
 #
 # It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the

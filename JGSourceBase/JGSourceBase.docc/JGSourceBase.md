@@ -4,7 +4,7 @@
 
 ## Overview
 
-`JGSourceBase` 将 `iOS` 开发中反复出现的通用能力收敛为一套可裁剪的模块，按 `CocoaPods` 的 `subspec` 拆分，业务工程可按需引入：
+`JGSourceBase` 将 `iOS` 开发中反复出现的通用能力收敛为一套模块，以预编译 `XCFramework` 形态分发（`CocoaPods` `vendored_frameworks` / `Swift Package Manager` `binaryTarget` 引用 `Dist/JGSourceBase.xcframework`，不提供 `subspec`）：
 
 - 基础能力：宏定义、日志、文件工具、窗口与屏幕安全取值
 - 系统类分类：`NSString`、`NSDictionary`、`NSData`、`UIColor`、`UIImage`、`UIApplication` 等
@@ -31,7 +31,7 @@ CGSize size = JGSWindowSize();
 
 ## 版本与变更
 
-版本更新记录见 <doc:CHANGELOG>，使用许可见 <doc:LICENSE>。安装方式、`subspec` 说明、折叠设备适配与示例工程说明见仓库根目录 `README`。
+版本更新记录见 <doc:CHANGELOG>，使用许可见 <doc:LICENSE>。安装方式、折叠设备适配与示例工程说明见仓库根目录 `README`。
 
 ## Topics
 

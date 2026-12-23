@@ -162,9 +162,13 @@ JGSourceBase
 │   ├── JGSourceBase.docc     # DocC 文档（README、CHANGELOG、LICENSE）
 │   └── JGSourceBase.h        # 库总头文件
 ├── JGSourceBaseDemo          # 示例工程
+├── JGSBaseLab                # 多功能验证工程（三种引入方式可切换，详见下文）
+│   ├── Dependencies          # XcodeGen 依赖片段（base / framework / pod / spm）与 pod/Podfile
+│   └── Tools                 # build_xcframework.sh、use.sh 等脚本
 ├── JGCommandLine             # 设备清单维护等命令行工具
 ├── JGSScripts                # 构建脚本（完整性校验、隐私 API 扫描等）
 ├── JGSourceBase.bundle       # 资源 Bundle
+├── Package.swift             # Swift Package（binaryTarget -> Dist/JGSourceBase.xcframework）
 └── JGSourceBase.podspec      # Pod 配置
 ```
 
@@ -172,45 +176,59 @@ JGSourceBase
 
 ### `Podfile` 引入
 
+`JGSourceBase.podspec` 仅提供预编译 `Dist/JGSourceBase.xcframework`（`vendored_frameworks`，与 `Package.swift` 的 `binaryTarget` 指向同一产物）：
+
 ```ruby
-# 方式一：全量引入（podspec 未指定 default_subspecs，默认安装全部 subspec）
+# 本地路径引入（推荐，需先执行 build_xcframework.sh 生成 Dist）
+pod 'JGSourceBase', :path => '../JGSourceBase'
+
+# 远程引入（需对应 tag 源码包含 Dist/JGSourceBase.xcframework）
 pod 'JGSourceBase'
-
-# 方式二：按需引入，只装用到的模块
-pod 'JGSourceBase/Base'                # 基础宏、日志、窗口/屏幕工具
-pod 'JGSourceBase/Category'            # 系统类分类（依赖 Base、JSON）
-pod 'JGSourceBase/DataStorage'         # UserDefaults、Keychain
-pod 'JGSourceBase/Device'              # 设备信息、折叠设备适配
-pod 'JGSourceBase/Encryption'          # AES、RSA、Hash
-pod 'JGSourceBase/HUD'                 # Loading、Toast（依赖 MBProgressHUD）
-pod 'JGSourceBase/IntegrityCheck'      # 应用完整性校验
-pod 'JGSourceBase/JSON'                # JSON 转换
-pod 'JGSourceBase/Reachability'        # 网络状态监听
-pod 'JGSourceBase/SecurityKeyboard'    # 自定义安全键盘
 ```
 
-可用 `subspec`：`Base`、`Category`、`DataStorage`、`Device`、`Encryption`、`HUD`、`IntegrityCheck`、`JSON`、`Reachability`、`SecurityKeyboard`。
+要点：
 
-`subspec` 间依赖（`pod` 自动解析，无需重复声明）：`Category` → `Base` + `JSON`；`Encryption` → `Category`；`DataStorage` → `Encryption`；`Device` → `Category` + `Reachability`；`HUD` → `Category`（+ `MBProgressHUD >= 1.2.0`）；`IntegrityCheck` → `Encryption`；`SecurityKeyboard` → `Category`。
-
-### `Podfile` 引入 `subspec` 注意事项
-
-```ruby
-# 只引入指定模块（推荐方式，按需安装）
-pod 'JGSourceBase', :subspecs => ['Base', 'Category', 'HUD']
-# 等价写法
-pod 'JGSourceBase/Base'
-pod 'JGSourceBase/Category'
-pod 'JGSourceBase/HUD'
-```
-
-1. 只指定部分 `subspec` 时，`pod` 仅安装所选模块及其依赖；库总头文件 `JGSourceBase.h` 属于 `Base`，而所有模块最终都依赖 `Base`（经 `Category`），因此 `#import <JGSourceBase/JGSourceBase.h>` 仍可用，未安装模块的头文件会通过 `__has_include` 自动跳过
-2. `JGSourceBase.bundle` 中的 `JGSiOSDeviceList.json.sec`、`JGSIntegrityCheckRecordResourcesHash.sh` 会随 `Base` 一起打包，构建脚本 `RemoveUnInstalledJGSResource` 会在未安装 `Device` / `IntegrityCheck` 时自动移除对应资源，避免冗余
-3. 未指定 `subspec` 的 `pod 'JGSourceBase'` 会安装全部模块（含 `MBProgressHUD` 依赖），仅需基础功能时建议显式指定 `subspec`
+1. **不再支持 `subspec`**：`Base`、`Category`、`DataStorage`、`Device`、`Encryption`、`HUD`、`IntegrityCheck`、`JSON`、`Reachability`、`SecurityKeyboard` 全部随 `JGSourceBase.xcframework` 一次引入，`pod 'JGSourceBase/xxx'` / `:subspecs => [...]` 写法已失效
+2. XCFramework 已静态合入 `MBProgressHUD`、内嵌 `JGSourceBase.bundle`（`JGSiOSDeviceList.json.sec`、`JGSIntegrityCheckRecordResourcesHash.sh`、`PrivacyInfo.xcprivacy`、图片资源），使用方无需再声明 `MBProgressHUD` 依赖或额外拷贝资源
+3. 需先构建 `Dist/JGSourceBase.xcframework`（`./JGSBaseLab/Tools/build_xcframework.sh`），且使用与 `pod install` / 构建工程相同的 `Xcode`（`Swift` 接口文件与编译器版本匹配）；`Dist/` 不纳入版本管理，远程发布时需将产物放入对应 tag 或改用本地 `:path`
+4. `JGSourceBase.xcframework` 为动态 `Framework`，`pod` 会将其嵌入到 `YourApp.app/Frameworks/`，`JGSourceBase.bundle` 位于 framework 内部；`JGSBaseUtils` 的 `resourceBundle` / `pathInResourceBundle:` 已兼容该路径
 
 ### 源码 / `Framework` 引入
 
 将 `JGSourceBase` 目录整体拖入工程，或自行打包 `Framework`，同时需保证 `JGSourceBase.bundle` 资源随包发布（设备型号映射、完整性校验脚本等资源位于该 `Bundle` 内）。
+
+### `XCFramework` 构建（`Pod` / `Swift Package Manager` 共用）
+
+`Pod` 与 `Swift Package Manager` 均引用 `Dist/JGSourceBase.xcframework`，由脚本生成：
+
+```bash
+# 生成 XCFramework（device arm64 + simulator arm64/x86_64）
+./JGSBaseLab/Tools/build_xcframework.sh
+
+# 指定 Xcode 构建（跨 Xcode 使用时按消费者所用 Xcode 重新生成）
+DEVELOPER_DIR="/Applications/Xcode 26.1.app/Contents/Developer" \
+  ./JGSBaseLab/Tools/build_xcframework.sh
+```
+
+要点：
+
+1. 产物 `Dist/JGSourceBase.xcframework` 含 `ios-arm64` 与 `ios-arm64_x86_64-simulator` 两个切片，开启 `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`（含 `.swiftinterface`）
+2. `MBProgressHUD` 以静态库 `-force_load` 合入，使用方无需再额外链接
+3. `JGSourceBase.bundle` 内嵌于 `JGSourceBase.framework` 内（`Pod` / `Framework` / `SPM` 产物结构一致），`JGSBaseUtils` 的 `resourceBundle` / `pathInResourceBundle:` 已兼容「Framework 内嵌 bundle」「主工程资源 bundle」「源码直接引入」等资源查找路径
+4. `Swift` 接口文件随构建所用 `Xcode` 的 `Swift` 编译器版本生成，低版本 `Xcode` 无法消费高版本 `Xcode` 生成的接口文件；请始终使用使用方工程所在 `Xcode` 构建 `XCFramework`（`use.sh` 已自动处理）
+
+### `Swift Package Manager` 引入
+
+仓库根目录提供 `Package.swift`，以 `binaryTarget` 方式提供预编译的 `Dist/JGSourceBase.xcframework`：
+
+```swift
+// Package.swift（消费者工程）
+dependencies: [
+    .package(path: "../JGSourceBase"),
+]
+```
+
+> 说明：`JGSourceBase` 为 `Objective-C` + `Swift` 混编，`SwiftPM` 单 `target` 不支持混编源码，因此 `Package.swift` 使用 `binaryTarget(path: "Dist/JGSourceBase.xcframework")`；`Dist/` 不纳入版本管理，使用前或切换 `Xcode` 后需执行构建脚本生成，`JGSBaseLab/Tools/use.sh` 会根据 `Dist/JGSourceBase.xcframework.buildinfo` 自动检测并重建。
 
 ## 折叠设备（`iPhone Duo`）适配
 
@@ -286,6 +304,38 @@ open JGSourceBaseDemo.xcworkspace
 ```
 
 折叠设备调试：`Xcode` 中选择 `iPhone Duo` 模拟器（`iPhone19,4`），通过设备菜单旋转/折叠外屏观察布局切换。
+
+## `JGSBaseLab` 多引入方式验证工程
+
+`JGSBaseLab` 用于验证 `JGSourceBase` 的三种引入方式，业务代码统一 `import JGSourceBase`，模式切换由脚本完成，互不影响：
+
+| 模式 | 引入方式 | 工程入口 | 依赖产物 / 目录 | Bundle ID |
+| --- | --- | --- | --- | --- |
+| `framework` | 直接嵌入 `Dist/JGSourceBase.xcframework` | `JGSBaseLab/JGSBaseLab.xcodeproj` | `Dist/JGSourceBase.xcframework`（自动构建） | `com.meijigao.JGSourceBaseLab-Framework` |
+| `pod` | `CocoaPods` 本地 Pod（`:path` 指向仓库根目录，podspec `vendored_frameworks` 引用 `Dist/JGSourceBase.xcframework`，不支持 `subspec`） | `JGSBaseLab/.build/pod/JGSBaseLab.xcworkspace` | `JGSBaseLab/Dependencies/pod/Podfile`（执行 `pod install`） | `com.meijigao.JGSourceBaseLab-Pod` |
+| `spm` | 本地 `Swift Package`（`binaryTarget`） | `JGSBaseLab/JGSBaseLab.xcodeproj` | `Package.swift` → `Dist/JGSourceBase.xcframework`（自动构建） | `com.meijigao.JGSourceBaseLab-SPM` |
+
+```bash
+# 切换引入方式（生成 project.yml / 重新生成工程 / 准备依赖）
+./JGSBaseLab/Tools/use.sh framework
+./JGSBaseLab/Tools/use.sh pod
+./JGSBaseLab/Tools/use.sh spm
+
+# 按脚本输出的命令构建；各模式使用独立 DerivedData 目录
+xcodebuild -project JGSBaseLab/JGSBaseLab.xcodeproj -scheme JGSBaseLab \
+  -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Duo' \
+  -derivedDataPath JGSBaseLab/.build/framework/DerivedData build
+```
+
+工程组织要点：
+
+1. 依赖片段拆分：`Dependencies/base.yml` 为公共工程配置，`framework.yml` / `pod.yml` / `spm.yml` 仅声明各自依赖，`project.yml` 由 `use.sh` 生成 `include` 内容
+2. 模式隔离：各模式产物分别位于 `JGSBaseLab/.build/<mode>/`（`DerivedData`、Pod 模式 `xcworkspace`），根 `Podfile` / 根 `JGSourceBase.xcworkspace` 不再包含 `JGSBaseLab`，避免与其它模式互相影响
+3. 模式标识：`JGS_DEPENDENCY_MODE` 构建设置写入 `Info.plist` 的 `JGS_DependencyMode`，用于 `Bundle ID` 后缀及关于页（V05）「引入方式」只读展示
+4. 资源查找：三种模式下 `JGSourceBase.bundle` 均随 `JGSourceBase.framework` 嵌入 `.app/Frameworks/`（`pod` 模式通过 `vendored_frameworks` 引入同一 `XCFramework`，不再把 bundle 拷贝到 `.app/` 根目录），库内 `JGSBaseUtils.resourceBundle` / `pathInResourceBundle:` 均自动定位
+5. `Dist/JGSourceBase.xcframework` 由 `Tools/build_xcframework.sh` 生成（`Dist/`、`.build/` 已忽略），`use.sh` 三种模式开始前均会比对 `Dist/JGSourceBase.xcframework.buildinfo` 中记录的 `Xcode` 版本，缺失或不一致时自动重建
+
+> 受限环境排障：若 `xcodebuild` 解析本地 `Swift Package` 时报 `sandbox-exec: sandbox_apply: Operation not permitted`，可执行 `defaults write com.apple.dt.xcodebuild IDEPackageSupportDisableManifestSandbox -bool YES` 临时关闭 `xcodebuild` 的 `manifest` 沙箱（验证完成后可 `defaults delete com.apple.dt.xcodebuild IDEPackageSupportDisableManifestSandbox` 还原）。
 
 ## 文档
 

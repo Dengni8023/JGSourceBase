@@ -287,6 +287,10 @@
 "v05.row.version" = "Version";
 "v05.row.bundleId" = "Bundle ID";
 "v05.row.libraryVersion" = "JGSourceBase Version";
+"v05.row.dependencyMode" = "Integration";
+"v05.value.dependencyMode.framework" = "Framework (XCFramework)";
+"v05.value.dependencyMode.pod" = "CocoaPods";
+"v05.value.dependencyMode.spm" = "Swift Package Manager";
 "v05.row.appBuildDate" = "App Build Time";
 "v05.row.libraryBuildDate" = "Library Build Date";
 "v05.row.copyright" = "Copyright";

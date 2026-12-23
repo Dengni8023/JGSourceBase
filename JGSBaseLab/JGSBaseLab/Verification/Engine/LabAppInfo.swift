@@ -61,6 +61,27 @@ enum LabAppInfo {
         return trimmed.isEmpty ? "1" : trimmed
     }
 
+    /// 当前 JGSourceBase 引入方式（Info.plist `JGS_DependencyMode`：Framework / Pod / SPM）
+    static var dependencyMode: String {
+        let value = Bundle.main.object(forInfoDictionaryKey: "JGS_DependencyMode") as? String
+        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? "Unknown" : trimmed
+    }
+
+    /// 引入方式展示文案（只读标识，不参与业务逻辑判断）
+    static var dependencyModeDisplay: String {
+        switch dependencyMode {
+        case "Framework":
+            return L10n.tr("v05.value.dependencyMode.framework")
+        case "Pod":
+            return L10n.tr("v05.value.dependencyMode.pod")
+        case "SPM":
+            return L10n.tr("v05.value.dependencyMode.spm")
+        default:
+            return dependencyMode
+        }
+    }
+
     /// `1.0.0 (1)`
     static var appVersionDisplay: String {
         "\(appVersion) (\(appBuild))"

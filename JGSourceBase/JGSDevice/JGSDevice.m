@@ -415,7 +415,10 @@ static CGSize jgs_lastWindowSize = {0, 0};
         
         NSString *fileName = @"JGSiOSDeviceList.json.sec";
         NSString *savedPath = [JGSPermanentFileSavedDirectory() stringByAppendingPathComponent:fileName];
-        NSString *bundlePath = [[NSBundle mainBundle] pathForResource:[JGSBaseUtils fileInResourceBundle:fileName] ofType:nil];
+        NSString *bundlePath = [JGSBaseUtils pathInResourceBundle:fileName];
+        if (bundlePath.length == 0) {
+            bundlePath = [[NSBundle mainBundle] pathForResource:[JGSBaseUtils fileInResourceBundle:fileName] ofType:nil];
+        }
         NSString *path = [[NSFileManager defaultManager] fileExistsAtPath:savedPath] ? savedPath : bundlePath;
         
         // 当前运行设备信息，参考 JGSiOSDeviceList.json

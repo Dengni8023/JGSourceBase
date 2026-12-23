@@ -1,0 +1,16 @@
+PODS:
+  - JGSourceBase (1.4.6)
+
+DEPENDENCIES:
+  - JGSourceBase (from `../../..`)
+
+EXTERNAL SOURCES:
+  JGSourceBase:
+    :path: "../../.."
+
+SPEC CHECKSUMS:
+  JGSourceBase: b6f1d1d4b187982eee8396bebf1d8eab72143c7d
+
+PODFILE CHECKSUM: 3e8038755d317e7ccf634e6c96b4979aa39de9ea
+
+COCOAPODS: 1.16.2

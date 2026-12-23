@@ -127,14 +127,14 @@ typedef NS_ENUM(NSInteger, JGSHASHStringType) {
 /// 2、framework（成品包、Pod） 引用：framework
 + (NSBundle *)classBundle;
 
-/// 获取资源文件的bundle
-/// 一、源文件使用，bundle 为 nil
-/// 二、使用 famework + bundle，存在资源 bundle
-/// 三、Pod 方式使用，根据 podspec 定义的资源文件使用方式存在差异
-/// 1、使用 resource_bundles 方式则存在资源 bundle；
-/// 2、使用 resources 则不存在 bundle
-/// 3、此处 podspec 使用的 resource_bundles 方式，存在bundle
+/// 获取资源bundle
+/// 依次在主工程、当前类所在 bundle（Framework 内嵌 bundle / SPM 资源包）中查找 JGSourceBase.bundle
 + (nullable NSBundle *)resourceBundle;
+
+/// 获取资源文件的完整路径
+/// 优先从资源 bundle 中查找，兼容 Framework（bundle 内嵌于 framework）、SPM 资源包与 Pod（bundle 拷贝至主工程）三种方式
+/// @param resourceFile 资源文件名
++ (nullable NSString *)pathInResourceBundle:(NSString *)resourceFile;
 
 /// 获取资源文件在资源bundle中的路径
 /// 一、源文件使用，bundle 为 nil

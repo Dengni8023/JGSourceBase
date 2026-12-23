@@ -10,7 +10,7 @@
 
 `JGSourceCode` 通用功能模块：`iOS` 项目常用功能（`UIAlertController`、`Reachability`、`Loading-HUD`、`Toast-HUD`、设备信息与折叠适配、钥匙串、加解密、`JSON` 转换、应用完整性校验）；自定义安全键盘。
 
-> 本文档为 `DocC` 概览，安装细节、`subspec` 依赖、示例工程说明以仓库根目录 `README.md` 为准。
+> 本文档为 `DocC` 概览，安装细节、示例工程说明以仓库根目录 `README.md` 为准。
 
 ## 环境要求
 
@@ -24,7 +24,7 @@
 
 ## 模块概览
 
-| `subspec` | 内容 |
+| 模块 | 内容 |
 | --- | --- |
 | `Base` | 宏定义、警告消除、`SwizzledMethod`、日志、字符串/`URL` 工具、文件工具、窗口/屏幕安全取值、库总头文件 |
 | `Category` | `NSArray`、`NSData`、`NSDate`、`NSDictionary`、`NSNumber`、`NSSet`、`NSString`、`NSURL`、`UIAlertController`、`UIApplication`、`UIColor`、`UIImage`、`DispatchQueue` 等分类 |
@@ -39,14 +39,18 @@
 
 ## 引入方式
 
-```ruby
-# 全量引入
-pod 'JGSourceBase'
+仅提供预编译 `XCFramework` 二进制引入（`Pod` 通过 `vendored_frameworks` 引用 `Dist/JGSourceBase.xcframework`，`Package.swift` 通过 `binaryTarget` 引用同一产物；不再提供 `subspec`）：
 
-# 按需引入
-pod 'JGSourceBase/Device'
-pod 'JGSourceBase/SecurityKeyboard'
+```ruby
+pod 'JGSourceBase'
 ```
+
+```swift
+// Package.swift
+.package(path: "../JGSourceBase")
+```
+
+`XCFramework` 由 `JGSBaseLab/Tools/build_xcframework.sh` 生成，已静态合入 `MBProgressHUD` 并内嵌 `JGSourceBase.bundle`，使用前需与消费工程使用同一 `Xcode` 构建。
 
 ## 折叠设备（`iPhone Duo`）适配
 

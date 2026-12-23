@@ -1,40 +1,7 @@
 PODS:
   - IQKeyboardManager (6.5.18)
-  - JGSourceBase (1.4.6):
-    - JGSourceBase/Base (= 1.4.6)
-    - JGSourceBase/Category (= 1.4.6)
-    - JGSourceBase/DataStorage (= 1.4.6)
-    - JGSourceBase/Device (= 1.4.6)
-    - JGSourceBase/Encryption (= 1.4.6)
-    - JGSourceBase/HUD (= 1.4.6)
-    - JGSourceBase/IntegrityCheck (= 1.4.6)
-    - JGSourceBase/JSON (= 1.4.6)
-    - JGSourceBase/Reachability (= 1.4.6)
-    - JGSourceBase/SecurityKeyboard (= 1.4.6)
-  - JGSourceBase/Base (1.4.6)
-  - JGSourceBase/Category (1.4.6):
-    - JGSourceBase/Base
-    - JGSourceBase/JSON
-  - JGSourceBase/DataStorage (1.4.6):
-    - JGSourceBase/Encryption
-  - JGSourceBase/Device (1.4.6):
-    - JGSourceBase/Category
-    - JGSourceBase/Reachability
-  - JGSourceBase/Encryption (1.4.6):
-    - JGSourceBase/Category
-  - JGSourceBase/HUD (1.4.6):
-    - JGSourceBase/Category
-    - MBProgressHUD (>= 1.2.0)
-  - JGSourceBase/IntegrityCheck (1.4.6):
-    - JGSourceBase/Encryption
-  - JGSourceBase/JSON (1.4.6):
-    - JGSourceBase/Base
-  - JGSourceBase/Reachability (1.4.6):
-    - JGSourceBase/Base
-  - JGSourceBase/SecurityKeyboard (1.4.6):
-    - JGSourceBase/Category
+  - JGSourceBase (1.4.6)
   - Masonry (1.1.0)
-  - MBProgressHUD (1.2.0)
   - SDWebImage (5.19.1):
     - SDWebImage/Core (= 5.19.1)
   - SDWebImage/Core (5.19.1)
@@ -48,7 +15,6 @@ DEPENDENCIES:
 SPEC REPOS:
   https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git:
     - IQKeyboardManager
-    - MBProgressHUD
     - SDWebImage
 
 EXTERNAL SOURCES:
@@ -65,9 +31,8 @@ CHECKOUT OPTIONS:
 
 SPEC CHECKSUMS:
   IQKeyboardManager: 67f92bb29b650c094c40bd11c0545b47bdd25c5b
-  JGSourceBase: b258eb0dd2afb05507783d924076d1d26a75519e
+  JGSourceBase: b6f1d1d4b187982eee8396bebf1d8eab72143c7d
   Masonry: 890751a1008d6f33a97b032f4ecad4870d7eed3a
-  MBProgressHUD: 3ee5efcc380f6a79a7cc9b363dd669c5e1ae7406
   SDWebImage: 40b0b4053e36c660a764958bff99eed16610acbb
 
 PODFILE CHECKSUM: 86883c6a42b5d008d59cb144b6c2b1e82e3a5b6d

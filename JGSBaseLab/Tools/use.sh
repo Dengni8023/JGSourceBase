@@ -1,0 +1,91 @@
+#!/bin/sh
+#
+#  use.sh
+#  JGSBaseLab
+#
+#  Created by 梅继高 on 2026/12/23.
+#  Copyright © 2026 MeiJiGao. All rights reserved.
+#
+#  功能说明：切换 JGSBaseLab 引入 JGSourceBase 的方式（framework / pod / spm），生成对应工程并完成依赖准备。
+#    framework  嵌入 Dist/JGSourceBase.xcframework（自动按需构建）
+#    spm        通过本地 Swift Package（binaryTarget）引入 Dist/JGSourceBase.xcframework（自动按需构建）
+#    pod        CocoaPods 引入仓库根目录本地 Pod（podspec 以 vendored_frameworks 引用 Dist/JGSourceBase.xcframework，执行 pod install）
+#
+#  用法：JGSBaseLab/Tools/use.sh <framework|pod|spm>
+#
+
+set -eu
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+LAB_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_DIR="$(cd "${LAB_DIR}/.." && pwd)"
+DIST_XCFRAMEWORK="${REPO_DIR}/Dist/JGSourceBase.xcframework"
+DIST_BUILDINFO="${REPO_DIR}/Dist/JGSourceBase.xcframework.buildinfo"
+POD_DIR="${LAB_DIR}/Dependencies/pod"
+
+usage() {
+    echo "用法: $0 <framework|pod|spm>" >&2
+    echo "  framework  嵌入 Dist/JGSourceBase.xcframework" >&2
+    echo "  spm        本地 Swift Package（binaryTarget）引入" >&2
+    echo "  pod        CocoaPods 本地 Pod 引入（vendored_frameworks -> Dist/JGSourceBase.xcframework）" >&2
+    exit 1
+}
+
+MODE="${1:-}"
+case "${MODE}" in
+    framework|pod|spm) ;;
+    *) usage ;;
+esac
+
+ensure_xcframework() {
+    current_xcode="$(xcodebuild -version 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+    built_xcode="$(sed -n 's/^XCODE=//p' "${DIST_BUILDINFO}" 2>/dev/null || true)"
+    if [ ! -d "${DIST_XCFRAMEWORK}" ] || [ "${built_xcode}" != "${current_xcode}" ]; then
+        if [ -d "${DIST_XCFRAMEWORK}" ]; then
+            echo "[use] XCFramework 由其它 Xcode 构建（${built_xcode:-unknown}），按当前 Xcode 重新构建（${current_xcode}）..."
+        else
+            echo "[use] 未找到 Dist/JGSourceBase.xcframework，先执行构建脚本..."
+        fi
+        "${SCRIPT_DIR}/build_xcframework.sh"
+    fi
+}
+
+write_project_yml() {
+    cat > "${LAB_DIR}/project.yml" <<EOF
+# 由 Tools/use.sh 生成（当前引入方式：${MODE}），请勿手动修改。
+# 公共配置见 Dependencies/base.yml，当前模式片段见 Dependencies/${MODE}.yml。
+include:
+  - Dependencies/base.yml
+  - Dependencies/${MODE}.yml
+EOF
+}
+
+generate_project() {
+    (cd "${LAB_DIR}" && xcodegen generate --spec project.yml)
+}
+
+case "${MODE}" in
+    framework)
+        ensure_xcframework
+        write_project_yml
+        generate_project
+        echo "[use] 当前为 Framework 模式：Dist/JGSourceBase.xcframework"
+        echo "[use] 构建：xcodebuild -project \"${LAB_DIR}/JGSBaseLab.xcodeproj\" -scheme JGSBaseLab -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Duo' -derivedDataPath \"${LAB_DIR}/.build/framework/DerivedData\" build"
+        ;;
+    spm)
+        ensure_xcframework
+        write_project_yml
+        generate_project
+        echo "[use] 当前为 SPM 模式：本地 Package（binaryTarget -> Dist/JGSourceBase.xcframework）"
+        echo "[use] 构建：xcodebuild -project \"${LAB_DIR}/JGSBaseLab.xcodeproj\" -scheme JGSBaseLab -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Duo' -derivedDataPath \"${LAB_DIR}/.build/spm/DerivedData\" build"
+        ;;
+    pod)
+        ensure_xcframework
+        mkdir -p "${LAB_DIR}/.build/pod"
+        write_project_yml
+        generate_project
+        (cd "${POD_DIR}" && pod install)
+        echo "[use] 当前为 Pod 模式：本地 Pod JGSourceBase（vendored_frameworks -> Dist/JGSourceBase.xcframework）"
+        echo "[use] 构建：xcodebuild -workspace \"${LAB_DIR}/.build/pod/JGSBaseLab.xcworkspace\" -scheme JGSBaseLab -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Duo' -derivedDataPath \"${LAB_DIR}/.build/pod/DerivedData\" build"
+        ;;
+esac

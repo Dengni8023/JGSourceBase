@@ -107,6 +107,7 @@ final class V05AboutViewController: JGSBasePageViewController {
             (L10n.tr("v05.row.version"), LabAppInfo.appVersionDisplay, true, "v05.row.version", "v05.label.version", true),
             (L10n.tr("v05.row.bundleId"), LabAppInfo.bundleId, true, "v05.row.bundleId", "v05.value.bundleId", true),
             (L10n.tr("v05.row.libraryVersion"), libraryValue, false, "v05.row.libraryVersion", "v05.label.libraryVersion", false),
+            (L10n.tr("v05.row.dependencyMode"), LabAppInfo.dependencyModeDisplay, false, "v05.row.dependencyMode", "v05.value.dependencyMode", false),
             (L10n.tr("v05.row.appBuildDate"), LabAppInfo.appBuildDateDisplay, true, "v05.row.appBuildDate", "v05.value.appBuildDate", false),
             (L10n.tr("v05.row.libraryBuildDate"), LabAppInfo.libraryBuild, true, "v05.row.libraryBuildDate", "v05.value.libraryBuildDate", false),
             (L10n.tr("v05.row.copyright"), LabAppInfo.copyrightText, false, "v05.row.copyright", "v05.value.copyright", false),

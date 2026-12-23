@@ -116,7 +116,7 @@ target "TARGET_NAME" do
 	
 		echo "AfterCompile: 执行应用完整性校验-记录资源文件Hash脚本"
 		# 网络引用方式依赖脚本文件路径
-		ShellPath="${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh"
+		ShellPath="${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/Frameworks/JGSourceBase.framework/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh"
 		echo "${ShellPath}"
 		if [[ -f "${ShellPath}" ]]; then
 			chmod +x ${ShellPath} # 脚本执行权限
@@ -143,7 +143,7 @@ end
 ```shell
 echo "AfterCompile: 执行应用完整性校验-记录资源文件Hash脚本"
 # 网络引用方式依赖脚本文件路径
-ShellPath="${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh"
+ShellPath="${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/Frameworks/JGSourceBase.framework/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh"
 echo "${ShellPath}"
 if [[ -f "${ShellPath}" ]]; then
 	chmod +x ${ShellPath} # 脚本执行权限
@@ -395,8 +395,8 @@ function recordAPPResourceHashToCheckFile() { ... }
 ### 4.1 包内未生成校验文件`JGSAppIntegrityCheckFile.json`
 
 1. 脚本未执行：确认`RunScript`/`script_phase`位于`Build Phases`最底部（`after_compile`），且脚本在`${TARGET_NAME}.app`生成之后执行
-2. 脚本路径不正确：默认路径为`${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh`，若`PRODUCT_NAME`与`TARGET_NAME`不一致（自定义了`Product Name`）需按实际产物名调整
-3. 资源未打包：`JGSIntegrityCheckRecordResourcesHash.sh`随`JGSourceBase.bundle`发布，该`Bundle`由`Base` subspec的`resource_bundles`打包；如手动删除了资源或使用了`pod 'JGSourceBase'`之外的定制引入方式，需保证脚本文件随包输出
+2. 脚本路径不正确：`Pod` / `Framework` / `SPM` 二进制引入（`XCFramework`）默认路径为`${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/Frameworks/JGSourceBase.framework/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh`；`JGSourceBaseDemo` 等直接嵌入资源`Bundle`的方式为`${BUILT_PRODUCTS_DIR}/${TARGET_NAME}.app/JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh`；若`PRODUCT_NAME`与`TARGET_NAME`不一致（自定义了`Product Name`）需按实际产物名调整
+3. 资源未打包：`JGSIntegrityCheckRecordResourcesHash.sh`随`JGSourceBase.bundle`发布，二进制引入方式下该`Bundle`内嵌于`JGSourceBase.framework`内；如手动删除了资源，需保证脚本文件随包输出
 4. 脚本执行后被自清理（`rm -fr`）属于预期行为，打包完成后脚本不再存在于`.app`包内，不影响已生成的校验文件
 
 ### 4.2 校验结果出现大量文件不通过
@@ -417,4 +417,4 @@ function recordAPPResourceHashToCheckFile() { ... }
 
 - [应用完整性校验专利技术交底书](专利申请技术交底书.md)：方案技术特征、与现有技术对比、实施步骤及附图
 - [JGSourceBase 版本更新记录](../JGSourceBase.docc/CHANGELOG.md)：校验脚本`plutil`改造（`1.4.4`）等变更记录
-- [JGSourceBase 仓库说明](../../README.md)：模块引入、`subspec` 说明
+- [JGSourceBase 仓库说明](../../README.md)：模块引入方式说明（`XCFramework` / `Pod` / `SPM`）

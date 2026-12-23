@@ -88,19 +88,9 @@ abstract_target "JGSBase" do
     project "JGSourceBase.xcodeproj"
   end
   
-  target "JGSBaseLab" do
-    # 本地引入 JGSourceBase（仓库根目录）
-    pod 'JGSourceBase', :path => './'
-
-    # 按需引入方式（M2 需要时可切换为显式子模块）
-    # pod 'JGSourceBase', :path => '../', :subspecs => [
-    #   'Base', 'Category', 'DataStorage', 'Device', 'Encryption',
-    #   'HUD', 'IntegrityCheck', 'JSON', 'Reachability', 'SecurityKeyboard'
-    # ]
-
-    # project
-    project "JGSBaseLab/JGSBaseLab.xcodeproj"
-  end
+  # JGSBaseLab 使用独立依赖配置（Framework / Pod / SPM 可切换）：
+  #   JGSBaseLab/Dependencies/<mode>.yml + pod/Podfile，切换入口 JGSBaseLab/Tools/use.sh
+  # 不再聚合到根 Podfile / 根 workspace，避免与其它模式互相影响。
 
 end
 
