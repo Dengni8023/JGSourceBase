@@ -164,7 +164,7 @@
 - (JGSKeyboardToolbarItem *)doneToolbarItem {
     
     if (_doneToolbarItem == nil) {
-        _doneToolbarItem = [[JGSKeyboardToolbarItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:nil action:nil];
+        _doneToolbarItem = [[JGSKeyboardToolbarItem alloc] initWithTitle:@"完成" type:JGSKeyboardToolbarItemTypeDone target:nil action:nil];
     }
     
     return _doneToolbarItem;
