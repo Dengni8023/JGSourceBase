@@ -6,7 +6,7 @@
 #  Modified by 梅继高 on 2026/12/23.
 #  Copyright © 2021-2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：JGSourceBase 二进制 Pod 配置，通过 vendored_frameworks 引入预编译 Dist/JGSourceBase.xcframework
+#  功能说明：JGSourceBase 二进制 Pod 配置，通过 vendored_frameworks 引入预编译 JGSourceBaseSDK/JGSourceBase.xcframework
 #  （与 Package.swift 的 binaryTarget 指向同一产物），不再提供 subspec / 源码 Pod。
 #  XCFramework 由 JGSBaseLab/Tools/build_xcframework.sh 生成：静态合入 MBProgressHUD、内嵌 JGSourceBase.bundle、
 #  BUILD_LIBRARY_FOR_DISTRIBUTION=YES；需使用与消费工程相同的 Xcode 构建（Swift 接口文件版本与编译器匹配）。
@@ -80,11 +80,11 @@ Pod::Spec.new do |spec|
   #   4. 不再提供 subspec / source_files / resource_bundles，全部模块随 framework 一次引入
   #
 
-  spec.vendored_frameworks = "Dist/JGSourceBase.xcframework"
+  spec.vendored_frameworks = "JGSourceBaseSDK/JGSourceBase.xcframework"
 
-  # 本地 Pod 使用前需先生成 Dist/JGSourceBase.xcframework（JGSBaseLab/Tools/use.sh pod 会自动构建）：
-  #   ./JGSBaseLab/Tools/build_xcframework.sh
-  # 远程发布时需保证对应 tag 的源码包含 Dist/JGSourceBase.xcframework（Dist 当前不纳入版本管理）
+  # XCFramework 产物位于 JGSourceBaseSDK/ 并纳入版本管理（tag 源码已包含）：
+  #   - 本地使用前可执行 ./JGSBaseLab/Tools/build_xcframework.sh 生成/重建（use.sh pod 会自动构建）
+  #   - 远程发布对应 tag 时需包含 JGSourceBaseSDK/JGSourceBase.xcframework
 
   # ――― Project Settings ――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― #
   #

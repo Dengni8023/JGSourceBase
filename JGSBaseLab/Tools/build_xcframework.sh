@@ -11,11 +11,13 @@
 #    1. 复用 JGSourceBase.xcodeproj 的 JGSourceBase（动态 framework）与 JGSourceBase.bundle（资源）Target；
 #    2. 将 Pods 中的 MBProgressHUD 静态编译并合入 JGSourceBase.framework，避免消费端额外引入第三方依赖；
 #    3. 将 JGSourceBase.bundle 内嵌到 JGSourceBase.framework 根目录，配合 JGSBaseUtils.resourceBundle 查找；
-#    4. 产出 device（arm64）+ simulator（arm64/x86_64）双平台切片到 Dist/JGSourceBase.xcframework。
+#    4. 产出 device（arm64）+ simulator（arm64/x86_64）双平台切片到 JGSourceBaseSDK/JGSourceBase.xcframework。
 #
 #  使用：JGSBaseLab/Tools/build_xcframework.sh
 #  环境变量：
 #    DEVELOPER_DIR  指定 Xcode（默认当前 xcode-select，可设为 "/Applications/Xcode 26.1.app/Contents/Developer"）
+#
+#  调阅源码 Hash（不触发构建）：build_xcframework.sh --source-hash
 #
 
 set -euo pipefail
@@ -24,7 +26,34 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 LAB_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_DIR="$(cd "${LAB_DIR}/.." && pwd)"
 
-OUTPUT_DIR="${REPO_DIR}/Dist/JGSourceBase.xcframework"
+# 计算 JGSourceBase 目录全部文件的 SHA-256（路径 + 内容，按路径排序）：
+#   1. 忽略 .DS_Store；
+#   2. 归一化 JGSourceBase.xcconfig 中由 JGSModifyConfigBeforeCompile.sh 自动写入的提交时间/ID，
+#      避免仅构建时间变化导致 Hash 失效。
+source_hash() {
+    (
+        cd "${REPO_DIR}"
+        find JGSourceBase -type f ! -name '.DS_Store' | LC_ALL=C sort | while IFS= read -r path; do
+            printf 'FILE:%s\n' "${path}"
+            case "${path}" in
+                JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig)
+                    awk '!/^JGSLastCommit(Date|Time|ID)[[:space:]]*=/' "${path}"
+                    ;;
+                *)
+                    cat "${path}"
+                    ;;
+            esac
+            printf '\n'
+        done | shasum -a 256 | awk '{print $1}'
+    )
+}
+
+if [ "${1:-}" = "--source-hash" ]; then
+    source_hash
+    exit 0
+fi
+
+OUTPUT_DIR="${REPO_DIR}/JGSourceBaseSDK/JGSourceBase.xcframework"
 WORK_DIR="${LAB_DIR}/.build/xcframework"
 MB_HUD_SRC_DIR="${REPO_DIR}/Pods/MBProgressHUD"
 XCODEPROJECT="${REPO_DIR}/JGSourceBase.xcodeproj"
@@ -196,11 +225,13 @@ xcodebuild -create-xcframework \
     -framework "${SIM_FW}" \
     -output "${OUTPUT_DIR}" >/dev/null
 
-# 记录构建所用 Xcode，供 use.sh 判断是否需要按当前 Xcode 重新构建（Swift 二进制模块不保证向旧编译器前向兼容）
+# 记录构建所用 Xcode 与源码 Hash，供 use.sh 判断是否需要重新构建（Swift 二进制模块不保证向旧编译器前向兼容；源码变更后产物需同步）
 XCODE_INFO="$(xcodebuild -version 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
 SDK_INFO="$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)"
-printf 'XCODE=%s\nSDK=%s\n' "${XCODE_INFO}" "${SDK_INFO}" > "${REPO_DIR}/Dist/JGSourceBase.xcframework.buildinfo"
+SOURCE_HASH="$(source_hash)"
+printf 'XCODE=%s\nSDK=%s\nSOURCE_HASH=%s\n' "${XCODE_INFO}" "${SDK_INFO}" "${SOURCE_HASH}" > "${REPO_DIR}/JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo"
 
 log "构建完成："
 log "  ${OUTPUT_DIR}"
 log "  slices: $(ls "${OUTPUT_DIR}" | tr '\n' ' ')"
+log "  source hash: ${SOURCE_HASH}"

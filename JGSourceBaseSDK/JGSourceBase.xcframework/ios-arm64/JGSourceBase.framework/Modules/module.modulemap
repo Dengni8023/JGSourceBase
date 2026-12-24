@@ -1,0 +1,11 @@
+framework module JGSourceBase {
+  umbrella header "JGSourceBase.h"
+  export *
+
+  module * { export * }
+}
+
+module JGSourceBase.Swift {
+  header "JGSourceBase-Swift.h"
+  requires objc
+}

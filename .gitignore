@@ -47,7 +47,6 @@ Carthage/Build
 
 # JGSBaseLab 多依赖模式产物
 .build/
-Dist/
 JGSBaseLab/Dependencies/pod/*.xcworkspace
 
 # fastlane

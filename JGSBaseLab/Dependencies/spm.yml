@@ -5,7 +5,7 @@
 #  Created by 梅继高 on 2026/12/23.
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：Swift Package Manager 引入模式片段，引用仓库根目录的本地 Package（binaryTarget 指向 Dist/JGSourceBase.xcframework）。
+#  功能说明：Swift Package Manager 引入模式片段，引用仓库根目录的本地 Package（binaryTarget 指向 JGSourceBaseSDK/JGSourceBase.xcframework）。
 #
 
 packages:

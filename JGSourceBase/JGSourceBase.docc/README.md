@@ -39,7 +39,7 @@
 
 ## 引入方式
 
-仅提供预编译 `XCFramework` 二进制引入（`Pod` 通过 `vendored_frameworks` 引用 `Dist/JGSourceBase.xcframework`，`Package.swift` 通过 `binaryTarget` 引用同一产物；不再提供 `subspec`）：
+仅提供预编译 `XCFramework` 二进制引入（`Pod` 通过 `vendored_frameworks` 引用 `JGSourceBaseSDK/JGSourceBase.xcframework`，`Package.swift` 通过 `binaryTarget` 引用同一产物；不再提供 `subspec`）：
 
 ```ruby
 pod 'JGSourceBase'

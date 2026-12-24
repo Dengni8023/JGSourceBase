@@ -1,0 +1,648 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.2.1 effective-5.10 (swiftlang-6.2.1.4.8 clang-1700.4.4.1)
+// swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name JGSourceBase
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.1
+import CryptoKit
+import Foundation
+@_exported import JGSourceBase
+import Swift
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public protocol JGSComparable : Swift.Comparable {
+}
+extension JGSourceBase.JGSComparable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func < (lhs: Self?, rhs: Self) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func < (lhs: Self, rhs: Self?) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func <= (lhs: Self?, rhs: Self) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func <= (lhs: Self, rhs: Self?) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func >= (lhs: Self?, rhs: Self) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func >= (lhs: Self, rhs: Self?) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func > (lhs: Self?, rhs: Self) -> Swift.Bool
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func > (lhs: Self, rhs: Self?) -> Swift.Bool
+  #endif
+}
+extension Swift.Int : JGSourceBase.JGSComparable {
+}
+extension Swift.Int8 : JGSourceBase.JGSComparable {
+}
+extension Swift.Int16 : JGSourceBase.JGSComparable {
+}
+extension Swift.Int32 : JGSourceBase.JGSComparable {
+}
+extension Swift.Int64 : JGSourceBase.JGSComparable {
+}
+extension Swift.UInt : JGSourceBase.JGSComparable {
+}
+extension Swift.UInt8 : JGSourceBase.JGSComparable {
+}
+extension Swift.UInt16 : JGSourceBase.JGSComparable {
+}
+extension Swift.UInt32 : JGSourceBase.JGSComparable {
+}
+extension Swift.UInt64 : JGSourceBase.JGSComparable {
+}
+extension Swift.Double : JGSourceBase.JGSComparable {
+}
+extension Swift.Float : JGSourceBase.JGSComparable {
+}
+extension Swift.Array {
+  public static func == (lhs: Swift.Array<Element>, rhs: Swift.Array<Element>) -> Swift.Bool
+  public static func != (lhs: Swift.Array<Element>, rhs: Swift.Array<Element>) -> Swift.Bool
+}
+extension Swift.Dictionary {
+  public static func == (lhs: Swift.Dictionary<Key, Value>, rhs: Swift.Dictionary<Key, Value>) -> Swift.Bool
+  public static func != (lhs: Swift.Dictionary<Key, Value>, rhs: Swift.Dictionary<Key, Value>) -> Swift.Bool
+}
+extension Foundation.NSArray {
+  public static func == (lhs: Foundation.NSArray, rhs: Foundation.NSArray) -> Swift.Bool
+  public static func != (lhs: Foundation.NSArray, rhs: Foundation.NSArray) -> Swift.Bool
+}
+extension Foundation.NSDictionary {
+  public static func == (lhs: Foundation.NSDictionary, rhs: Foundation.NSDictionary) -> Swift.Bool
+  public static func != (lhs: Foundation.NSDictionary, rhs: Foundation.NSDictionary) -> Swift.Bool
+}
+extension Swift.Dictionary {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_string(forKey key: Key) -> Swift.String?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_number(forKey key: Key) -> Foundation.NSNumber?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_int(forKey key: Key) -> Swift.Int?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_float(forKey key: Key) -> Swift.Float?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_double(forKey key: Key) -> Swift.Double?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_bool(forKey key: Key) -> Swift.Bool?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_object<T>(forKey key: Key) -> T?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_dictionary(forKey key: Key) -> [Key : Value]?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_array(forKey key: Key) -> [Swift.Dictionary<Key, Value>.Element]?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_set<Element>(forKey key: Key) -> Swift.Set<Element>? where Element : Swift.Hashable
+  #endif
+}
+extension UIKit.UIApplication {
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc @_Concurrency.MainActor @preconcurrency dynamic public var jg_keyWindow: UIKit.UIWindow? {
+    @objc get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc @_Concurrency.MainActor @preconcurrency dynamic public var jg_topViewController: UIKit.UIViewController? {
+    @objc get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc @_Concurrency.MainActor @preconcurrency dynamic public func jg_topViewController(_ root: UIKit.UIViewController) -> UIKit.UIViewController?
+  #endif
+}
+extension Dispatch.DispatchQueue {
+  public static func jg_once(_ token: Swift.String, execute: () -> Swift.Void)
+  public static func jg_clearExecutedIdentifier(_ token: Swift.String)
+}
+public protocol JGSRawRepresentable : JGSourceBase.JGSTransformable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  static func jg_transform(from object: Any?) -> Self?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  func jg_plainValue() -> Any?
+  #endif
+}
+extension Swift.RawRepresentable where Self : JGSourceBase.JGSRawRepresentable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Self?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Swift.RawRepresentable where Self.RawValue : Swift.Comparable {
+  public static func < (lhs: Self.RawValue, rhs: Self) -> Swift.Bool
+  public static func < (lhs: Self, rhs: Self.RawValue) -> Swift.Bool
+  public static func <= (lhs: Self.RawValue, rhs: Self) -> Swift.Bool
+  public static func <= (lhs: Self, rhs: Self.RawValue) -> Swift.Bool
+  public static func >= (lhs: Self.RawValue, rhs: Self) -> Swift.Bool
+  public static func >= (lhs: Self, rhs: Self.RawValue) -> Swift.Bool
+  public static func > (lhs: Self.RawValue, rhs: Self) -> Swift.Bool
+  public static func > (lhs: Self, rhs: Self.RawValue) -> Swift.Bool
+  public static func == (lhs: Self.RawValue, rhs: Self) -> Swift.Bool
+  public static func == (lhs: Self, rhs: Self.RawValue) -> Swift.Bool
+}
+extension Swift.RawRepresentable where Self.RawValue : Swift.AdditiveArithmetic {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func + (lhs: Self, rhs: Self.RawValue) -> Self?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func - (lhs: Self, rhs: Self.RawValue) -> Self?
+  #endif
+}
+public protocol JGSStringSubscript {
+}
+extension Swift.String : JGSourceBase.JGSStringSubscript {
+}
+extension Swift.Bool {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Swift.Bool?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Swift.String {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Swift.String?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Foundation.URL {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Foundation.URL?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+#if compiler(>=5.3) && $NonescapableTypes
+extension Swift.Optional {
+  public static func jg_transform(from object: Any?) -> Swift.Optional<Wrapped>?
+  public func jg_plainValue() -> Any?
+}
+#endif
+extension Swift.Array {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> [Element]?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Swift.Set {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Swift.Set<Element>?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Swift.Dictionary {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Swift.Dictionary<Key, Value>?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+@objc @_hasMissingDesignatedInitializers @objcMembers public class JGSLogLevelDetailInfo : ObjectiveC.NSObject {
+  @objc final public let emoji: Swift.String
+  @objc final public let level: Swift.String
+  @objc deinit
+}
+@objc @_inheritsConvenienceInitializers @objcMembers public class JGSLogger : ObjectiveC.NSObject {
+  @objc public static var enableDebug: Swift.Bool
+  @objc public static var mode: JGSourceBase.JGSLogMode {
+    get
+  }
+  @objc public static var level: JGSourceBase.JGSLogLevel {
+    get
+  }
+  @objc public static var useNSLog: Swift.Bool {
+    get
+  }
+  @objc public static var lengthLimit: Swift.Int {
+    get
+  }
+  @objc public static let lengthMin: Swift.Int
+  @objc public static var truncating: JGSourceBase.JGSLogTruncating {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc public static func logDetailInfo(_ level: JGSourceBase.JGSLogLevel) -> JGSourceBase.JGSLogLevelDetailInfo?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func enableLog(mode: JGSourceBase.JGSLogMode = .none, level: JGSourceBase.JGSLogLevel = .debug, useNSLog: Swift.Bool = false, lengthLimit: Swift.Int? = nil, truncating: JGSourceBase.JGSLogTruncating? = nil)
+  #endif
+  @objc public static func enableLog(mode: JGSourceBase.JGSLogMode = .none, level: JGSourceBase.JGSLogLevel = .debug, useNSLog: Swift.Bool = false, lengthLimit: Swift.Int, truncating: JGSourceBase.JGSLogTruncating)
+  @objc override dynamic public init()
+  @objc deinit
+}
+extension JGSourceBase.JGSLogLevel {
+  public static func + (lhs: JGSourceBase.JGSLogLevel, rhs: Swift.Int) -> JGSourceBase.JGSLogLevel
+  public static func - (lhs: JGSourceBase.JGSLogLevel, rhs: Swift.Int) -> JGSourceBase.JGSLogLevel
+  public static func > (lhs: JGSourceBase.JGSLogLevel, rhs: JGSourceBase.JGSLogLevel) -> Swift.Bool
+  public static func >= (lhs: JGSourceBase.JGSLogLevel, rhs: JGSourceBase.JGSLogLevel) -> Swift.Bool
+  public static func == (lhs: JGSourceBase.JGSLogLevel, rhs: JGSourceBase.JGSLogLevel) -> Swift.Bool
+  public static func < (lhs: JGSourceBase.JGSLogLevel, rhs: JGSourceBase.JGSLogLevel) -> Swift.Bool
+  public static func <= (lhs: JGSourceBase.JGSLogLevel, rhs: JGSourceBase.JGSLogLevel) -> Swift.Bool
+}
+extension JGSourceBase.JGSLogMode {
+  public static func + (lhs: JGSourceBase.JGSLogMode, rhs: Swift.Int) -> JGSourceBase.JGSLogMode
+  public static func - (lhs: JGSourceBase.JGSLogMode, rhs: Swift.Int) -> JGSourceBase.JGSLogMode
+  public static func > (lhs: JGSourceBase.JGSLogMode, rhs: JGSourceBase.JGSLogMode) -> Swift.Bool
+  public static func >= (lhs: JGSourceBase.JGSLogMode, rhs: JGSourceBase.JGSLogMode) -> Swift.Bool
+  public static func == (lhs: JGSourceBase.JGSLogMode, rhs: JGSourceBase.JGSLogMode) -> Swift.Bool
+  public static func < (lhs: JGSourceBase.JGSLogMode, rhs: JGSourceBase.JGSLogMode) -> Swift.Bool
+  public static func <= (lhs: JGSourceBase.JGSLogMode, rhs: JGSourceBase.JGSLogMode) -> Swift.Bool
+}
+#if compiler(>=5.3) && $NonescapableTypes
+public func JGSLog(format: Swift.String, _ args: (any Swift.CVarArg)?..., mode: JGSourceBase.JGSLogMode? = nil, level: JGSourceBase.JGSLogLevel = .debug, filePath: Swift.String = #file, funcName: Swift.String = #function, lineNum: Swift.Int = #line)
+#endif
+#if compiler(>=5.3) && $NonescapableTypes
+public func JGSLog(_ args: Any?..., mode logMode: JGSourceBase.JGSLogMode? = nil, level logLv: JGSourceBase.JGSLogLevel = .debug, filePath: Swift.String = #file, funcName: Swift.String = #function, lineNum: Swift.Int = #line)
+#endif
+#if compiler(>=5.3) && $NonescapableTypes
+public func JGSLogD(_ args: Any?..., mode: JGSourceBase.JGSLogMode? = nil, filePath: Swift.String = #file, funcName: Swift.String = #function, lineNum: Swift.Int = #line)
+#endif
+#if compiler(>=5.3) && $NonescapableTypes
+public func JGSLogI(_ args: Any?..., mode: JGSourceBase.JGSLogMode? = nil, filePath: Swift.String = #file, funcName: Swift.String = #function, lineNum: Swift.Int = #line)
+#endif
+#if compiler(>=5.3) && $NonescapableTypes
+public func JGSLogW(_ args: Any?..., mode: JGSourceBase.JGSLogMode? = nil, filePath: Swift.String = #file, funcName: Swift.String = #function, lineNum: Swift.Int = #line)
+#endif
+#if compiler(>=5.3) && $NonescapableTypes
+public func JGSLogE(_ args: Any?..., mode: JGSourceBase.JGSLogMode? = nil, filePath: Swift.String = #file, funcName: Swift.String = #function, lineNum: Swift.Int = #line)
+#endif
+public protocol JGSTransformable : JGSourceBase.JGSMeasurable {
+}
+extension JGSourceBase.JGSTransformable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> Self?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Swift.Array {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_object<T>(at index: Swift.Int) -> T?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_string(at index: Swift.Int) -> Swift.String?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_number(at index: Swift.Int) -> Foundation.NSNumber?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_int(at index: Swift.Int) -> Swift.Int?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_float(at index: Swift.Int) -> Swift.Float?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_double(at index: Swift.Int) -> Swift.Double?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_bool(at index: Swift.Int) -> Swift.Bool?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_dict<K, V>(at index: Swift.Int) -> Swift.Dictionary<K, V>? where K : Swift.Hashable
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_array<T>(at index: Swift.Int) -> Swift.Array<T>?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_set<T>(at index: Swift.Int) -> Swift.Set<T>? where T : Swift.Hashable
+  #endif
+}
+public protocol JGSJSONEnum : JGSourceBase.JGSRawRepresentable {
+}
+public protocol JGSJSON : JGSourceBase.JGSTransformable {
+}
+extension JGSourceBase.JGSJSON {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_int: Swift.Int? {
+    get
+  }
+  #endif
+  public var jg_intValue: Swift.Int {
+    get
+  }
+  public var jg_integerValue: ObjectiveC.NSInteger {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_uInt: Swift.UInt? {
+    get
+  }
+  #endif
+  public var jg_uIntValue: Swift.UInt {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_int8: Swift.Int8? {
+    get
+  }
+  #endif
+  public var jg_int8Value: Swift.Int8 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_uInt8: Swift.UInt8? {
+    get
+  }
+  #endif
+  public var jg_uInt8Value: Swift.UInt8 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_int16: Swift.Int16? {
+    get
+  }
+  #endif
+  public var jg_int16Value: Swift.Int16 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_uInt16: Swift.UInt16? {
+    get
+  }
+  #endif
+  public var jg_uInt16Value: Swift.UInt16 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_int32: Swift.Int32? {
+    get
+  }
+  #endif
+  public var jg_int32Value: Swift.Int32 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_uInt32: Swift.UInt32? {
+    get
+  }
+  #endif
+  public var jg_uInt32Value: Swift.UInt32 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_int64: Swift.Int64? {
+    get
+  }
+  #endif
+  public var jg_int64Value: Swift.Int64 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_uInt64: Swift.UInt64? {
+    get
+  }
+  #endif
+  public var jg_uInt64Value: Swift.UInt64 {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_double: Swift.Double? {
+    get
+  }
+  #endif
+  public var jg_doubleValue: Swift.Double {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_float: Swift.Float? {
+    get
+  }
+  #endif
+  public var jg_floatValue: Swift.Float {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_bool: Swift.Bool? {
+    get
+  }
+  #endif
+  public var jg_boolValue: Swift.Bool {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_string: Swift.String? {
+    get
+  }
+  #endif
+  public var jg_stringValue: Swift.String {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_number: Foundation.NSNumber? {
+    get
+  }
+  #endif
+  public var jg_numberValue: Foundation.NSNumber {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_URL: Foundation.URL? {
+    get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_array: Swift.Array<any JGSourceBase.JGSJSON>? {
+    get
+  }
+  #endif
+  public var jg_arrayValue: Swift.Array<any JGSourceBase.JGSJSON> {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_dictionary: [Swift.String : any JGSourceBase.JGSJSON]? {
+    get
+  }
+  #endif
+  public var jg_dictionaryValue: [Swift.String : any JGSourceBase.JGSJSON] {
+    get
+  }
+}
+#if compiler(>=5.3) && $NonescapableTypes
+extension Swift.Optional : JGSourceBase.JGSJSON {
+}
+#endif
+extension Swift.Int : JGSourceBase.JGSJSON {
+}
+extension Swift.Int8 : JGSourceBase.JGSJSON {
+}
+extension Swift.Int16 : JGSourceBase.JGSJSON {
+}
+extension Swift.Int32 : JGSourceBase.JGSJSON {
+}
+extension Swift.Int64 : JGSourceBase.JGSJSON {
+}
+extension Swift.UInt : JGSourceBase.JGSJSON {
+}
+extension Swift.UInt8 : JGSourceBase.JGSJSON {
+}
+extension Swift.UInt16 : JGSourceBase.JGSJSON {
+}
+extension Swift.UInt32 : JGSourceBase.JGSJSON {
+}
+extension Swift.UInt64 : JGSourceBase.JGSJSON {
+}
+extension Swift.Double : JGSourceBase.JGSJSON {
+}
+extension Swift.Float : JGSourceBase.JGSJSON {
+}
+extension Swift.Bool : JGSourceBase.JGSJSON {
+}
+extension Swift.String : JGSourceBase.JGSJSON {
+}
+extension Foundation.URL : JGSourceBase.JGSJSON {
+}
+extension Swift.Array : JGSourceBase.JGSJSON {
+}
+extension Swift.Dictionary : JGSourceBase.JGSJSON {
+}
+extension Foundation.Data : JGSourceBase.JGSJSON {
+}
+extension Foundation.NSNumber : JGSourceBase.JGSJSON {
+}
+extension Foundation.NSString : JGSourceBase.JGSJSON {
+}
+extension Foundation.NSURL : JGSourceBase.JGSJSON {
+}
+extension Foundation.NSData : JGSourceBase.JGSJSON {
+}
+extension Foundation.NSArray : JGSourceBase.JGSJSON {
+}
+extension Foundation.NSDictionary : JGSourceBase.JGSJSON {
+}
+public protocol JGSBuildInBridgeType : JGSourceBase.JGSTransformable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  static func jg_transform(from object: Any?) -> (any JGSourceBase.JGSBuildInBridgeType)?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  func jg_plainValue() -> Any?
+  #endif
+}
+extension Foundation.NSString : JGSourceBase.JGSBuildInBridgeType {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> (any JGSourceBase.JGSBuildInBridgeType)?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Foundation.NSURL : JGSourceBase.JGSBuildInBridgeType {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> (any JGSourceBase.JGSBuildInBridgeType)?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Foundation.NSNumber : JGSourceBase.JGSBuildInBridgeType {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> (any JGSourceBase.JGSBuildInBridgeType)?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Foundation.NSArray : JGSourceBase.JGSBuildInBridgeType {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> (any JGSourceBase.JGSBuildInBridgeType)?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+extension Foundation.NSDictionary : JGSourceBase.JGSBuildInBridgeType {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func jg_transform(from object: Any?) -> (any JGSourceBase.JGSBuildInBridgeType)?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_plainValue() -> Any?
+  #endif
+}
+public protocol JGSMeasurable {
+}
+extension Foundation.Data {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_utf8String: Swift.String? {
+    get
+  }
+  #endif
+  public var jg_base64EncodeData: Foundation.Data {
+    get
+  }
+  public func jg_base64EncodeData(_ options: Foundation.Data.Base64EncodingOptions = []) -> Foundation.Data
+  public var jg_base64EncodeString: Swift.String {
+    get
+  }
+  public func jg_base64EncodeString(_ options: Foundation.Data.Base64EncodingOptions = []) -> Swift.String
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_base64DecodeData: Foundation.Data? {
+    get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_base64DecodeData(_ options: Foundation.Data.Base64DecodingOptions = [.ignoreUnknownCharacters]) -> Foundation.Data?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var jg_base64DecodeString: Swift.String? {
+    get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func jg_base64DecodeString(_ options: Foundation.Data.Base64DecodingOptions = [.ignoreUnknownCharacters]) -> Swift.String?
+  #endif
+  @available(*, deprecated, message: "Weak hashing algorithm, it is recommended to use CC_SHA256 algorithm for data hashing operation")
+  public var jg_md5: Swift.String {
+    get
+  }
+  @available(*, deprecated, message: "Weak hashing algorithm, it is recommended to use CC_SHA256 algorithm for data hashing operation")
+  public func jg_md5(_ style: JGSourceBase.JGSStringCaseStyle = .caseDefault) -> Swift.String
+  @available(*, deprecated, message: "Weak hashing algorithm, it is recommended to use CC_SHA256 algorithm for data hashing operation")
+  public var jg_sha128: Swift.String {
+    get
+  }
+  @available(*, deprecated, message: "Weak hashing algorithm, it is recommended to use CC_SHA256 algorithm for data hashing operation")
+  public func jg_sha128(_ style: JGSourceBase.JGSStringCaseStyle = .caseDefault) -> Swift.String
+  public var jg_sha256: Swift.String {
+    get
+  }
+  public func jg_sha256(_ style: JGSourceBase.JGSStringCaseStyle = .caseDefault) -> Swift.String
+  public var jg_sha384: Swift.String {
+    get
+  }
+  public func jg_sha384(_ style: JGSourceBase.JGSStringCaseStyle = .caseDefault) -> Swift.String
+  public var jg_sha512: Swift.String {
+    get
+  }
+  public func jg_sha512(_ style: JGSourceBase.JGSStringCaseStyle = .caseDefault) -> Swift.String
+  public var jg_hex: Swift.String {
+    get
+  }
+  public func jg_hex(_ style: JGSourceBase.JGSStringCaseStyle = .randomCase) -> Swift.String
+}
+extension Swift.Set : JGSourceBase.JGSTransformable {}

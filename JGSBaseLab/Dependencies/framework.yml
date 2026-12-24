@@ -5,14 +5,14 @@
 #  Created by 梅继高 on 2026/12/23.
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：Framework 引入模式片段，直接嵌入仓库根目录 Dist/JGSourceBase.xcframework
+#  功能说明：Framework 引入模式片段，直接嵌入仓库根目录 JGSourceBaseSDK/JGSourceBase.xcframework
 #  （由 Tools/build_xcframework.sh 构建，已内嵌 JGSourceBase.bundle 并静态合入 MBProgressHUD）。
 #
 
 targets:
   JGSBaseLab:
     dependencies:
-      - framework: ../../Dist/JGSourceBase.xcframework
+      - framework: ../../JGSourceBaseSDK/JGSourceBase.xcframework
         embed: true
         codeSign: true
     settings:
