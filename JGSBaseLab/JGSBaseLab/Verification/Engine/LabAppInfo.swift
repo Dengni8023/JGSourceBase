@@ -61,7 +61,7 @@ enum LabAppInfo {
         return trimmed.isEmpty ? "1" : trimmed
     }
 
-    /// 当前 JGSourceBase 引入方式（Info.plist `JGS_DependencyMode`：Framework / Pod / SPM）
+    /// 当前 JGSourceBase 引入方式（Info.plist `JGS_DependencyMode`：Framework / Pod / SPM / Source）
     static var dependencyMode: String {
         let value = Bundle.main.object(forInfoDictionaryKey: "JGS_DependencyMode") as? String
         let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -77,6 +77,8 @@ enum LabAppInfo {
             return L10n.tr("v05.value.dependencyMode.pod")
         case "SPM":
             return L10n.tr("v05.value.dependencyMode.spm")
+        case "Source":
+            return L10n.tr("v05.value.dependencyMode.source")
         default:
             return dependencyMode
         }

@@ -9,7 +9,7 @@
 | Bundle ID | `com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE)`（`Framework` / `Pod` / `SPM`） |
 | 平台 | iOS（iPhone、iPad，含 iPhone Duo 折叠设备） |
 | 兼容性 | iOS 15.0+；Xcode 26.1 / 27.2 |
-| 依赖基线 | JGSourceBase 1.4.7（支持三种引入方式：Framework XCFramework / 本地 Pod `:path`（`vendored_frameworks` -> `JGSourceBaseSDK/JGSourceBase.xcframework`，不再支持 `subspec`） / 本地 Swift Package `binaryTarget`） |
+| 依赖基线 | JGSourceBase 1.4.7（支持四种引入方式：Framework XCFramework / 本地 Pod `:path`（`vendored_frameworks` -> `JGSourceBaseSDK/JGSourceBase.xcframework`，不再支持 `subspec`） / 本地 Swift Package `binaryTarget` / 源码编译 Framework（跨工程引用 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target）） |
 | 技术栈 | Swift + UIKit（纯代码 UI）、XcodeGen、CocoaPods / Swift Package Manager |
 | 分发方式 | App Store 免费下载，无内购、无广告、无账号 |
 | 配套工程 | `JGSourceBaseDemo`（开发调试用，本 App 独立成工程） |
@@ -771,11 +771,12 @@ struct VerificationResult: Codable {
 
 ### 8.1 工程与依赖
 
-- 独立工程 `JGSBaseLab`（位于仓库根目录），支持三种引入方式切换（统一入口 `Tools/use.sh <framework|pod|spm>`，业务代码只写 `import JGSourceBase`）：
+- 独立工程 `JGSBaseLab`（位于仓库根目录），支持四种引入方式切换（统一入口 `Tools/use.sh [framework|pod|spm|source]`，不传参数默认 `source`，业务代码只写 `import JGSourceBase`）：
   - `framework`：嵌入 `JGSourceBaseSDK/JGSourceBase.xcframework`（`Tools/build_xcframework.sh` 生成，`device` + `simulator` 双切片、静态合入 `MBProgressHUD`、内嵌 `JGSourceBase.bundle`，`BUILD_LIBRARY_FOR_DISTRIBUTION=YES`）
   - `pod`：CocoaPods 本地 Pod（`Dependencies/pod/Podfile`，`:path` 指向仓库根目录；`JGSourceBase.podspec` 仅以 `vendored_frameworks` 引用 `JGSourceBaseSDK/JGSourceBase.xcframework`，不再提供 `subspec` / 源码 Pod），产物在 `JGSBaseLab/.build/pod/`
   - `spm`：本地 Swift Package（仓库根 `Package.swift`，`binaryTarget` 指向 `JGSourceBaseSDK/JGSourceBase.xcframework`）
-  - 工程由 XcodeGen 生成：`Dependencies/base.yml` 为公共配置，`Dependencies/{framework,pod,spm}.yml` 仅声明依赖，`project.yml` 由 `use.sh` 生成 `include` 内容；各模式使用独立 `DerivedData`（`JGSBaseLab/.build/<mode>/`），根 `Podfile` / 根 `JGSourceBase.xcworkspace` 不再包含 `JGSBaseLab`
+  - `source`：源码实时编译（`Dependencies/source.yml` 通过 XcodeGen `projectReferences` 跨工程引用 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target 与 `JGSourceBase.bundle` Target，并引用根 `Pods/Pods.xcodeproj` 提供 `MBProgressHUD`；与 `JGSourceBaseDemo` 的源码依赖方式一致，修改 `JGSourceBase/` 源码后直接重新构建即可生效，产物在 `JGSBaseLab/.build/source/`；前置条件：根目录已执行 `pod install`）
+  - 工程由 XcodeGen 生成：`Dependencies/base.yml` 为公共配置，`Dependencies/{framework,pod,spm,source}.yml` 仅声明依赖，`project.yml` 由 `use.sh` 生成 `include` 内容（默认模式 `source`，仓库内提交的工程即 `source` 模式）；各模式使用独立 `DerivedData`（`JGSBaseLab/.build/<mode>/`），根 `Podfile` / 根 `JGSourceBase.xcworkspace` 不再包含 `JGSBaseLab`
   - `JGSourceBaseSDK/JGSourceBase.xcframework` 按消费者所用 `Xcode` 构建（`buildinfo` 记录 `Xcode` 版本与 `SOURCE_HASH`「`JGSourceBase` 目录文件 `SHA-256`」，`use.sh` 自动检测重建），`JGSourceBaseSDK/` 纳入版本管理（含 `JGSourceBase.xcframework` 与 `buildinfo`），`.build/` 不纳入版本管理
   - `JGS_DEPENDENCY_MODE` 构建设置写入 `Info.plist` 的 `JGS_DependencyMode`，用于 `Bundle ID` 后缀与关于页（V05）「引入方式」只读展示
   - `pod` 模式 Podfile 参考（位于 `JGSBaseLab/Dependencies/pod/Podfile`）：

@@ -291,6 +291,7 @@
 "v05.value.dependencyMode.framework" = "Framework（XCFramework）";
 "v05.value.dependencyMode.pod" = "CocoaPods";
 "v05.value.dependencyMode.spm" = "Swift Package Manager";
+"v05.value.dependencyMode.source" = "Framework（源码编译）";
 "v05.row.appBuildDate" = "应用构建时间";
 "v05.row.libraryBuildDate" = "库构建日期";
 "v05.row.copyright" = "版权";

@@ -5,7 +5,7 @@
 #  Created by 梅继高 on 2026/12/23.
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：JGSBaseLab 公共工程描述，依赖引入差异由 Dependencies/<framework|pod|spm>.yml 提供，
+#  功能说明：JGSBaseLab 公共工程描述，依赖引入差异由 Dependencies/<framework|pod|spm|source>.yml 提供，
 #  经 project.yml（由 Tools/use.sh 生成）include 合并后交给 XcodeGen。
 #  注意：XcodeGen 以当前文件所在目录解析相对路径。
 #
@@ -54,7 +54,7 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        # 集成方式标识（Framework / Pod / SPM），由对应模式片段设置，用于 Bundle ID 与关于页展示
+        # 集成方式标识（Framework / Pod / SPM / Source），由对应模式片段设置，用于 Bundle ID 与关于页展示
         PRODUCT_BUNDLE_IDENTIFIER: com.meijigao.JGSourceBaseLab-$(JGS_DEPENDENCY_MODE)
         PRODUCT_NAME: JGSBaseLab
         # 构建配置中的相对路径以工程目录（JGSBaseLab）为基准

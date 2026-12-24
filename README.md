@@ -162,8 +162,8 @@ JGSourceBase
 │   ├── JGSourceBase.docc     # DocC 文档（README、CHANGELOG、LICENSE）
 │   └── JGSourceBase.h        # 库总头文件
 ├── JGSourceBaseDemo          # 示例工程
-├── JGSBaseLab                # 多功能验证工程（三种引入方式可切换，详见下文）
-│   ├── Dependencies          # XcodeGen 依赖片段（base / framework / pod / spm）与 pod/Podfile
+├── JGSBaseLab                # 多功能验证工程（四种引入方式可切换，详见下文）
+│   ├── Dependencies          # XcodeGen 依赖片段（base / framework / pod / spm / source）与 pod/Podfile
 │   └── Tools                 # build_xcframework.sh、use.sh 等脚本
 ├── JGCommandLine             # 设备清单维护等命令行工具
 ├── JGSScripts                # 构建脚本（完整性校验、隐私 API 扫描等）
@@ -309,16 +309,19 @@ open JGSourceBaseDemo.xcworkspace
 
 ## `JGSBaseLab` 多引入方式验证工程
 
-`JGSBaseLab` 用于验证 `JGSourceBase` 的三种引入方式，业务代码统一 `import JGSourceBase`，模式切换由脚本完成，互不影响：
+`JGSBaseLab` 用于验证 `JGSourceBase` 的四种引入方式，业务代码统一 `import JGSourceBase`，模式切换由脚本完成，互不影响。默认模式为 `source`（源码实时编译，便于实时调试 `JGSourceBase` 源码修改）：
 
 | 模式 | 引入方式 | 工程入口 | 依赖产物 / 目录 | Bundle ID |
 | --- | --- | --- | --- | --- |
 | `framework` | 直接嵌入 `JGSourceBaseSDK/JGSourceBase.xcframework` | `JGSBaseLab/JGSBaseLab.xcodeproj` | `JGSourceBaseSDK/JGSourceBase.xcframework`（自动构建） | `com.meijigao.JGSourceBaseLab-Framework` |
 | `pod` | `CocoaPods` 本地 Pod（`:path` 指向仓库根目录，podspec `vendored_frameworks` 引用 `JGSourceBaseSDK/JGSourceBase.xcframework`，不支持 `subspec`） | `JGSBaseLab/.build/pod/JGSBaseLab.xcworkspace` | `JGSBaseLab/Dependencies/pod/Podfile`（执行 `pod install`） | `com.meijigao.JGSourceBaseLab-Pod` |
 | `spm` | 本地 `Swift Package`（`binaryTarget`） | `JGSBaseLab/JGSBaseLab.xcodeproj` | `Package.swift` → `JGSourceBaseSDK/JGSourceBase.xcframework`（自动构建） | `com.meijigao.JGSourceBaseLab-SPM` |
+| `source` | 跨工程引用根目录 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target（与 `JGSourceBaseDemo` 一致的源码实时编译，改源码后重新运行即生效） | `JGSBaseLab/JGSBaseLab.xcodeproj` | `JGSourceBase.xcodeproj`（`JGSourceBase` / `JGSourceBase.bundle`）+ 根 `Pods`（`MBProgressHUD`，需先执行根目录 `pod install`） | `com.meijigao.JGSourceBaseLab-Source` |
 
 ```bash
 # 切换引入方式（生成 project.yml / 重新生成工程 / 准备依赖）
+./JGSBaseLab/Tools/use.sh            # 不传参数默认 source
+./JGSBaseLab/Tools/use.sh source     # 显式指定 source（源码实时编译，默认）
 ./JGSBaseLab/Tools/use.sh framework
 ./JGSBaseLab/Tools/use.sh pod
 ./JGSBaseLab/Tools/use.sh spm
@@ -326,16 +329,17 @@ open JGSourceBaseDemo.xcworkspace
 # 按脚本输出的命令构建；各模式使用独立 DerivedData 目录
 xcodebuild -project JGSBaseLab/JGSBaseLab.xcodeproj -scheme JGSBaseLab \
   -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Duo' \
-  -derivedDataPath JGSBaseLab/.build/framework/DerivedData build
+  -derivedDataPath JGSBaseLab/.build/source/DerivedData build
 ```
 
 工程组织要点：
 
-1. 依赖片段拆分：`Dependencies/base.yml` 为公共工程配置，`framework.yml` / `pod.yml` / `spm.yml` 仅声明各自依赖，`project.yml` 由 `use.sh` 生成 `include` 内容
+1. 依赖片段拆分：`Dependencies/base.yml` 为公共工程配置，`framework.yml` / `pod.yml` / `spm.yml` / `source.yml` 仅声明各自依赖，`project.yml` 由 `use.sh` 生成 `include` 内容；仓库内当前提交的工程为默认的 `source` 模式
 2. 模式隔离：各模式产物分别位于 `JGSBaseLab/.build/<mode>/`（`DerivedData`、Pod 模式 `xcworkspace`），根 `Podfile` / 根 `JGSourceBase.xcworkspace` 不再包含 `JGSBaseLab`，避免与其它模式互相影响
 3. 模式标识：`JGS_DEPENDENCY_MODE` 构建设置写入 `Info.plist` 的 `JGS_DependencyMode`，用于 `Bundle ID` 后缀及关于页（V05）「引入方式」只读展示
-4. 资源查找：三种模式下 `JGSourceBase.bundle` 均随 `JGSourceBase.framework` 嵌入 `.app/Frameworks/`（`pod` 模式通过 `vendored_frameworks` 引入同一 `XCFramework`，不再把 bundle 拷贝到 `.app/` 根目录），库内 `JGSBaseUtils.resourceBundle` / `pathInResourceBundle:` 均自动定位
-5. `JGSourceBaseSDK/JGSourceBase.xcframework` 由 `Tools/build_xcframework.sh` 生成并纳入版本管理（仅 `.build/` 等构建产物忽略），`use.sh` 三种模式开始前均会比对 `JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 中记录的 `Xcode` 版本与 `SOURCE_HASH`（`JGSourceBase` 目录文件 Hash），缺失或任一不一致时自动重建
+4. 资源查找：`framework` / `pod` / `spm` 模式下 `JGSourceBase.bundle` 随 `JGSourceBase.framework` 嵌入 `.app/Frameworks/`（`pod` 模式通过 `vendored_frameworks` 引入同一 `XCFramework`，不再把 bundle 拷贝到 `.app/` 根目录）；`source` 模式复用 `JGSourceBase.bundle` Target，bundle 拷贝至 `.app/JGSourceBase.bundle`；库内 `JGSBaseUtils.resourceBundle` / `pathInResourceBundle:` 均自动定位
+5. `JGSourceBaseSDK/JGSourceBase.xcframework` 由 `Tools/build_xcframework.sh` 生成并纳入版本管理（仅 `.build/` 等构建产物忽略），`use.sh` 的 `framework` / `pod` / `spm` 模式开始前均会比对 `JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 中记录的 `Xcode` 版本与 `SOURCE_HASH`（`JGSourceBase` 目录文件 Hash），缺失或任一不一致时自动重建
+6. 源码实时调试（`source` 模式，默认）：通过 `projectReferences` 跨工程引用 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target 与 `JGSourceBase.bundle` Target，并引用根 `Pods/Pods.xcodeproj` 提供 `MBProgressHUD`；修改 `JGSourceBase/` 源码后直接重新构建/运行 `JGSBaseLab` 即可生效，无需重建 `XCFramework`。前置条件：仓库根目录已执行 `pod install`（存在 `Pods/Pods.xcodeproj`）；构建产物位于 `JGSBaseLab/.build/source/`
 
 > 受限环境排障：若 `xcodebuild` 解析本地 `Swift Package` 时报 `sandbox-exec: sandbox_apply: Operation not permitted`，可执行 `defaults write com.apple.dt.xcodebuild IDEPackageSupportDisableManifestSandbox -bool YES` 临时关闭 `xcodebuild` 的 `manifest` 沙箱（验证完成后可 `defaults delete com.apple.dt.xcodebuild IDEPackageSupportDisableManifestSandbox` 还原）。
 
