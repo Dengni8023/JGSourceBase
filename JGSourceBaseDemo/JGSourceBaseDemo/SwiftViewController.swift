@@ -22,7 +22,7 @@ class SwiftViewController: JGSDViewController {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "";
         self.subTitle = "\(version) (\(build))"
         
-        let logo = JGSBaseUtils.image(inResourceBundle: "source_logo-29")
+        let logo = JGSBaseUtils.image(inResourceBundle: "source-logo")
         let toSwiftDemoAction = UIAction(title: "Objecive-C Demo", image:logo, identifier:nil) { [weak self] action in
             self?.jumpToOCDemo(action)
         }

@@ -40,7 +40,7 @@ static NSInteger const JGSDemoSplitStyleRow = 0;
 	NSString *build = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"];
 	self.subTitle = [NSString stringWithFormat:@"%@ (%@)", version, build];
     
-    UIImage *logo = [JGSBaseUtils imageInResourceBundle:@"source_logo-29"];
+    UIImage *logo = [JGSBaseUtils imageInResourceBundle:@"source-logo"];
     JGSWeakSelf
     UIAction *toSwiftDemoAction = [UIAction actionWithTitle:@"Swift Demo" image:logo identifier:nil handler:^(__kindof UIAction * _Nonnull action) {
         JGSStrongSelf
