@@ -244,9 +244,18 @@ final class V05AboutViewController: JGSBasePageViewController {
 
     // MARK: - App Icon
 
-    /// `UIImage(named: "AppIcon")` is available on most builds; otherwise fall back to the bundle
-    /// icon files declared in Info.plist and finally to the bundled `LaunchLogo` asset.
+    /// 当前引入方式对应的资源名称后缀（Framework / Pod / SPM / Source）。
+    private static var dependencyModeSuffix: String? {
+        let mode = LabAppInfo.dependencyMode
+        return mode.isEmpty || mode == "Unknown" ? nil : mode
+    }
+
+    /// `UIImage(named: "AppIcon-<mode>")` is available on most builds; otherwise fall back to the bundle
+    /// icon files declared in Info.plist and finally to the bundled `LaunchLogo-<mode>` asset.
     static func appIconImage() -> UIImage? {
+        if let mode = dependencyModeSuffix, let icon = UIImage(named: "AppIcon-\(mode)") {
+            return icon
+        }
         if let icon = UIImage(named: "AppIcon") {
             return icon
         }
@@ -267,6 +276,9 @@ final class V05AboutViewController: JGSBasePageViewController {
                     return image
                 }
             }
+        }
+        if let mode = dependencyModeSuffix, let logo = UIImage(named: "LaunchLogo-\(mode)") {
+            return logo
         }
         return UIImage(named: "LaunchLogo")
     }

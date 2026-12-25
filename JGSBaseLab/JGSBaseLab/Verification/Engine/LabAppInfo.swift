@@ -18,12 +18,12 @@ import JGSourceBase
 /// ⚠️ Keep in sync with `JGSourceBase.podspec` (repo root):
 /// - `libraryVersion` = `git describe --abbrev=0 --tags` → `spec.version`
 /// - `libraryBuild`   = `git log -1 --date=format:%Y%m%d <tag>` → `JGSBuild` in the bundle Info.plist
-/// Current podspec values at integration time: 1.4.6 / 20260318 (Podfile.lock also pins 1.4.6).
+/// Current release values at integration time: 1.4.7 / 20261225 (Podfile.lock also pins 1.4.7).
 enum LabAppInfo {
 
     static let libraryName = "JGSourceBase"
-    static let libraryVersion = "1.4.6"
-    static let libraryBuild = "20260318"
+    static let libraryVersion = "1.4.7"
+    static let libraryBuild = "20261225"
 
     /// PRD §9.1 support URL / open-source repository (only external link in the app, V05).
     static let repositoryURLString = "https://github.com/dengni8023/JGSourceBase"
@@ -89,7 +89,7 @@ enum LabAppInfo {
         "\(appVersion) (\(appBuild))"
     }
 
-    /// `1.4.6（build 20260318）` — displayed in V05.
+    /// `1.4.7（build 20261225）` — displayed in V05.
     static var libraryDisplay: String {
         "\(libraryName) \(libraryVersion) (\(libraryBuild))"
     }

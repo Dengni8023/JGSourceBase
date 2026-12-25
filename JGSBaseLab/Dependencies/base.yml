@@ -52,6 +52,11 @@ targets:
         script: |
           "${SRCROOT}/Tools/update_version_xcconfig.sh"
         basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Sync Version & Build to Info.plist
+        script: |
+          "${SRCROOT}/Tools/update_infoplist_version.sh"
+        basedOnDependencyAnalysis: false
     settings:
       base:
         # 集成方式标识（Framework / Pod / SPM / Source），由对应模式片段设置，用于 Bundle ID 与关于页展示
@@ -60,7 +65,8 @@ targets:
         # 构建配置中的相对路径以工程目录（JGSBaseLab）为基准
         INFOPLIST_FILE: JGSBaseLab/App/Info.plist
         GENERATE_INFOPLIST_FILE: "NO"
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 各引入方式使用独立图标：AppIcon-${JGS_DEPENDENCY_MODE}（Framework / Pod / SPM / Source）
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon-$(JGS_DEPENDENCY_MODE)
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""

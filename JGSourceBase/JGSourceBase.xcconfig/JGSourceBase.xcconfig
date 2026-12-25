@@ -11,8 +11,8 @@
 
 JGSVersion = 1.4.6
 JGSBuild = 20260318
-JGSLastCommitDate = 20261223
-JGSLastCommitTime = 20261223.104637
-JGSLastCommitID = c66437b
+JGSLastCommitDate = 20261225
+JGSLastCommitTime = 20261225.200033
+JGSLastCommitID = 79cdf0a
 
 GCC_PREPROCESSOR_DEFINITIONS = $(inherited) JGSUserAgent='"JGSourceBase/${JGSVersion}"' JGSVersion='"${JGSVersion}"' JGSBuild='"${JGSBuild}"' JGSAppIntegrityCheckFile='"JGSAppIntegrityCheckFile.json"'

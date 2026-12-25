@@ -1,17 +1,26 @@
+'''
+Author: Dengni8023
+Date: 2026-12-16 22:11:32
+LastEditors: Dengni8023
+LastEditTime: 2026-12-25 20:09:24
+FilePath: /JGSourceBase/JGSBaseLab/Tools/generate_assets.py
+
+Copyright © 2026 by Dengni8023, All Rights Reserved. 
+'''
 #!/usr/bin/env python3
 #
 #  generate_assets.py
 #  JGSBaseLab
 #
 #  Created by 梅继高 on 2026/12/16 22:11.
-#  Modified by 梅继高 on 2026/12/17 22:01.
+#  Modified by 梅继高 on 2026/12/25 20:09.
 #
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：资源生成脚本，从应用图标派生启动 Logo、启动渐变背景与强调色。
+#  功能说明：按引入方式从对应应用图标派生启动 Logo，并生成共享启动渐变背景与强调色。
 #
 
-"""Generate JGSBase Lab launch assets from the shared app icon.
+"""Generate JGSBase Lab launch assets for each dependency mode.
 
 Design tokens (docs/PRD-JGSBaseLab.md §4.1), sampled from the app icon:
   icon canvas   : deep navy #071026 -> violet #3B0B63
@@ -19,15 +28,16 @@ Design tokens (docs/PRD-JGSBaseLab.md §4.1), sampled from the app icon:
   hero base     : #0A1238
   brand colors  : #2563EB (primary) / #7C3AED (secondary)
 
-The manually updated 1024pt app icon lives at
-`JGSBaseLab/Resources/Assets.xcassets/AppIcon.appiconset/Icon.png` and is exported as
-`AppIcon-1024.png`; this script derives the rounded LaunchLogo and the neon navy
-LaunchGradient from it (plus the AccentColor).
+The manually maintained 1024pt app icons live at
+`JGSBaseLab/Resources/Assets.xcassets/AppIcon-<type>.appiconset/icon.png`
+(Framework / Pod / SPM / Source). This script reads the matching icon per
+type to derive `LaunchLogo-<type>.imageset` (128pt @1x/@2x/@3x) and never
+modifies AppIcon assets. It also generates the shared neon navy
+`LaunchGradient` (585x1266 @1x/@2x/@3x) and `AccentColor` under
+`JGSBaseLab/Resources/Assets.xcassets`.
 
 Usage: python3 Tools/generate_assets.py
 """
-
-from __future__ import annotations
 
 import json
 from pathlib import Path
@@ -36,7 +46,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "JGSBaseLab" / "Resources" / "Assets.xcassets"
-SOURCE_ICON = ASSETS / "AppIcon.appiconset" / "Icon.png"
+TYPES = ("Framework", "Pod", "SPM", "Source")
 
 NEON_CYAN = (34, 211, 238)
 NEON_MAGENTA = (168, 85, 247)
@@ -77,24 +87,42 @@ def make_launch_gradient() -> Image.Image:
     return img.convert("RGB")
 
 
-def main() -> None:
-    icon = Image.open(SOURCE_ICON).convert("RGB")
-    icon.resize((1024, 1024), Image.LANCZOS).save(
-        ASSETS / "AppIcon.appiconset" / "AppIcon-1024.png", format="PNG", optimize=True
-    )
+def source_icon(mode: str) -> Path:
+    return ASSETS / f"AppIcon-{mode}.appiconset" / "icon.png"
 
-    logo = make_logo(icon)
-    for scale, name in ((1, "LaunchLogo.png"), (2, "LaunchLogo@2x.png"), (3, "LaunchLogo@3x.png")):
-        logo.resize((128 * scale, 128 * scale), Image.LANCZOS).save(
-            ASSETS / "LaunchLogo.imageset" / name, format="PNG", optimize=True
-        )
 
+def generate_launch_logos() -> None:
+    for mode in TYPES:
+        icon_path = source_icon(mode)
+        if not icon_path.exists():
+            raise FileNotFoundError(f"missing {icon_path}")
+
+        logo = make_logo(Image.open(icon_path).convert("RGB"))
+        imageset = ASSETS / f"LaunchLogo-{mode}.imageset"
+        for scale, name in (
+            (1, "LaunchLogo.png"),
+            (2, "LaunchLogo@2x.png"),
+            (3, "LaunchLogo@3x.png"),
+        ):
+            logo.resize((128 * scale, 128 * scale), Image.LANCZOS).save(
+                imageset / name, format="PNG", optimize=True
+            )
+
+
+def generate_launch_gradient() -> None:
     gradient = make_launch_gradient()
-    for scale, name in ((1, "LaunchGradient.png"), (2, "LaunchGradient@2x.png")):
+    imageset = ASSETS / "LaunchGradient.imageset"
+    for scale, name in (
+        (1, "LaunchGradient.png"),
+        (2, "LaunchGradient@2x.png"),
+        (3, "LaunchGradient@3x.png"),
+    ):
         gradient.resize((585 * scale, 1266 * scale), Image.LANCZOS).save(
-            ASSETS / "LaunchGradient.imageset" / name, format="PNG", optimize=True
+            imageset / name, format="PNG", optimize=True
         )
 
+
+def generate_accent_color() -> None:
     accent = {
         "colors": [{
             "color": {
@@ -110,8 +138,17 @@ def main() -> None:
         }],
         "info": {"author": "xcode", "version": 1},
     }
-    (ASSETS / "AccentColor.colorset" / "Contents.json").write_text(json.dumps(accent, indent=2) + "\n")
-    print("Generated app icon / launch assets / AccentColor under", ASSETS)
+    contents = ASSETS / "AccentColor.colorset" / "Contents.json"
+    if contents.exists() and json.loads(contents.read_text()) == accent:
+        return
+    contents.write_text(json.dumps(accent, indent=2) + "\n")
+
+
+def main() -> None:
+    generate_launch_logos()
+    generate_launch_gradient()
+    generate_accent_color()
+    print("Generated LaunchLogo-<type> / LaunchGradient / AccentColor under", ASSETS)
 
 
 if __name__ == "__main__":

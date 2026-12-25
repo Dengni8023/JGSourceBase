@@ -33,9 +33,6 @@
 		D4075BBA2863315D00E4BFEA /* JGSCategoryDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B942863315D00E4BFEA /* JGSCategoryDemoVC.m */; };
 		D4075BBB2863315D00E4BFEA /* JGSReachabilityDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B972863315D00E4BFEA /* JGSReachabilityDemoVC.m */; };
 		D4075BBC2863315D00E4BFEA /* JGSDeviceDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B9B2863315D00E4BFEA /* JGSDeviceDemoVC.m */; };
-		D4B0A1C22E3000000000A001 /* JGSDemoAdaptiveRootViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */; };
-		D4B0A1C22E3000000000A002 /* JGSDemoSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */; };
-		D4B0A1C22E3000000000A003 /* JGSDemoDetailViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */; };
 		D4075BBD2863315D00E4BFEA /* JGSDataStorageDemoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075B9E2863315D00E4BFEA /* JGSDataStorageDemoVC.m */; };
 		D4075BBE2863315D00E4BFEA /* JGSDemoTableData.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075BA22863315D00E4BFEA /* JGSDemoTableData.m */; };
 		D4075BBF2863315D00E4BFEA /* JGSDemoViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075BA32863315D00E4BFEA /* JGSDemoViewController.m */; };
@@ -91,6 +88,9 @@
 		D4830D0F29F8F0D200B42377 /* JGSBuildInBasicType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4830D0E29F8F0D200B42377 /* JGSBuildInBasicType.swift */; };
 		D4830D1129F8F0DD00B42377 /* JGSBuildInBridgeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4830D1029F8F0DD00B42377 /* JGSBuildInBridgeType.swift */; };
 		D4830D1329F91CD500B42377 /* JGSJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4830D1229F91CD500B42377 /* JGSJSON.swift */; };
+		D4B0A1C22E3000000000A001 /* JGSDemoAdaptiveRootViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */; };
+		D4B0A1C22E3000000000A002 /* JGSDemoSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */; };
+		D4B0A1C22E3000000000A003 /* JGSDemoDetailViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */; };
 		D4BDE1C0286D7BC2006FDCA5 /* rsa_private_1024.p12 in Resources */ = {isa = PBXBuildFile; fileRef = D4BDE1BB286D7BC1006FDCA5 /* rsa_private_1024.p12 */; };
 		D4BDE1C1286D7BC2006FDCA5 /* rsa_public_1024.der in Resources */ = {isa = PBXBuildFile; fileRef = D4BDE1BC286D7BC2006FDCA5 /* rsa_public_1024.der */; };
 		D4BDE1C6286D8BEF006FDCA5 /* rsa_public_1024.pem in Resources */ = {isa = PBXBuildFile; fileRef = D4BDE1C4286D8BEF006FDCA5 /* rsa_public_1024.pem */; };
@@ -270,12 +270,6 @@
 		D4075B982863315D00E4BFEA /* JGSReachabilityDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSReachabilityDemoVC.h; sourceTree = "<group>"; };
 		D4075B9A2863315D00E4BFEA /* JGSDeviceDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDeviceDemoVC.h; sourceTree = "<group>"; };
 		D4075B9B2863315D00E4BFEA /* JGSDeviceDemoVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDeviceDemoVC.m; sourceTree = "<group>"; };
-		D4B0A1C22E3000000000B001 /* JGSDemoAdaptiveRootViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoAdaptiveRootViewController.h; sourceTree = "<group>"; };
-		D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoAdaptiveRootViewController.m; sourceTree = "<group>"; };
-		D4B0A1C22E3000000000B003 /* JGSDemoSplitViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoSplitViewController.h; sourceTree = "<group>"; };
-		D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoSplitViewController.m; sourceTree = "<group>"; };
-		D4B0A1C22E3000000000B005 /* JGSDemoDetailViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoDetailViewController.h; sourceTree = "<group>"; };
-		D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoDetailViewController.m; sourceTree = "<group>"; };
 		D4075B9D2863315D00E4BFEA /* JGSDataStorageDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDataStorageDemoVC.h; sourceTree = "<group>"; };
 		D4075B9E2863315D00E4BFEA /* JGSDataStorageDemoVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDataStorageDemoVC.m; sourceTree = "<group>"; };
 		D4075BA02863315D00E4BFEA /* JGSDemoTableData.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoTableData.h; sourceTree = "<group>"; };
@@ -345,6 +339,12 @@
 		D4830D1029F8F0DD00B42377 /* JGSBuildInBridgeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSBuildInBridgeType.swift; sourceTree = "<group>"; };
 		D4830D1229F91CD500B42377 /* JGSJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSJSON.swift; sourceTree = "<group>"; };
 		D494AE9228D191F200AC37C8 /* JGSiOSDeviceList.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = JGSiOSDeviceList.json; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B001 /* JGSDemoAdaptiveRootViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoAdaptiveRootViewController.h; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoAdaptiveRootViewController.m; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B003 /* JGSDemoSplitViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoSplitViewController.h; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoSplitViewController.m; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B005 /* JGSDemoDetailViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSDemoDetailViewController.h; sourceTree = "<group>"; };
+		D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSDemoDetailViewController.m; sourceTree = "<group>"; };
 		D4B7DF332834EB8A00BFAE79 /* JGSourceBase.debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = JGSourceBase.debug.xcconfig; sourceTree = "<group>"; };
 		D4B7DF342834EBB600BFAE79 /* JGSourceBase.release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = JGSourceBase.release.xcconfig; sourceTree = "<group>"; };
 		D4B7DF362834EBF200BFAE79 /* JGSourceBase.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = JGSourceBase.xcconfig; sourceTree = "<group>"; };
@@ -461,8 +461,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D4B41BF52ECC4D8700E37ADF /* Dispatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
 			path = Dispatch;
 			sourceTree = "<group>";
 		};
@@ -585,19 +583,6 @@
 			);
 			name = Classes;
 			path = JGSourceBaseDemo/Classes;
-			sourceTree = "<group>";
-		};
-		D4B0A1C22E3000000000C001 /* Split */ = {
-			isa = PBXGroup;
-			children = (
-				D4B0A1C22E3000000000B001 /* JGSDemoAdaptiveRootViewController.h */,
-				D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */,
-				D4B0A1C22E3000000000B003 /* JGSDemoSplitViewController.h */,
-				D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */,
-				D4B0A1C22E3000000000B005 /* JGSDemoDetailViewController.h */,
-				D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */,
-			);
-			path = Split;
 			sourceTree = "<group>";
 		};
 		D4075B822863315D00E4BFEA /* Encryption */ = {
@@ -779,6 +764,19 @@
 				D45E3180288A880D001D4119 /* NSArray+JGSBase.m */,
 			);
 			path = NSArray;
+			sourceTree = "<group>";
+		};
+		D4B0A1C22E3000000000C001 /* Split */ = {
+			isa = PBXGroup;
+			children = (
+				D4B0A1C22E3000000000B001 /* JGSDemoAdaptiveRootViewController.h */,
+				D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */,
+				D4B0A1C22E3000000000B003 /* JGSDemoSplitViewController.h */,
+				D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */,
+				D4B0A1C22E3000000000B005 /* JGSDemoDetailViewController.h */,
+				D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */,
+			);
+			path = Split;
 			sourceTree = "<group>";
 		};
 		D4B7DF352834EBC400BFAE79 /* JGSourceBase.xcconfig */ = {
@@ -1445,7 +1443,11 @@
 			buildActionMask = 2147483647;
 			files = (
 			);
+			inputPaths = (
+			);
 			name = "[CP-User] JGSPodsScriptAfterCompile";
+			outputPaths = (
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "  \n  echo \"****** 编译结束后，执行Podfile自定义脚本 ******\"\n  \n  echo \"执行应用完整性校验资源文件Hash记录脚本\"\n  chmod +x ${PROJECT_DIR}/JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh # sh执行权限\n  ${PROJECT_DIR}/JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh # 执行sh\n  \n  echo \"****** 编译后Podfile自定义脚本执行完成 ******\"\n  \n";
@@ -1458,9 +1460,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSourceBaseDemo/Pods-JGSBase-JGSourceBaseDemo-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSourceBaseDemo/Pods-JGSBase-JGSourceBaseDemo-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1959,7 +1965,6 @@
 				GENERATE_INFOPLIST_FILE = "$(inherited)";
 				INFOPLIST_FILE = JGSourceBase/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				JGSVersion = 1.4.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1998,7 +2003,6 @@
 				GENERATE_INFOPLIST_FILE = "$(inherited)";
 				INFOPLIST_FILE = JGSourceBase/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				JGSVersion = 1.4.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

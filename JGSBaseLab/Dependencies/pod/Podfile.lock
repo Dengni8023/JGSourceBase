@@ -1,5 +1,5 @@
 PODS:
-  - JGSourceBase (1.4.6)
+  - JGSourceBase (1.4.7)
 
 DEPENDENCIES:
   - JGSourceBase (from `../../..`)
@@ -9,7 +9,7 @@ EXTERNAL SOURCES:
     :path: "../../.."
 
 SPEC CHECKSUMS:
-  JGSourceBase: 57ebbf29a01ebc54f2cc7025eeb881dc127c20a3
+  JGSourceBase: 184998fae07ac3b83ac2a256f49be9e04bfbb513
 
 PODFILE CHECKSUM: 3e8038755d317e7ccf634e6c96b4979aa39de9ea
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  LaunchScreen.storyboard
+  LaunchScreen-Framework.storyboard
   JGSBaseLab
 
   Created by 梅继高 on 2026/12/16 22:14.
@@ -30,7 +30,7 @@
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="LaunchGradient" translatesAutoresizingMaskIntoConstraints="NO" id="JGS-Launch-BG">
                                 <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                             </imageView>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchLogo" translatesAutoresizingMaskIntoConstraints="NO" id="JGS-Launch-Logo">
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchLogo-Framework" translatesAutoresizingMaskIntoConstraints="NO" id="JGS-Launch-Logo">
                                 <rect key="frame" x="132.5" y="362" width="128" height="128"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="128" id="JGS-Launch-Logo-W"/>
@@ -57,6 +57,6 @@
     </scenes>
     <resources>
         <image name="LaunchGradient" width="585" height="1266"/>
-        <image name="LaunchLogo" width="128" height="128"/>
+        <image name="LaunchLogo-Framework" width="128" height="128"/>
     </resources>
 </document>
