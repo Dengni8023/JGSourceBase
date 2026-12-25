@@ -168,7 +168,6 @@ static NSString * const JGSourceRepoLocationDirectory = @"/Users/meijigao/Deskto
         @"JGSourceBase/PrivacyInfo.xcprivacy",
         @"JGSourceBase.bundle/Info.plist",
         @"JGSourceBaseDemo/Info.plist",
-        @"JGSourceBaseDemo/JGSourceBaseDemo/Info.plist",
     ];
     
     [sortFiles enumerateObjectsUsingBlock:^(NSString * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {

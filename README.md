@@ -163,7 +163,7 @@ JGSourceBase
 │   ├── JGSSecurityKeyboard   # 自定义安全键盘（含设计文档）
 │   ├── JGSourceBase.docc     # DocC 文档（README、CHANGELOG、LICENSE）
 │   └── JGSourceBase.h        # 库总头文件
-├── JGSourceBaseDemo          # 示例工程
+├── JGSourceBaseDemo          # 示例工程（根工程 JGSourceBaseDemo Target 的源码与资源）
 ├── JGSBaseLab                # 多功能验证工程（四种引入方式可切换，详见下文）
 │   ├── Dependencies          # XcodeGen 依赖片段（base / framework / pod / spm / source）与 pod/Podfile
 │   └── Tools                 # build_xcframework.sh、use.sh 等脚本
@@ -300,12 +300,12 @@ dependencies: [
 
 ## 示例工程
 
-`JGSourceBaseDemo` 覆盖全部子模块的调用示例，可直接 `Xcode` 运行：
+`JGSourceBaseDemo` 覆盖全部子模块的调用示例，统一由根工程 `JGSourceBase.xcodeproj` 的 `JGSourceBaseDemo` Target 提供（不再单独维护 `.xcodeproj` / `.xcworkspace`），源码与资源位于 `JGSourceBaseDemo/`，可直接通过根 Workspace 运行：
 
 ```bash
-cd JGSourceBaseDemo
-pod install        # 或执行仓库根目录 PodInstall.sh
-open JGSourceBaseDemo.xcworkspace
+pod install        # 或执行仓库根目录 PodInstall.sh，安装根 Pods（含 JGSourceBaseDemo 依赖）
+open JGSourceBase.xcworkspace
+# 选择 JGSourceBaseDemo scheme 运行
 ```
 
 折叠设备调试：`Xcode` 中选择 `iPhone Duo` 模拟器（`iPhone19,4`），通过设备菜单旋转/折叠外屏观察布局切换。

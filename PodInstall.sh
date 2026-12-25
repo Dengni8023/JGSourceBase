@@ -39,6 +39,3 @@ function installPodsInDir() {
 
 echo "execute 'pod install' in root directory"
 installPodsInDir
-# echo "\n\n\n"
-echo "execute 'pod install' in 'JGSourceBaseDemo'"
-installPodsInDir "JGSourceBaseDemo"

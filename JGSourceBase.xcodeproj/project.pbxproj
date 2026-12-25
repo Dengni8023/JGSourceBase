@@ -232,14 +232,14 @@
 		D403B1322850335200F4F304 /* JGSourceBase.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JGSourceBase.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
 		D403B13A2850356900F4F304 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D4075ADE2863123300E4BFEA /* JGSourceBaseDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JGSourceBaseDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		D4075AE02863123300E4BFEA /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = JGSourceBaseDemo/AppDelegate.h; sourceTree = "<group>"; };
-		D4075AE12863123300E4BFEA /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = AppDelegate.m; path = JGSourceBaseDemo/AppDelegate.m; sourceTree = "<group>"; };
-		D4075AE62863123300E4BFEA /* ViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ViewController.h; path = JGSourceBaseDemo/ViewController.h; sourceTree = "<group>"; };
-		D4075AE72863123300E4BFEA /* ViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = ViewController.m; path = JGSourceBaseDemo/ViewController.m; sourceTree = "<group>"; };
+		D4075AE02863123300E4BFEA /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = AppDelegate.h; sourceTree = "<group>"; };
+		D4075AE12863123300E4BFEA /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = AppDelegate.m; path = AppDelegate.m; sourceTree = "<group>"; };
+		D4075AE62863123300E4BFEA /* ViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ViewController.h; path = ViewController.h; sourceTree = "<group>"; };
+		D4075AE72863123300E4BFEA /* ViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = ViewController.m; path = ViewController.m; sourceTree = "<group>"; };
 		D4075AEC2863123300E4BFEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D4075AEF2863123300E4BFEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		D4075AF12863123300E4BFEA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		D4075AF22863123300E4BFEA /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = main.m; path = JGSourceBaseDemo/main.m; sourceTree = "<group>"; };
+		D4075AF22863123300E4BFEA /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = main.m; path = main.m; sourceTree = "<group>"; };
 		D4075B732863313400E4BFEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D4075B772863315D00E4BFEA /* LoadingWithoutAlpha-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "LoadingWithoutAlpha-1.gif"; sourceTree = "<group>"; };
 		D4075B782863315D00E4BFEA /* LoadingWithAlpha-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "LoadingWithAlpha-4.gif"; sourceTree = "<group>"; };
@@ -277,7 +277,7 @@
 		D4075BA62863315D00E4BFEA /* JGSKeyboardDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSKeyboardDemoVC.h; sourceTree = "<group>"; };
 		D4075BA82863315D00E4BFEA /* JGSHUDDemoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JGSHUDDemoVC.h; sourceTree = "<group>"; };
 		D4075BA92863315D00E4BFEA /* JGSHUDDemoVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JGSHUDDemoVC.m; sourceTree = "<group>"; };
-		D4075BCB2863339600E4BFEA /* PrefixHeader.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = PrefixHeader.pch; path = JGSourceBaseDemo/PrefixHeader.pch; sourceTree = "<group>"; };
+		D4075BCB2863339600E4BFEA /* PrefixHeader.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = PrefixHeader.pch; path = PrefixHeader.pch; sourceTree = "<group>"; };
 		D4075BD12863368900E4BFEA /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		D4075BD22863368B00E4BFEA /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D40A3CCA28854048006DE6DD /* JGSNSArrayDemoVC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = JGSNSArrayDemoVC.h; sourceTree = "<group>"; };
@@ -289,9 +289,9 @@
 		D413D28C2E1BA6AF00053119 /* JGSLogger+Private.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "JGSLogger+Private.h"; sourceTree = "<group>"; };
 		D413D28D2E1BA6AF00053119 /* JGSLogger+Private.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "JGSLogger+Private.m"; sourceTree = "<group>"; };
 		D413D2912E1BB58000053119 /* Bridging-Header.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Bridging-Header.pch"; sourceTree = "<group>"; };
-		D4214A172942DC0500CEFACB /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SceneDelegate.h; path = JGSourceBaseDemo/SceneDelegate.h; sourceTree = "<group>"; };
-		D4214A182942DC0500CEFACB /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = SceneDelegate.m; path = JGSourceBaseDemo/SceneDelegate.m; sourceTree = "<group>"; };
-		D4214A1A29432DE400CEFACB /* Demo-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "Demo-Bridging-Header.h"; path = "JGSourceBaseDemo/Demo-Bridging-Header.h"; sourceTree = "<group>"; };
+		D4214A172942DC0500CEFACB /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SceneDelegate.h; path = SceneDelegate.h; sourceTree = "<group>"; };
+		D4214A182942DC0500CEFACB /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = SceneDelegate.m; path = SceneDelegate.m; sourceTree = "<group>"; };
+		D4214A1A29432DE400CEFACB /* Demo-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "Demo-Bridging-Header.h"; path = "Demo-Bridging-Header.h"; sourceTree = "<group>"; };
 		D4214A1D29432EDE00CEFACB /* JGSDViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSDViewController.swift; sourceTree = "<group>"; };
 		D426FC8D293A22AE002C7476 /* Dictionary+JGSBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Dictionary+JGSBase.swift"; sourceTree = "<group>"; };
 		D4358B3B286E93E9008A0A11 /* rsa_message.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = rsa_message.txt; sourceTree = "<group>"; };
@@ -325,7 +325,7 @@
 		D45E3180288A880D001D4119 /* NSArray+JGSBase.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "NSArray+JGSBase.m"; sourceTree = "<group>"; };
 		D46D0BB529D1EF7200509B02 /* Data+JGSAES.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Data+JGSAES.swift"; sourceTree = "<group>"; };
 		D46D0BB729D1EF8000509B02 /* Data+JGSBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Data+JGSBase.swift"; sourceTree = "<group>"; };
-		D4734DC22946F63800E9CF10 /* SwiftViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SwiftViewController.swift; path = JGSourceBaseDemo/SwiftViewController.swift; sourceTree = "<group>"; };
+		D4734DC22946F63800E9CF10 /* SwiftViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SwiftViewController.swift; path = SwiftViewController.swift; sourceTree = "<group>"; };
 		D473BA1229113F6200E1CBFF /* JGSCommandLine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = JGSCommandLine.h; path = JGCommandLine/JGSCommandLine.h; sourceTree = SOURCE_ROOT; };
 		D473BA1329113F6200E1CBFF /* JGSCommandLine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = JGSCommandLine.m; path = JGCommandLine/JGSCommandLine.m; sourceTree = SOURCE_ROOT; };
 		D473BA152911407F00E1CBFF /* JGSFileUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = JGSFileUtils.h; sourceTree = "<group>"; };
@@ -546,7 +546,7 @@
 				D4BDE1B9286D6C3E006FDCA5 /* RSA */,
 			);
 			name = Resources;
-			path = JGSourceBaseDemo/Resources;
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		D4075B762863315D00E4BFEA /* Loading */ = {
@@ -576,7 +576,7 @@
 				D4B0A1C22E3000000000C001 /* Split */,
 			);
 			name = Classes;
-			path = JGSourceBaseDemo/Classes;
+			path = Classes;
 			sourceTree = "<group>";
 		};
 		D4075B822863315D00E4BFEA /* Encryption */ = {
@@ -1740,7 +1740,7 @@
 					"$(BUILT_PRODUCTS_DIR)",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = JGSourceBaseDemo/JGSourceBaseDemo/PrefixHeader.pch;
+				GCC_PREFIX_HEADER = JGSourceBaseDemo/PrefixHeader.pch;
 				GENERATE_INFOPLIST_FILE = "$(inherited)";
 				INFOPLIST_FILE = JGSourceBaseDemo/Info.plist;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1755,7 +1755,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "JGSourceBaseDemo/JGSourceBaseDemo/Demo-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "JGSourceBaseDemo/Demo-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1780,7 +1780,7 @@
 					"$(BUILT_PRODUCTS_DIR)",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = JGSourceBaseDemo/JGSourceBaseDemo/PrefixHeader.pch;
+				GCC_PREFIX_HEADER = JGSourceBaseDemo/PrefixHeader.pch;
 				GENERATE_INFOPLIST_FILE = "$(inherited)";
 				INFOPLIST_FILE = JGSourceBaseDemo/Info.plist;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1795,7 +1795,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "JGSourceBaseDemo/JGSourceBaseDemo/Demo-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "JGSourceBaseDemo/Demo-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
