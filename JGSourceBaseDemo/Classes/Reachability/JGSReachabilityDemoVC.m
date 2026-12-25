@@ -31,12 +31,13 @@
     infoLabel.textAlignment = NSTextAlignmentLeft;
     infoLabel.font = [UIFont systemFontOfSize:16];
     [self.view addSubview:infoLabel];
-    
-    [infoLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.mas_equalTo(self.tableView);
-        make.left.right.mas_equalTo(self.view).inset(16);
-        make.top.mas_greaterThanOrEqualTo(self.tableView).offset(0);
-    }];
+    infoLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [infoLabel.centerYAnchor constraintEqualToAnchor:self.tableView.centerYAnchor],
+        [infoLabel.leftAnchor constraintEqualToAnchor:self.view.leftAnchor constant:16],
+        [infoLabel.rightAnchor constraintEqualToAnchor:self.view.rightAnchor constant:-16],
+        [infoLabel.topAnchor constraintGreaterThanOrEqualToAnchor:self.tableView.topAnchor],
+    ]];
     
 	JGSWeakSelf
 	[[JGSReachability sharedInstance] addObserver:self statusChangeBlock:^(JGSReachabilityStatus status) {

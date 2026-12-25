@@ -5,7 +5,6 @@
 
 #import "JGSDemoDetailViewController.h"
 #import "JGSDemoViewController.h"
-#import <Masonry/Masonry.h>
 @import JGSourceBase;
 
 @interface JGSDemoDetailViewController ()
@@ -51,28 +50,33 @@
     
     // 分屏模式下右侧视图为全宽绘制、由安全区裁切，内容必须相对安全区布局
     [self.view addSubview:self.cardView];
-    [self.cardView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.right.mas_equalTo(self.view.mas_safeAreaLayoutGuide).inset(24);
-        make.centerY.mas_equalTo(self.view.mas_safeAreaLayoutGuide);
-    }];
+    self.cardView.translatesAutoresizingMaskIntoConstraints = NO;
+    UILayoutGuide *safeArea = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.cardView.leftAnchor constraintEqualToAnchor:safeArea.leftAnchor constant:24],
+        [self.cardView.rightAnchor constraintEqualToAnchor:safeArea.rightAnchor constant:-24],
+        [self.cardView.centerYAnchor constraintEqualToAnchor:safeArea.centerYAnchor],
+    ]];
     
     [self.cardView addSubview:self.titleLabel];
     [self.cardView addSubview:self.hintLabel];
     [self.cardView addSubview:self.infoLabel];
+    self.titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    self.hintLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    self.infoLabel.translatesAutoresizingMaskIntoConstraints = NO;
     
-    [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(self.cardView).offset(24);
-        make.left.right.mas_equalTo(self.cardView).inset(20);
-    }];
-    [self.hintLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(self.titleLabel.mas_bottom).offset(12);
-        make.left.right.mas_equalTo(self.cardView).inset(20);
-    }];
-    [self.infoLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(self.hintLabel.mas_bottom).offset(20);
-        make.left.right.mas_equalTo(self.cardView).inset(20);
-        make.bottom.mas_equalTo(self.cardView).offset(-24);
-    }];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.titleLabel.topAnchor constraintEqualToAnchor:self.cardView.topAnchor constant:24],
+        [self.titleLabel.leftAnchor constraintEqualToAnchor:self.cardView.leftAnchor constant:20],
+        [self.titleLabel.rightAnchor constraintEqualToAnchor:self.cardView.rightAnchor constant:-20],
+        [self.hintLabel.topAnchor constraintEqualToAnchor:self.titleLabel.bottomAnchor constant:12],
+        [self.hintLabel.leftAnchor constraintEqualToAnchor:self.cardView.leftAnchor constant:20],
+        [self.hintLabel.rightAnchor constraintEqualToAnchor:self.cardView.rightAnchor constant:-20],
+        [self.infoLabel.topAnchor constraintEqualToAnchor:self.hintLabel.bottomAnchor constant:20],
+        [self.infoLabel.leftAnchor constraintEqualToAnchor:self.cardView.leftAnchor constant:20],
+        [self.infoLabel.rightAnchor constraintEqualToAnchor:self.cardView.rightAnchor constant:-20],
+        [self.infoLabel.bottomAnchor constraintEqualToAnchor:self.cardView.bottomAnchor constant:-24],
+    ]];
     
     // 折叠/展开、旋转后刷新展示信息
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(jg_postureDidChange:) name:JGSDevicePostureDidChangeNotification object:nil];

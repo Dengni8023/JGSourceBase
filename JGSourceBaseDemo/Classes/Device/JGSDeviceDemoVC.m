@@ -29,13 +29,15 @@
     infoLabel.textAlignment = NSTextAlignmentLeft;
     infoLabel.font = [UIFont systemFontOfSize:16];
     [self.view addSubview:infoLabel];
-    
-    [infoLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.mas_equalTo(self.tableView);
+    infoLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    UILayoutGuide *safeArea = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [infoLabel.centerYAnchor constraintEqualToAnchor:self.tableView.centerYAnchor],
         // 分屏模式下右侧视图为全宽绘制、由安全区裁切，内容必须相对安全区布局
-        make.left.right.mas_equalTo(self.view.mas_safeAreaLayoutGuide).inset(16);
-        make.top.mas_greaterThanOrEqualTo(self.tableView).offset(0);
-    }];
+        [infoLabel.leftAnchor constraintEqualToAnchor:safeArea.leftAnchor constant:16],
+        [infoLabel.rightAnchor constraintEqualToAnchor:safeArea.rightAnchor constant:-16],
+        [infoLabel.topAnchor constraintGreaterThanOrEqualToAnchor:self.tableView.topAnchor],
+    ]];
 #endif
 }
 

@@ -53,6 +53,7 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
 @property (nonatomic, strong) UITableView *tableView;
 @property (nonatomic, strong) UIScrollView *scrollView;
 @property (nonatomic, strong) UITextView *textView;
+@property (nonatomic, strong) NSLayoutConstraint *textViewHeightConstraint;
 
 @property (nonatomic, copy) NSArray<JGSDemoTableSectionData *> *demoData;
 
@@ -85,24 +86,36 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
     
     // tableView
     [self.view addSubview:self.tableView];
-    [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.top.right.mas_equalTo(self.view.mas_safeAreaLayoutGuide);
-    }];
+    self.tableView.translatesAutoresizingMaskIntoConstraints = NO;
+    UILayoutGuide *safeArea = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.tableView.leftAnchor constraintEqualToAnchor:safeArea.leftAnchor],
+        [self.tableView.topAnchor constraintEqualToAnchor:safeArea.topAnchor],
+        [self.tableView.rightAnchor constraintEqualToAnchor:safeArea.rightAnchor],
+    ]];
     
     // scrollView
     [self.view addSubview:self.scrollView];
-    [self.scrollView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.edges.mas_equalTo(self.tableView);
-    }];
+    self.scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.scrollView.leftAnchor constraintEqualToAnchor:self.tableView.leftAnchor],
+        [self.scrollView.topAnchor constraintEqualToAnchor:self.tableView.topAnchor],
+        [self.scrollView.rightAnchor constraintEqualToAnchor:self.tableView.rightAnchor],
+        [self.scrollView.bottomAnchor constraintEqualToAnchor:self.tableView.bottomAnchor],
+    ]];
     
     // TextView
     [self.view addSubview:self.textView];
-    [self.textView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(self.tableView.mas_bottom);
-        make.height.mas_equalTo(0);
+    self.textView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.textViewHeightConstraint = [self.textView.heightAnchor constraintEqualToConstant:0];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.textView.topAnchor constraintEqualToAnchor:self.tableView.bottomAnchor],
+        self.textViewHeightConstraint,
         // 分屏模式下右侧视图为全宽绘制，按安全区布局避免内容被左侧列表遮挡
-        make.left.bottom.right.mas_equalTo(self.view.mas_safeAreaLayoutGuide);
-    }];
+        [self.textView.leftAnchor constraintEqualToAnchor:safeArea.leftAnchor],
+        [self.textView.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor],
+        [self.textView.rightAnchor constraintEqualToAnchor:safeArea.rightAnchor],
+    ]];
 	
 	self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"清理日志" style:UIBarButtonItemStylePlain target:self action:@selector(clenDebugAreaText:)];
     [self jg_updateClearLogBarButtonItem];
@@ -146,9 +159,7 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
     }
 	
     BOOL isPortrait = JGSInterfaceOrientationIsPortrait();
-    [self.textView mas_updateConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(self.textView.isHidden ? 0 : (isPortrait ? 180 : 120));
-    }];
+    self.textViewHeightConstraint.constant = self.textView.isHidden ? 0 : (isPortrait ? 180 : 120);
 	
 	if (@available(iOS 15.0, *)) {
 		// UITableView
@@ -194,9 +205,7 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
     [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
     
     BOOL isPortrait = size.height > size.width;
-    [self.textView mas_updateConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(self.textView.isHidden ? 0 : (isPortrait ? 180 : 120));
-    }];
+    self.textViewHeightConstraint.constant = self.textView.isHidden ? 0 : (isPortrait ? 180 : 120);
 }
 
 #pragma mark - Title
@@ -208,17 +217,23 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
 		_titleView.backgroundColor = nil;
 		
 		[_titleView addSubview:self.titleLabel];
-		[self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-			make.top.centerX.mas_equalTo(_titleView);
-			make.left.right.mas_greaterThanOrEqualTo(_titleView).inset(0);
-		}];
+		self.titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+		[NSLayoutConstraint activateConstraints:@[
+			[self.titleLabel.topAnchor constraintEqualToAnchor:_titleView.topAnchor],
+			[self.titleLabel.centerXAnchor constraintEqualToAnchor:_titleView.centerXAnchor],
+			[self.titleLabel.leftAnchor constraintGreaterThanOrEqualToAnchor:_titleView.leftAnchor],
+			[self.titleLabel.rightAnchor constraintLessThanOrEqualToAnchor:_titleView.rightAnchor],
+		]];
 		
 		[_titleView addSubview:self.subTitleLabel];
-		[self.subTitleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-			make.bottom.centerX.mas_equalTo(_titleView);
-			make.left.right.mas_greaterThanOrEqualTo(_titleView).inset(0);
-			make.top.mas_greaterThanOrEqualTo(self.titleLabel.mas_bottom).offset(0);
-		}];
+		self.subTitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+		[NSLayoutConstraint activateConstraints:@[
+			[self.subTitleLabel.bottomAnchor constraintEqualToAnchor:_titleView.bottomAnchor],
+			[self.subTitleLabel.centerXAnchor constraintEqualToAnchor:_titleView.centerXAnchor],
+			[self.subTitleLabel.leftAnchor constraintGreaterThanOrEqualToAnchor:_titleView.leftAnchor],
+			[self.subTitleLabel.rightAnchor constraintLessThanOrEqualToAnchor:_titleView.rightAnchor],
+			[self.subTitleLabel.topAnchor constraintGreaterThanOrEqualToAnchor:self.titleLabel.bottomAnchor],
+		]];
 	}
 	return _titleView;
 }
@@ -318,12 +333,13 @@ NSDictionary<NSAttributedStringKey, id> *JGSDemoSubTitleTextAttributes(void) {
         
         UIView *line = [[UIView alloc] init];
         [_scrollView addSubview:line];
-        
-        [line mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.left.top.right.mas_equalTo(_scrollView);
-            make.height.mas_equalTo(1);
-            make.width.mas_equalTo(_scrollView);
-        }];
+        line.translatesAutoresizingMaskIntoConstraints = NO;
+        [NSLayoutConstraint activateConstraints:@[
+            [line.leftAnchor constraintEqualToAnchor:_scrollView.leftAnchor],
+            [line.topAnchor constraintEqualToAnchor:_scrollView.topAnchor],
+            [line.rightAnchor constraintEqualToAnchor:_scrollView.rightAnchor],
+            [line.heightAnchor constraintEqualToConstant:1],
+        ]];
     }
     return _scrollView;
 }

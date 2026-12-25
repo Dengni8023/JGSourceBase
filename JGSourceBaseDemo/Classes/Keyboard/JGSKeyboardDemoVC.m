@@ -76,15 +76,13 @@
         field.layer.borderWidth = 1.f / [UIScreen mainScreen].scale;
         field.layer.cornerRadius = 4.f;
         [self.scrollView addSubview:field];
-        
-        [field mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.height.mas_equalTo(36);
-            make.left.right.mas_equalTo(self.scrollView).inset(28);
-            make.top.mas_equalTo(self.scrollView).mas_offset(32 + 60 * i);
-            //if (i == 5) {
-            //    make.bottom.mas_equalTo(self.scrollView.mas_bottom).inset(32);
-            //}
-        }];
+        field.translatesAutoresizingMaskIntoConstraints = NO;
+        [NSLayoutConstraint activateConstraints:@[
+            [field.heightAnchor constraintEqualToConstant:36],
+            [field.leftAnchor constraintEqualToAnchor:self.scrollView.leftAnchor constant:28],
+            [field.rightAnchor constraintEqualToAnchor:self.scrollView.rightAnchor constant:-28],
+            [field.topAnchor constraintEqualToAnchor:self.scrollView.topAnchor constant:(CGFloat)(32 + 60 * i)],
+        ]];
         
         [fields addObject:field];
     }
@@ -98,6 +96,7 @@
     _secTextView.layer.borderWidth = 1.f / [UIScreen mainScreen].scale;
     _secTextView.layer.cornerRadius = 4.f;
     [self.scrollView addSubview:_secTextView];
+    _secTextView.translatesAutoresizingMaskIntoConstraints = NO;
     
     //_secTextView.placeholder = @"安全键盘加密输入";
     _secTextView.secureTextEntry = YES;
@@ -107,12 +106,13 @@
     secTextViewInputView.enableHighlightedWhenTap = NO;
     _secTextView.inputView = secTextViewInputView;
     
-    [_secTextView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(60);
-        make.left.right.mas_equalTo(self.scrollView).inset(28);
-        make.top.mas_equalTo(self.scrollView).mas_offset(132 + 60 * 6);
-        make.bottom.mas_equalTo(self.scrollView.mas_bottom).inset(32);
-    }];
+    [NSLayoutConstraint activateConstraints:@[
+        [_secTextView.heightAnchor constraintEqualToConstant:60],
+        [_secTextView.leftAnchor constraintEqualToAnchor:self.scrollView.leftAnchor constant:28],
+        [_secTextView.rightAnchor constraintEqualToAnchor:self.scrollView.rightAnchor constant:-28],
+        [_secTextView.topAnchor constraintEqualToAnchor:self.scrollView.topAnchor constant:132 + 60 * 6],
+        [_secTextView.bottomAnchor constraintEqualToAnchor:self.scrollView.bottomAnchor constant:-32],
+    ]];
     
     // 键盘设置
     self.normalInput = fields[0];

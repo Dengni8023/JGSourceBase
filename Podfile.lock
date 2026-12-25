@@ -1,6 +1,5 @@
 PODS:
   - IQKeyboardManager (6.5.18)
-  - Masonry (1.1.0)
   - MBProgressHUD (1.2.0)
   - SDWebImage (5.19.1):
     - SDWebImage/Core (= 5.19.1)
@@ -8,7 +7,6 @@ PODS:
 
 DEPENDENCIES:
   - IQKeyboardManager (~> 6.5.18)
-  - Masonry (from `https://github.com/SnapKit/Masonry.git`, commit `8bd77ea92bbe995e14c454f821200b222e5a8804`)
   - MBProgressHUD
   - SDWebImage (~> 5.19.1)
 
@@ -18,22 +16,11 @@ SPEC REPOS:
     - MBProgressHUD
     - SDWebImage
 
-EXTERNAL SOURCES:
-  Masonry:
-    :commit: 8bd77ea92bbe995e14c454f821200b222e5a8804
-    :git: https://github.com/SnapKit/Masonry.git
-
-CHECKOUT OPTIONS:
-  Masonry:
-    :commit: 8bd77ea92bbe995e14c454f821200b222e5a8804
-    :git: https://github.com/SnapKit/Masonry.git
-
 SPEC CHECKSUMS:
   IQKeyboardManager: 67f92bb29b650c094c40bd11c0545b47bdd25c5b
-  Masonry: 890751a1008d6f33a97b032f4ecad4870d7eed3a
   MBProgressHUD: 3ee5efcc380f6a79a7cc9b363dd669c5e1ae7406
   SDWebImage: 40b0b4053e36c660a764958bff99eed16610acbb
 
-PODFILE CHECKSUM: a44ba6c643e46c7a073ee76766947fabdf34e0c2
+PODFILE CHECKSUM: 4674ed778d93453ac0c72559e298d7c619a49cc4
 
 COCOAPODS: 1.16.2
