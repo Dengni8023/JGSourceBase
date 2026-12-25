@@ -48,14 +48,22 @@ targets:
         excludes:
           - "App/Info.plist"
     preBuildScripts:
-      - name: Sync Version & Build xcconfig
+      - name: Sync Version xcconfig
         script: |
           "${SRCROOT}/Tools/update_version_xcconfig.sh"
         basedOnDependencyAnalysis: false
     postBuildScripts:
-      - name: Sync Version & Build to Info.plist
+      - name: Sync Version to Info.plist
         script: |
           "${SRCROOT}/Tools/update_infoplist_version.sh"
+        basedOnDependencyAnalysis: false
+      - name: Modify Build After Compile
+        script: |
+          /bin/sh "${SRCROOT}/../JGSScripts/JGSModifyAfterCompile.sh"
+        basedOnDependencyAnalysis: false
+      - name: Record Integrity Resources Hash
+        script: |
+          "${SRCROOT}/Tools/integrity_check_after_compile.sh"
         basedOnDependencyAnalysis: false
     settings:
       base:

@@ -25,9 +25,15 @@ Pod::Spec.new do |spec|
     # "gitee.com"
   end
   def self.smart_version
-    # tag = `git describe --abbrev=0 --tags 2>/dev/null`.strip
-    tag = `git describe --abbrev=0 --tags`
-    if $?.success? then tag else "0.0.1" end
+    tag = `git describe --abbrev=0 --tags 2>/dev/null`.strip
+    if $?.success? && !tag.empty?
+      tag
+    else
+      # 获取 Git Tag 失败时，读取 JGSourceBase.xcconfig 的 MARKETING_VERSION
+      xcconfig = File.expand_path("JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig", __dir__)
+      version = File.exist?(xcconfig) ? File.read(xcconfig)[/^[[:space:]]*MARKETING_VERSION[[:space:]]*=[[:space:]]*([^[:space:]\/]+)/, 1] : nil
+      (version && !version.empty?) ? version : "0.0.1"
+    end
   end
 
   spec.name         = "JGSourceBase" # (必填) 库的名字

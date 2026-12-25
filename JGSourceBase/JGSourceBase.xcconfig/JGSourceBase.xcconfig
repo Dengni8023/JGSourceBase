@@ -9,10 +9,9 @@
 // Configuration settings file format documentation can be found at:
 // https://help.apple.com/xcode/#/dev745c5c974
 
-JGSVersion = 1.4.6
-JGSBuild = 20260318
-JGSLastCommitDate = 20261225
-JGSLastCommitTime = 20261225.200033
-JGSLastCommitID = 79cdf0a
+// SDK版本号
+// 源码在上一次Tag之后有修改：设置为将要发布的新 Tag 值
+// 源码在上一次Tag之后未变化：该值为已发布的最新 Tag 值
+MARKETING_VERSION = 1.4.7
 
-GCC_PREPROCESSOR_DEFINITIONS = $(inherited) JGSUserAgent='"JGSourceBase/${JGSVersion}"' JGSVersion='"${JGSVersion}"' JGSBuild='"${JGSBuild}"' JGSAppIntegrityCheckFile='"JGSAppIntegrityCheckFile.json"'
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) JGSUserAgent='"JGSourceBase/${MARKETING_VERSION}"' JGSAppIntegrityCheckFile='"JGSAppIntegrityCheckFile.json"'

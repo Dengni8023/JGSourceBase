@@ -16,8 +16,8 @@ import JGSourceBase
 /// Single source of truth for app/library metadata shown in reports (Appendix B) and V05 (PRD §5.5).
 ///
 /// ⚠️ Keep in sync with `JGSourceBase.podspec` (repo root):
-/// - `libraryVersion` = `git describe --abbrev=0 --tags` → `spec.version`
-/// - `libraryBuild`   = `git log -1 --date=format:%Y%m%d <tag>` → `JGSBuild` in the bundle Info.plist
+/// - `libraryVersion` = `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`（`JGSourceBase.podspec` 优先取 Git Tag，失败时回退同值）
+/// - `libraryBuild`   = `JGSourceBase.bundle` Info.plist 的 `CFBundleVersion`
 /// Current release values at integration time: 1.4.7 / 20261225 (Podfile.lock also pins 1.4.7).
 enum LabAppInfo {
 

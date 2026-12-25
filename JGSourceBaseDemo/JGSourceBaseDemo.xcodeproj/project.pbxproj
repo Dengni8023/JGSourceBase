@@ -397,7 +397,6 @@
 			buildConfigurationList = D4075B192863176900E4BFEA /* Build configuration list for PBXNativeTarget "JGSourceBaseDemo" */;
 			buildPhases = (
 				FC5A3BEB5ABD881F86FAD75C /* [CP] Check Pods Manifest.lock */,
-				B4A93FBBFF12F560A00FD106 /* [CP-User] JGSPodsScriptBeforeCompile */,
 				D4075AFC2863176800E4BFEA /* Sources */,
 				D4075AFD2863176800E4BFEA /* Frameworks */,
 				D4075AFE2863176800E4BFEA /* Resources */,
@@ -486,17 +485,7 @@
 			name = "[CP-User] JGSPodsScriptAfterCompile";
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\n  echo \"****** 编译结束后，执行Podfile自定义脚本 ******\"\n  \n  echo \"执行应用完整性校验资源文件Hash记录脚本\"\n  chmod +x ${PROJECT_DIR}/../JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh # sh执行权限\n  ${PROJECT_DIR}/../JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh # 执行sh\n  \n  echo \"****** 编译后Podfile自定义脚本执行完成 ******\"\n  \n";
-		};
-		B4A93FBBFF12F560A00FD106 /* [CP-User] JGSPodsScriptBeforeCompile */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			name = "[CP-User] JGSPodsScriptBeforeCompile";
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\n  echo \"****** 编译开始前，执行Podfile自定义脚本 ******\"\n  \n  echo \"执行自定义脚本修改源码 JGSourceBase.xcconfig\"\n  chmod +x ${PROJECT_DIR}/../JGSScripts/JGSModifyConfigBeforeCompile.sh # sh执行权限\n  ${PROJECT_DIR}/../JGSScripts/JGSModifyConfigBeforeCompile.sh # 执行sh\n  \n  echo \"****** 编译前Podfile自定义脚本执行完成 ******\"\n  \n";
+			shellScript = "\n  echo \"****** 编译结束后，执行Podfile自定义脚本 ******\"\n  \n  echo \"执行自定义脚本修改构建产物 Info.plist 的 CFBundleVersion\"\n  chmod +x ${PROJECT_DIR}/../JGSScripts/JGSModifyAfterCompile.sh # sh执行权限\n  ${PROJECT_DIR}/../JGSScripts/JGSModifyAfterCompile.sh # 执行sh\n  \n  echo \"执行应用完整性校验资源文件Hash记录脚本\"\n  chmod +x ${PROJECT_DIR}/../JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh # sh执行权限\n  ${PROJECT_DIR}/../JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh # 执行sh\n  \n  echo \"****** 编译后Podfile自定义脚本执行完成 ******\"\n  \n";
 		};
 		BCE09F8DEA74C67803AB79F4 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -717,7 +706,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "${JGSBuild}.${JGSLastCommitDate}.${JGSLastCommitID}";
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = JGSourceBaseDemo/PrefixHeader.pch;
@@ -736,7 +725,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "${JGSVersion}";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBase.Demo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -756,7 +744,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "${JGSBuild}.${JGSLastCommitDate}.${JGSLastCommitID}";
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = JGSourceBaseDemo/PrefixHeader.pch;
@@ -775,7 +763,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "${JGSVersion}";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBase.Demo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

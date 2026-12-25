@@ -218,8 +218,11 @@ FOUNDATION_EXTERN void JGSRuntimeSwizzledClassMethod(Class cls, SEL originSelect
 
 + (NSString *)version {
     
-    NSString *version = [NSString stringWithUTF8String:JGSVersion] ?: @"1.0.0";
-    NSString *build = [NSString stringWithUTF8String:JGSBuild] ?: @"1";
+    NSBundle *bundle = [NSBundle bundleForClass:self];
+    NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    version = version.length > 0 ? version : @"1.0.0";
+    NSString *build = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"];
+    build = build.length > 0 ? build : @"1";
     NSString *sourceVersion = [NSString stringWithFormat:@"JGSourceBase_V%@.%@", version, build];
     
     return sourceVersion;

@@ -96,6 +96,7 @@
 4. 所有窗口、屏幕、方向、安全区取值使用 `JGSKeyWindow()`、`JGSWindowSize()`、`JGSDisplayScale()`、`JGSInterfaceOrientation()`、`JGSDevice.safeAreaInsets`，禁止 `UIScreen.mainScreen`、`UIApplication.keyWindow`、`statusBarOrientation`。
 5. 设备信息、安全区、键盘尺寸不做单例缓存，姿态/尺寸变化后实时取值。
 6. 禁止在 UI 线程做文件 Hash、大文件加解密等耗时操作。
+7. 脚本运行与构建验证过程不得修改工程中已手动修改的签名配置（证书 `CODE_SIGN_IDENTITY`、开发团队 `DEVELOPMENT_TEAM`、描述文件 `PROVISIONING_PROFILE_SPECIFIER`、授权文件 `CODE_SIGN_ENTITLEMENTS` 等）；验证仅执行普通构建，保持手动签名配置原样。
 
 ---
 
@@ -357,7 +358,7 @@ horizontalSizeClass == .regular
 - iPad 上不存在侧边栏（无宽度 > 0 的 sidebar 容器、无顶部标签栏）。
 - TabBar 在滚动时不高收起/最小化；导航栏不随滚动隐藏或缩小。
 - 外屏导航栏顶部 y == 0（贴顶，无空隙）。
-- 构建产物 `Info.plist`：`CFBundleShortVersionString == JGSourceBase Tag`（当前 `1.4.7`），`CFBundleVersion` 为 12 位 `yyyyMMddHHmm` 时间戳（如 `202612172255`）；`Config/AppVersion.xcconfig` 由编译前脚本写入后，编译后脚本 `Tools/update_infoplist_version.sh` 将其值同步到本次构建产物 `Info.plist`，**本次构建即生效**。
+- 构建产物 `Info.plist`：`CFBundleShortVersionString` 取 `Config/AppVersion.xcconfig` 的 `MARKETING_VERSION`（来自 `JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig` 的 `MARKETING_VERSION`，当前 `1.4.7`），由编译后脚本 `Tools/update_infoplist_version.sh` 同步到本次构建产物；`CFBundleVersion` 由编译后脚本 `Modify Build After Compile`（调用 `JGSScripts/JGSModifyAfterCompile.sh` 同步逻辑）设置为构建产物二进制文件最后修改时间，格式 `yyyyMMdd.HHmm`（如 `20261226.0027`），**本次构建即生效**。
 - 仅开关类设置重启保持：四项导航/TabBar 开关（`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`、`fullScreenSecondary`）、运行偏好（`autoObservePosture`、`includeManualHint`）、日志总开关（`isEnabled`）、`useNSLog`、D03 姿态监听开关（`jgs.lab.device.d03.observe`）写入 `UserDefaults`，应用重启后保持。
 - 非开关点击状态重启不恢复、回到默认初始态：`selectedTabIndex`（重启后 TabBar 仅第 1 个 Tab 即设备 Tab 选中）、各 Tab 最近选中页（设备 Tab 默认选中 D01 并展示 D01；安全 Tab 回到 S01）、V04 外观分段（默认「跟随系统」）、日志模式（默认 `func`）、级别（默认 `debug`）、长度限制（默认 0）、截断方式（默认 `middle`）；B05 与 V04 共用 `LabLogConfig` 并同步回到默认；启动时清理历史遗留旧键（`jgs.lab.settings.appearance`、`jgs.lab.settings.selectedTabIndex`、`jgs.lab.state.lastPage.*`、`jgs.lab.log.mode`、`jgs.lab.log.level`、`jgs.lab.log.lengthLimit`、`jgs.lab.log.truncating`），不恢复旧版本残留的点击状态。
 
@@ -596,7 +597,7 @@ horizontalSizeClass == .regular
 
 #### V05 关于
 
-- 应用图标、名称、版本号：应用 Version/Build 取自构建产物 `Info.plist` 的 `CFBundleShortVersionString` / `CFBundleVersion`（由 `Config/AppVersion.xcconfig` 注入的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`）：Version 随 JGSourceBase 最新 Git Tag（当前 `1.4.7`），Build 为编译时系统时间 `yyyyMMddHHmm`（如 `202612172255`），当前示例展示 `1.4.7 (202612172255)`；库版本与构建日期来自 `[JGSDevice appInfo]` / 库版本接口，当前示例展示 `JGSourceBase 1.4.7 (20261225)`。
+- 应用图标、名称、版本号：应用 Version/Build 取自构建产物 `Info.plist` 的 `CFBundleShortVersionString` / `CFBundleVersion`：Version 来自 `Config/AppVersion.xcconfig` 的 `MARKETING_VERSION`（随 `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`，当前 `1.4.7`），Build 为构建产物二进制文件最后修改时间 `yyyyMMdd.HHmm`（如 `20261226.0027`），当前示例展示 `1.4.7 (20261226.0027)`；库版本与构建日期来自 `[JGSDevice appInfo]` / 库版本接口，当前示例展示 `JGSourceBase 1.4.7 (20261225)`。
 - 其他信息：开源许可（MIT）摘要、隐私说明（不收集数据、无网络上传、无第三方 SDK）、开源仓库链接（可点击打开系统浏览器，仅此一处外部跳转）。
 - 「验证报告存放位置」说明（应用沙盒 Documents/Reports，可通过文件 App 访问，需在 Info.plist 开启 `UIFileSharingEnabled` 与 `LSSupportsOpeningDocumentsInPlace`）。
 - **验收**：应用版本/构建号与构建产物 `Info.plist` 的 `CFBundleShortVersionString` / `CFBundleVersion` 一致，库版本/构建日期与实际依赖一致；链接可正常打开并返回应用。
@@ -676,7 +677,7 @@ struct VerificationResult: Codable {
 
 **JSON**：见附录 B（`schemaVersion: 1`，字段名固定，UTF-8，日期为 ISO 8601 带时区）。
 
-> 报告头与 JSON 中的 `app.version` / `app.build` 取构建产物 `Info.plist` 的 `CFBundleShortVersionString` / `CFBundleVersion`（由 `Config/AppVersion.xcconfig` 注入：Version 随 JGSourceBase 最新 Tag，Build 为编译时间 `yyyyMMddHHmm`，见 §8.1）；`library.version` / `library.build` 取 JGSourceBase 版本与构建日期（当前示例 `1.4.7` / `20261225`）。
+> 报告头与 JSON 中的 `app.version` / `app.build` 取构建产物 `Info.plist` 的 `CFBundleShortVersionString` / `CFBundleVersion`（Version 来自 `Config/AppVersion.xcconfig` 的 `MARKETING_VERSION`，随 `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`；Build 为构建产物二进制文件最后修改时间 `yyyyMMdd.HHmm`，见 §8.1）；`library.version` / `library.build` 取 JGSourceBase 版本与构建日期（当前示例 `1.4.7` / `20261225`）。
 
 **Markdown 模板**：
 
@@ -685,7 +686,7 @@ struct VerificationResult: Codable {
 
 - 报告 ID：<uuid>
 - 生成时间：2026-12-16 21:30:00 +0800
-- 应用版本：1.4.7 (202612172255)
+- 应用版本：1.4.7 (20261226.0027)
 - JGSourceBase：1.4.7（build 20261225）
 - 设备：iPhone Duo / iPhone19,4 / iOS 27.1 / 展开横屏
 - 环境：真机（非模拟器）· 深色模式
@@ -807,18 +808,22 @@ end
   - `OTHER_LDFLAGS` 追加 `-ObjC`（保证 Objective-C Category 被加载）
   - 如需在 Swift 中直接使用全部头文件，可建 Bridging Header：`#import <JGSourceBase/JGSourceBase.h>`
   - 关闭 `ENABLE_USER_SCRIPT_SANDBOXING = NO`（完整性校验脚本需要在构建阶段写 `.app` 内资源记录，按库 README 配置）
-  - 新增 Run Script（after compile）：调用 `JGSIntegrityCheckRecordResourcesHash.sh` 对打包产物记录 Hash（参照 `JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh`，并将脚本名与输出资源名改为本工程）
-- **版本与构建号配置（xcconfig + 编译前脚本）**：
-  - 新增 `JGSBaseLab/Config/AppVersion.xcconfig`（相对 JGSBaseLab 工程根，即 `$SRCROOT/Config/AppVersion.xcconfig`），定义两项：
-    - `MARKETING_VERSION`：应用 Version = JGSourceBase 的版本（优先取仓库 Git Tag 如 `1.4.7`，去除前导 `v`；无 Tag 时回退读取 `JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig` 的 `JGSVersion`；再回退当前值/`1.0.0`）。示例：`MARKETING_VERSION = 1.4.7`。
-    - `CURRENT_PROJECT_VERSION`：应用 Build = 编译时系统时间 `yyyyMMddHHmm`（12 位数字，如 `202612172255`）。示例：`CURRENT_PROJECT_VERSION = 202612172255`。
-  - 新增 `JGSBaseLab/Tools/update_version_xcconfig.sh`，作为 app target 的**第一个** Build Phase（Run Script：`"${SRCROOT}/Tools/update_version_xcconfig.sh"`，位于 Compile Sources 之前；工程已开启 `ENABLE_USER_SCRIPT_SANDBOXING = NO`）：
-    - 读取 JGSourceBase 版本：优先 `git describe --abbrev=0 --tags`（去除前导 `v`），失败时读取 `JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig` 的 `JGSVersion`，再失败沿用当前值/`1.0.0`；
-    - 读取系统时间 `date '+%Y%m%d%H%M'` 作为 Build；
-    - macOS 使用 `sed -i ''` 重写 `Config/AppVersion.xcconfig` 的 `MARKETING_VERSION`、`CURRENT_PROJECT_VERSION` 两行，并输出日志（解析到的版本、Build、目标文件路径）。
-  - **配置分层**：`AppVersion.xcconfig` 为工程级（Project）base configuration；App Target 仍保留 CocoaPods 生成的 `Pods-JGSBaseLab.debug.xcconfig` / `Pods-JGSBaseLab.release.xcconfig` 作为 target 级配置（继承工程级设置，xcconfig 中不覆盖 Pods 的 `OTHER_LDFLAGS` 等设置）。工程构建配置中不再硬编码 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`（`project.yml` 的 `MARKETING_VERSION: "1.0.0"`、`CURRENT_PROJECT_VERSION: "1"` 一并移除）。
-  - **本次构建生效（编译后同步）**：Xcode 在构建阶段开始前已读取 xcconfig，仅靠编译前脚本改写要到下一次构建才进入产物 `Info.plist`；因此新增 `JGSBaseLab/Tools/update_infoplist_version.sh` 作为 app target 的**最后一个** Build Phase（`postBuildScripts`，位于 Embed Frameworks 之后、Code Sign 之前）：读取 `Config/AppVersion.xcconfig` 中刚写入的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`，用 `PlistBuddy` 更新 `${TARGET_BUILD_DIR}/${INFOPLIST_PATH}` 的 `CFBundleShortVersionString` / `CFBundleVersion`（文件或值缺失时跳过并提示，不中断构建）。脚本在签名前执行，产物签名仍有效。每次编译都会更新受版本控制的 `AppVersion.xcconfig`（属于预期变更，不视为脏文件）。
-  - 脚本仅使用系统自带 `sh`、`git`、`sed`、`date`、`PlistBuddy`，不引入任何第三方依赖。
+  - 资源 Hash 记录脚本：新增 `JGSBaseLab/Tools/integrity_check_after_compile.sh` 并作为 app target 的 `postBuildScripts`（`Record Integrity Resources Hash`，位于 `Sync Version to Info.plist`、`Modify Build After Compile` 之后、Code Sign 之前）。参照 `JGSScripts/JGSDemoIntegrityCheckAfterCompile.sh`，在 4 种引入方式下自动定位 `JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh`（`Framework`/`Pod`/`SPM` 位于 `JGSBaseLab.app/Frameworks/JGSourceBase.framework/JGSourceBase.bundle/`，`Source` 位于 `JGSBaseLab.app/JGSourceBase.bundle/`）并执行，在 `.app` 根目录生成 `JGSAppIntegrityCheckFile.json`（文件名与库 `checkAPPResourcesHash:` 约定一致，随应用一起签名）；`Source` 模式执行后删除产物中的脚本避免泄漏，`Framework`/`Pod`/`SPM` 模式脚本位于已签名的嵌入式 framework 内，保留不删以免破坏 framework 代码签名
+- **版本与构建号配置（xcconfig + 编译前/后脚本）**：
+  - `JGSBaseLab/Config/AppVersion.xcconfig`（相对 JGSBaseLab 工程根，即 `$SRCROOT/Config/AppVersion.xcconfig`）仅定义应用 Version：
+    - `MARKETING_VERSION`：应用 Version 直接读取 `JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig` 的 `MARKETING_VERSION`（不调用 Git；无值时依次回退当前配置值、`1.0.0`）。示例：`MARKETING_VERSION = 1.4.7`。
+    - 应用 Build（`CFBundleVersion`）不再由 xcconfig 或系统时间生成，而由编译后脚本按构建产物二进制文件最后修改时间写入，格式 `yyyyMMdd.HHmm`（如 `20261226.0027`）。
+  - 新增 `JGSBaseLab/Tools/update_version_xcconfig.sh`，作为 app target 的**第一个** Build Phase（`Sync Version xcconfig`，Run Script：`"${SRCROOT}/Tools/update_version_xcconfig.sh"`，位于 Compile Sources 之前；工程已开启 `ENABLE_USER_SCRIPT_SANDBOXING = NO`）：
+    - 直接读取 `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`（不使用 Git），无值时依次回退当前 `MARKETING_VERSION`、`1.0.0`；
+    - macOS 使用 `sed -i ''` 重写 `Config/AppVersion.xcconfig` 的 `MARKETING_VERSION` 行（缺少键时追加），并输出日志（解析到的版本与目标文件路径）。
+  - **配置分层**：`AppVersion.xcconfig` 为工程级（Project）base configuration；App Target 仍保留 CocoaPods 生成的 `Pods-JGSBaseLab.debug.xcconfig` / `Pods-JGSBaseLab.release.xcconfig` 作为 target 级配置（继承工程级设置，xcconfig 中不覆盖 Pods 的 `OTHER_LDFLAGS` 等设置）。工程构建配置中不再硬编码 `MARKETING_VERSION`（`project.yml` 的 `MARKETING_VERSION: "1.0.0"` 一并移除）；`CURRENT_PROJECT_VERSION` 不再使用。
+  - **本次构建生效（编译后同步）**：Xcode 在构建阶段开始前已读取 xcconfig，仅靠编译前脚本改写要到下一次构建才进入产物 `Info.plist`；因此 `postBuildScripts` 依次执行以下阶段（均位于 Embed Frameworks 之后、Code Sign 之前）：
+    1. `Sync Version to Info.plist`（`JGSBaseLab/Tools/update_infoplist_version.sh`）：读取 `Config/AppVersion.xcconfig` 中刚写入的 `MARKETING_VERSION`，用 `PlistBuddy` 更新 `${TARGET_BUILD_DIR}/${INFOPLIST_PATH}` 的 `CFBundleShortVersionString`（文件或值缺失时跳过并提示，不中断构建）；
+    2. `Modify Build After Compile`（`/bin/sh "${SRCROOT}/../JGSScripts/JGSModifyAfterCompile.sh"`，与根工程 `JGSourceBase.xcodeproj` 共用同一脚本）：按 `TARGET_BUILD_DIR` / `INFOPLIST_PATH` / `EXECUTABLE_PATH` 定位构建产物与二进制文件，取二进制文件最后修改时间（`stat -f '%Sm' -t '%Y%m%d.%H%M'`）写入 `CFBundleVersion`（缺失时跳过并提示，不中断构建）；
+    3. `Record Integrity Resources Hash`（见上条），确保资源 Hash 记录的是已同步版本/构建号的 `Info.plist`。
+    脚本均在签名前执行，产物签名仍有效。每次编译都会更新受版本控制的 `AppVersion.xcconfig`（属于预期变更，不视为脏文件）。
+  - 脚本仅使用系统自带 `sh`、`git`、`sed`、`stat`、`PlistBuddy`，不引入任何第三方依赖。
+  - **签名配置约束**：脚本运行与构建验证过程不得修改已手动配置的证书、开发团队（`DEVELOPMENT_TEAM`）、描述文件（`PROVISIONING_PROFILE_SPECIFIER`）与授权文件（`CODE_SIGN_ENTITLEMENTS`）等签名设置；验证构建不重写签名字段。`use.sh` 通过 XcodeGen 重新生成工程时以 `Dependencies/*.yml` 为准，执行前须确认脚本配置未覆盖工程中手动修改的签名配置。
 - **代码/配置文件头部注释规范**：项目所有代码与配置文件统一采用 Xcode 模板风格头部注释，包含以下要素：
   - 文件名（与磁盘实际文件名一致）；
   - 创建时间与修改时间（精确到分，格式 `yyyy/MM/dd HH:mm`）；
@@ -867,10 +872,11 @@ JGSBaseLab/
 │   │   └── ReportStore.swift
 │   └── Localization/L10n.swift
 ├── Config/
-│   └── AppVersion.xcconfig           # 应用 Version/Build（编译前脚本更新）
+│   └── AppVersion.xcconfig           # 应用 Version（MARKETING_VERSION，编译前脚本更新）
 ├── Tools/
-│   ├── update_version_xcconfig.sh    # 编译前脚本：同步 JGSourceBase Tag 与编译时间到 AppVersion.xcconfig
-│   └── update_infoplist_version.sh   # 编译后脚本：将 Version/Build 同步到本次构建产物 Info.plist
+│   ├── update_version_xcconfig.sh    # 编译前脚本：同步 MARKETING_VERSION 到 AppVersion.xcconfig 的 MARKETING_VERSION
+│   ├── update_infoplist_version.sh   # 编译后脚本：将 Version 同步到本次构建产物 Info.plist
+│   └── integrity_check_after_compile.sh # 资源打包后脚本：记录构建产物资源文件 Hash（JGSAppIntegrityCheckFile.json）
 ├── Features/
 │   ├── Device/        # D01~D06
 │   ├── Interface/     # U01~U04
@@ -929,9 +935,10 @@ JGSBaseLabUITests/    # ADP 布局断言
 16. **左列点击重置 Root**：仅右列 push 后点击左列任意行（包括当前已选中行）都必须把右列导航重置为所选页面重新生成的 Root（`setViewControllers([newRoot], animated: false)` 或先 pop 再替换 Root），清空已 push 的二级页并让返回按钮消失；不能只更新右列 Root 内容而残留旧二级页。
 17. **`duoPortraitSplit` 判定范围**：只对可折叠设备（`JGSDevice.isFoldableDevice`）展开竖屏（窗口高 > 宽、常规宽度、宽 ≥ 600pt）生效；iPhone Duo 横屏恒为分屏、开关不影响；折叠态外屏、直板机、iPad，以及 Duo 展开但宽度 < 600pt 的形态均保持原有单栏判断，不能把所有 iPad 竖屏误降级为单栏。
 18. **`fullScreenSecondary` 适用范围**：仅影响分屏布局下的下一级页面，单栏布局不受影响；关闭时右列导航栈仍为每 Tab 常驻，切回开启且右列有二级页时必须 `popToRootViewController` 弹回 Root，并同步刷新镜像到外层/右列导航栏的标题、右侧按钮与返回按钮。
-19. **xcconfig 工程级与 Pods target 级分层**：`Config/AppVersion.xcconfig` 配置在工程（Project）级 base configuration；App Target 的 target 级配置仍为 CocoaPods 生成的 `Pods-JGSBaseLab.debug.xcconfig` / `Pods-JGSBaseLab.release.xcconfig`，不要用 `AppVersion.xcconfig` 覆盖 Pods 的 `OTHER_LDFLAGS` 等设置；同时移除 `project.pbxproj` / `project.yml` 中硬编码的 `MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`，避免覆盖 xcconfig 注入值。
-20. **版本号本次构建生效**：`update_version_xcconfig.sh` 必须是 app target 的第一个 Build Phase（Compile Sources 之前）；由于 Xcode 在构建阶段开始前已读取 xcconfig，必须由最后一个 Build Phase 的 `update_infoplist_version.sh`（Embed Frameworks 之后、Code Sign 之前）把刚写入的 Version/Build 同步到本次构建产物 `Info.plist`，不得依赖“下一次构建生效”；每次编译都会改写受版本控制的 `Config/AppVersion.xcconfig`，属于预期变更；macOS 下 `sed -i` 必须写为 `sed -i ''`，无 Tag / 非 Git 仓库时按「`JGSVersion` → 当前值/`1.0.0`」回退，不得中断构建；产物 `Info.plist` 的 `CFBundleShortVersionString`、`CFBundleVersion` 必须等于 `AppVersion.xcconfig` 中本次写入的值。
+19. **xcconfig 工程级与 Pods target 级分层**：`Config/AppVersion.xcconfig` 配置在工程（Project）级 base configuration；App Target 的 target 级配置仍为 CocoaPods 生成的 `Pods-JGSBaseLab.debug.xcconfig` / `Pods-JGSBaseLab.release.xcconfig`，不要用 `AppVersion.xcconfig` 覆盖 Pods 的 `OTHER_LDFLAGS` 等设置；同时移除 `project.pbxproj` / `project.yml` 中硬编码的 `MARKETING_VERSION`，避免覆盖 xcconfig 注入值；`AppVersion.xcconfig` 仅保存 `MARKETING_VERSION`，不保存 Build。
+20. **Version/Build 本次构建生效**：`update_version_xcconfig.sh` 必须是 app target 的第一个 Build Phase（Compile Sources 之前），只同步 `MARKETING_VERSION`（直接读取 `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`，不使用 Git；无值时依次回退当前值、`1.0.0`）；由于 Xcode 在构建阶段开始前已读取 xcconfig，必须由 `postBuildScripts` 中位于 Embed Frameworks 之后、Code Sign 之前的两个脚本把本次值写入构建产物 `Info.plist`：`update_infoplist_version.sh` 写 `CFBundleShortVersionString`，随后调用根工程同步脚本 `JGSScripts/JGSModifyAfterCompile.sh` 按构建产物二进制文件最后修改时间（`yyyyMMdd.HHmm`）写 `CFBundleVersion`；其后紧接资源 Hash 记录脚本，保证记录的是已同步版本/构建号的 `Info.plist`。不得依赖“下一次构建生效”；每次编译都会改写受版本控制的 `Config/AppVersion.xcconfig`（属于预期变更）；macOS 下 `sed -i` 必须写为 `sed -i ''`；脚本缺失产物或值时应跳过并提示、不得中断构建；产物 `CFBundleShortVersionString` 必须等于 `AppVersion.xcconfig` 中写入的 `MARKETING_VERSION`，`CFBundleVersion` 必须等于产物二进制文件最后修改时间的 `yyyyMMdd.HHmm` 值。
 21. **点击状态不得落盘（仅 UISwitch 类开关设置持久化）**：只允许将 `LabSettings.autoObservePosture`、`includeManualHint`、`unifiedTopNavigation`、`fullWidthTabBar`、`duoPortraitSplit`、`fullScreenSecondary`（`jgs.lab.settings.*`），`LabLogConfig.isEnabled`、`useNSLog`（`jgs.lab.log.*`），以及 D03 姿态监听开关（`jgs.lab.device.d03.observe`）写入 `UserDefaults`；`LabSettings.selectedTabIndex`、`LabSettings.lastSelectedPageID(forTabID:)`、`LabSettings.appearance` 与 `LabLogConfig.mode`/`level`/`lengthLimit`/`truncating` 必须仅保存在内存（当前会话生效），不得落盘，应用启动不得从 `UserDefaults` 恢复上次点击选中的 Tab/菜单行/分段或选项按钮，均回到默认初始值（第 1 个 Tab 即设备 Tab、设备 Tab 默认 D01、外观「跟随系统」、日志模式 `func`、级别 `debug`、长度限制 0、截断方式 `middle`）；启动时清理历史遗留的旧键 `jgs.lab.settings.appearance`、`jgs.lab.settings.selectedTabIndex`、`jgs.lab.state.lastPage.*`、`jgs.lab.log.mode`、`jgs.lab.log.level`、`jgs.lab.log.lengthLimit`、`jgs.lab.log.truncating`，避免旧版本残留恢复；报告历史/索引（`ReportStore`）、演示 UserDefaults/Keychain 数据与 B01/B02 演示键索引、Documents 导出报告保持原持久化，不受此限制。
+22. **完整性校验资源 Hash 记录**：`Tools/integrity_check_after_compile.sh` 必须位于资源打包与版本同步之后、Code Sign 之前；在 4 种引入方式下自动查找 `JGSourceBase.bundle/JGSIntegrityCheckRecordResourcesHash.sh`（`Frameworks/JGSourceBase.framework/JGSourceBase.bundle/` 或根目录 `JGSourceBase.bundle/`）并执行，在 `.app` 根目录生成非空 `JGSAppIntegrityCheckFile.json`；执行记录脚本时显式传入当前 `BUILT_PRODUCTS_DIR`/`PRODUCT_NAME`；不得删除嵌入式 framework 内已签名的脚本（仅删除 app 根目录 bundle 内脚本），保证构建产物 `codesign --verify --deep --strict` 通过；记录文件中 `Info.plist` 的版本/构建号须与产物一致。
 
 ### 8.5 测试要求
 
@@ -939,7 +946,7 @@ JGSBaseLabUITests/    # ADP 布局断言
 | --- | --- | --- |
 | 单元测试 `JGSBaseLabTests` | VerificationEngine、CaseRegistry（ID 唯一性、数量 67）、ReportExporter（JSON/Markdown 快照字段）、PageStateStore、LabSettings、LabLogConfig | 通过率 100%；纯逻辑用例（JSON、集合、Base64、AES 往返等）可脱离 UI 单测；`duoPortraitSplit`、`fullScreenSecondary` 默认值 `true` 与持久化/变更通知可单测；仅 UISwitch 类开关落盘，`selectedTabIndex`/`lastSelectedPageID`/`appearance` 与 `LabLogConfig.mode`/`level`/`lengthLimit`/`truncating` 不落盘、启动清理历史遗留旧键可单测 |
 | UI 自动化 `JGSBaseLabUITests` | ADP-01 ~ ADP-09 + 页面全量冒烟 + 新增行为扩展用例 | 在 iPhone、iPad、iPhone Duo 模拟器上断言几何、顶部通栏/左右分开切换、底部通栏/仅左列切换、非分屏与仅左列时次级页隐藏 TabBar、状态保持（仅会话内）、非开关点击状态重启不恢复（仅开关持久化）、滚动不收起；并覆盖 25 页打开、无原始 key 泄漏与验证中心一键运行导出。新增扩展用例：`testDuoPortraitSplitToggle`（Duo 展开竖屏：默认 50/50 分屏 → 关闭「iPhone Duo 竖屏左右分屏」后收为单栏：左列列表全宽、右列详情消失、TabBar 全宽且仅一级页可见；单栏点击 V04 push 全屏详情（全宽、标题「设置」、隐藏 TabBar）；在详情内重新开启开关 → 恢复 50/50 分屏与整屏 TabBar；竖屏内不依赖设备旋转）、`testDuoPortraitSplitDisabledLandscapeRotation`（接续关闭开关状态：旋转横屏仍 50/50 分屏、转回竖屏恢复单栏并还原开关；当环境不支持 `XCUIDevice` 旋转 Duo 内屏时以 `XCTSkip` 跳过横竖屏断言）与 `testRightPaneSecondaryPushAndLeftReset`（关闭「次级页全屏切换」后右列 push：`detail.<page>` 宽度 ≈ 窗口 50%、minX ≈ 窗口中线、左列列表仍可见；返回按钮 `nav.right.back.<tab>` 存在于通栏/右列独立导航栏，右列自身导航栏隐藏，点击后仅返回右列 Root；左列点击任意行后右列二级页消失并显示所选页 Root、返回按钮消失；外层 Tab 导航栈不变；仅左列模式下右列 push 不隐藏左列底部 TabBar；开关关→开时右列弹回 Root）与 `testNonSwitchClickStateNotPersistedAcrossRelaunch`（位于 `JGSBaseLabUITests/JGSAdaptiveLayoutUITests.swift`：先以 `-JGSBaseLabResetState` 启动清理磁盘状态并退出；不带该参数启动后切换 Tab（安全 Tab）、选中 S02、进入实验室 Tab 的 V04 修改外观分段（深色）、日志模式/级别/截断分段并关闭「iPhone Duo 竖屏左右分屏」开关；退出后再次不带参数启动，断言 TabBar 回到设备 Tab 且仅设备 Tab 选中、设备列表默认选中 D01 并展示 D01、安全 Tab 回到 S01（非 S02）、V04 外观/日志模式/级别/截断回到默认分段且非修改后分段、`v04.switch.duoPortraitSplit` 保持关闭（"0"）；用例结束清理标准 UserDefaults） |
-| 构建产物与版本配置验证 | `Config/AppVersion.xcconfig`、`Tools/update_version_xcconfig.sh`、`Tools/update_infoplist_version.sh`、构建产物 `Info.plist` | 验证单次构建产物 `Info.plist` 的 `CFBundleShortVersionString`、`CFBundleVersion` 与本次编译前脚本写入 `AppVersion.xcconfig` 的值一致（Version 为 JGSourceBase Tag / `JGSVersion`，Build 为 12 位 `yyyyMMddHHmm`），无需二次构建；无 Tag 时回退 `JGSVersion`、再回退当前值/`1.0.0` 的逻辑可验证；工程级与 Pods target 级配置分层正确、无硬编码版本覆盖 |
+| 构建产物与版本配置验证 | `Config/AppVersion.xcconfig`、`Tools/update_version_xcconfig.sh`、`Tools/update_infoplist_version.sh`、`JGSScripts/JGSModifyAfterCompile.sh`、`Tools/integrity_check_after_compile.sh`、构建产物 `Info.plist` 与 `JGSAppIntegrityCheckFile.json` | 验证单次构建产物 `Info.plist` 的 `CFBundleShortVersionString` 等于 `AppVersion.xcconfig` 的 `MARKETING_VERSION`（直接来自 `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`，不使用 Git；无值时依次回退当前值/`1.0.0`），`CFBundleVersion` 等于产物二进制文件最后修改时间 `yyyyMMdd.HHmm`，无需二次构建；工程级与 Pods target 级配置分层正确、无硬编码版本覆盖；`.app` 根目录生成 `JGSAppIntegrityCheckFile.json` 且记录内容中 `Info.plist` 版本/构建号与产物一致，构建产物签名有效；`Source` 模式删除根目录 bundle 脚本、`Framework`/`Pod`/`SPM` 模式保留 framework 内脚本且签名有效 |
 | 手工走查 | 适配矩阵（7.6）、可访问性、深色模式 | 按第 10 章验收清单逐项打勾并留 screenshot |
 | 真机 | 至少 1 台 iPhone、1 台 iPad；iPhone Duo 真机可用时补测 | 性能与安全键盘、完整性校验、RSA/AES 结果以真机为准 |
 
@@ -962,7 +969,7 @@ JGSBaseLabUITests/    # ADP 布局断言
 | 版权 | `© 2026 MeiJiGao` |
 | 支持 URL | 仓库 Issue 页（或项目主页） |
 | 隐私政策 URL | 独立静态页面（可从仓库 README 或 Pages 托管），说明不收集数据 |
-| 版本号 | Version 随 JGSourceBase 最新 Tag（当前 `1.4.7`），Build 为编译时间 `yyyyMMddHHmm`（由 `Config/AppVersion.xcconfig` + 编译前脚本注入，见 §8.1） |
+| 版本号 | Version 取 `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`（当前 `1.4.7`，经 `Config/AppVersion.xcconfig` 同步），Build 为构建产物二进制文件最后修改时间 `yyyyMMdd.HHmm`（见 §8.1） |
 
 ### 9.2 元数据草稿
 
@@ -974,7 +981,7 @@ JGSBaseLabUITests/    # ADP 布局断言
   4. 隐私：不收集任何数据，所有运算在本机完成。
   5. 开源说明：基于 MIT 协议的 JGSourceBase。
 - **关键词（100 字符内，逗号分隔）**：`JGSourceBase,JGS,开发者工具,设备信息,折叠屏,安全键盘,加解密,完整性校验,Keychain,JSON,调试工具`
-- **What's New（1.4.7）**：首个版本：覆盖 JGSourceBase 10 个子模块、67 项验证用例、验证报告导出、iPad 与 iPhone Duo 50/50 分屏适配；新增 iPhone Duo 竖屏左右分屏开关（可切换单栏/双屏）、分屏次级页「全屏切换 / 仅右列 push」开关与左列点击重置右列导航，应用 Version 随 JGSourceBase Tag 自动同步、Build 为编译时间。
+- **What's New（1.4.7）**：首个版本：覆盖 JGSourceBase 10 个子模块、67 项验证用例、验证报告导出、iPad 与 iPhone Duo 50/50 分屏适配；新增 iPhone Duo 竖屏左右分屏开关（可切换单栏/双屏）、分屏次级页「全屏切换 / 仅右列 push」开关与左列点击重置右列导航，应用 Version 随 JGSourceBase 版本自动同步、Build 为构建产物二进制文件最后修改时间。
 - **技术支持/审核备注**：见 9.5。
 
 ### 9.3 截图与预览
@@ -1038,7 +1045,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 ### 9.7 提审前检查清单
 
 - [ ] Release Archive（Xcode 27.2）无警告级错误；`IPHONEOS_DEPLOYMENT_TARGET = 15.0`
-- [ ] 构建产物版本号符合规则：`CFBundleShortVersionString` == JGSourceBase Tag（当前 `1.4.7`），`CFBundleVersion` 为 12 位 `yyyyMMddHHmm` 时间戳（编译后脚本同步，本次构建生效）
+- [ ] 构建产物版本号符合规则：`CFBundleShortVersionString` == `JGSourceBase.xcconfig` 的 `MARKETING_VERSION`（当前 `1.4.7`），`CFBundleVersion` 为构建产物二进制文件最后修改时间 `yyyyMMdd.HHmm`（编译后脚本同步，本次构建生效）
 - [ ] 真机与模拟器矩阵、深色模式、中英文走查通过（第 10 章）
 - [ ] 67 条用例在 iPad 与 iPhone 上全部运行，自动用例 100% 通过，UI 用例通过
 - [ ] 抓包确认应用无任何网络请求（除用户点击仓库链接打开浏览器）
@@ -1056,7 +1063,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
 
 | 阶段 | 交付物 | 完成定义（DoD） |
 | --- | --- | --- |
-| M0 工程骨架 | `JGSBaseLab` 工程 + Podfile + 资源（AppIcon、LaunchScreen、品牌色）+ `PrivacyInfo.xcprivacy` 初稿 + `Config/AppVersion.xcconfig` + `Tools/update_version_xcconfig.sh`（app target 第一个 Build Phase）+ `Tools/update_infoplist_version.sh`（app target 最后一个 Build Phase） | Xcode 27.2 编译通过；iOS 15 模拟器运行；`JGSourceBase` 可调用；构建产物 `CFBundleShortVersionString == JGSourceBase Tag`（当前 `1.4.7`）、`CFBundleVersion` 为 12 位 `yyyyMMddHHmm` 时间戳（编译后脚本同步，本次构建生效） |
+| M0 工程骨架 | `JGSBaseLab` 工程 + Podfile + 资源（AppIcon、LaunchScreen、品牌色）+ `PrivacyInfo.xcprivacy` 初稿 + `Config/AppVersion.xcconfig` + `Tools/update_version_xcconfig.sh`（app target 第一个 Build Phase，仅同步 `MARKETING_VERSION`）+ `Tools/update_infoplist_version.sh`（同步 Version 到 Info.plist）+ 调用 `JGSScripts/JGSModifyAfterCompile.sh`（同步 Build 为二进制文件最后修改时间）+ `Tools/integrity_check_after_compile.sh`（资源打包后记录资源 Hash） | Xcode 27.2 编译通过；iOS 15 模拟器运行；`JGSourceBase` 可调用；构建产物 `CFBundleShortVersionString == JGSourceBase.xcconfig 的 MARKETING_VERSION`（当前 `1.4.7`）、`CFBundleVersion` 为产物二进制文件最后修改时间 `yyyyMMdd.HHmm`（编译后脚本同步，本次构建生效） |
 | M1 设计系统与导航 | `JGSTheme`、通用组件、`JGSMainTabBarController`、`JGSAdaptiveTabController`、`JGSRightColumnNavigationController`、`JGSFeatureRegistry`、5 个 Tab 空列表页 | iPhone 单栏、iPad 50/50 分屏、顶部通栏/左右分开开关、底部通栏/仅左列开关、iPhone Duo 竖屏单栏/分屏开关（`duoPortraitSplit`，横屏恒分屏）、次级页全屏切换/仅右列 push 开关（`fullScreenSecondary`，含导航项镜像、`nav.right.back.<tab>`、左列点击重置 Root、关→开弹回 Root）与次级页隐藏规则全部达标；旋转/折叠切换状态正确；iPhone Duo 模拟器与 iPad 通过基础几何检查 |
 | M2 功能页面 | 设备 6 页、界面 4 页、安全 5 页、基础 5 页，共 20 个功能页 | 每页演示区可交互；关联验证区展示用例状态；第 5 章验收要点逐条满足 |
 | M3 验证中心 | 用例模型、`VerificationEngine`、67 条用例、报告导出、V01~V03 | 一键运行完成；自动用例 52 条通过率 100%（真机+iPad）；JSON/Markdown 导出可解析；历史记录与 20 份上限清理生效 |
@@ -1220,7 +1227,7 @@ JGSBase Lab 是开源 iOS 组件库 JGSourceBase（MIT 协议）的配套功能�
   "app": {
     "name": "JGSBase Lab",
     "version": "1.4.7",
-    "build": "202612172255",
+    "build": "20261226.0027",
     "bundleId": "com.meijigao.JGSourceBaseLab-Pod"
   },
   "library": {

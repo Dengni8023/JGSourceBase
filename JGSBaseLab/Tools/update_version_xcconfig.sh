@@ -4,11 +4,13 @@
 #  JGSBaseLab
 #
 #  Created by 梅继高 on 2026/12/17 23:07.
-#  Modified by 梅继高 on 2026/12/17 23:07.
+#  Modified by 梅继高 on 2026/12/26 00:24.
 #
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：编译前脚本，读取 JGSourceBase 最新 Tag/JGSVersion 作为 Version、系统年月日时分作为 Build，并同步写入 Config/AppVersion.xcconfig。
+#  功能说明：编译前脚本，读取 JGSourceBase.xcconfig 的 MARKETING_VERSION 作为应用 Version，
+#  同步写入 Config/AppVersion.xcconfig 的 MARKETING_VERSION；应用 Build（CFBundleVersion）
+#  由编译后脚本 JGSScripts/JGSModifyAfterCompile.sh 按构建产物二进制文件最后修改时间生成。
 #
 
 set -u
@@ -21,18 +23,10 @@ JGS_XCCONFIG="${REPO_DIR}/JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconf
 
 mkdir -p "${PROJECT_DIR}/Config"
 
-# 1) Version from JGSourceBase tag (or JGSVersion fallback)
+# 1) Version from JGSourceBase.xcconfig MARKETING_VERSION directly (no git; fallback: current value -> 1.0.0)
 VERSION=""
-if command -v git >/dev/null 2>&1; then
-    TAG="$(git -C "${REPO_DIR}" describe --tags --abbrev=0 --match '[0-9]*' 2>/dev/null || true)"
-    TAG="${TAG#v}"
-    if [ -n "${TAG}" ]; then
-        VERSION="${TAG}"
-    fi
-fi
-
-if [ -z "${VERSION}" ] && [ -f "${JGS_XCCONFIG}" ]; then
-    VERSION="$(sed -n 's/^[[:space:]]*JGSVersion[[:space:]]*=[[:space:]]*//p' "${JGS_XCCONFIG}" | head -n 1 | tr -d '[:space:]')"
+if [ -f "${JGS_XCCONFIG}" ]; then
+    VERSION="$(sed -n 's/^[[:space:]]*MARKETING_VERSION[[:space:]]*=[[:space:]]*//p' "${JGS_XCCONFIG}" | head -n 1 | tr -d '[:space:]')"
 fi
 
 if [ -z "${VERSION}" ] && [ -f "${CONFIG_FILE}" ]; then
@@ -42,9 +36,6 @@ fi
 if [ -z "${VERSION}" ]; then
     VERSION="1.0.0"
 fi
-
-# 2) Build from system local time: year month day hour minute
-BUILD="$(date '+%Y%m%d%H%M')"
 
 if [ ! -f "${CONFIG_FILE}" ]; then
     NOW="$(date '+%Y/%m/%d %H:%M')"
@@ -58,23 +49,18 @@ if [ ! -f "${CONFIG_FILE}" ]; then
 //
 //  Copyright © 2026 MeiJiGao. All rights reserved.
 //
-//  功能说明：应用 Version / Build 统一配置（工程级 base configuration），由编译前脚本 Tools/update_version_xcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase 最新 Git Tag（无 Tag 回退 JGSVersion），CURRENT_PROJECT_VERSION 取编译时系统时间 yyyyMMddHHmm。
+//  功能说明：应用 Version 配置（工程级 base configuration），由编译前脚本 Tools/update_version_xcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase.xcconfig 的 MARKETING_VERSION；应用 Build（CFBundleVersion）由编译后脚本 JGSScripts/JGSModifyAfterCompile.sh 按构建产物二进制文件最后修改时间生成。
 //
 
 MARKETING_VERSION = ${VERSION}
-CURRENT_PROJECT_VERSION = ${BUILD}
 EOF
 else
     sed -i '' "s/^MARKETING_VERSION[[:space:]]*=.*/MARKETING_VERSION = ${VERSION}/" "${CONFIG_FILE}"
-    sed -i '' "s/^CURRENT_PROJECT_VERSION[[:space:]]*=.*/CURRENT_PROJECT_VERSION = ${BUILD}/" "${CONFIG_FILE}"
 
     # 容错：若文件中缺少对应键则追加
     if ! grep -q '^MARKETING_VERSION[[:space:]]*=' "${CONFIG_FILE}"; then
         printf '\nMARKETING_VERSION = %s\n' "${VERSION}" >> "${CONFIG_FILE}"
     fi
-    if ! grep -q '^CURRENT_PROJECT_VERSION[[:space:]]*=' "${CONFIG_FILE}"; then
-        printf 'CURRENT_PROJECT_VERSION = %s\n' "${BUILD}" >> "${CONFIG_FILE}"
-    fi
 fi
 
-echo "[JGSBaseLab] Version=${VERSION} Build=${BUILD} -> ${CONFIG_FILE}"
+echo "[JGSBaseLab] Version=${VERSION} -> ${CONFIG_FILE}"

@@ -621,13 +621,15 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52317118E2B6D5F7304CD428 /* Build configuration list for PBXNativeTarget "JGSBaseLab" */;
 			buildPhases = (
-				909F2A61019E898AC3983AFD /* Sync Version & Build xcconfig */,
+				7D551F4C5D21B33F74D3DFF6 /* Sync Version xcconfig */,
 				61DB812DFDC326928173E422 /* Sources */,
 				8691C48D60C3ED9A96543A18 /* Resources */,
 				BEEE182FE35397E3F71EDC1E /* Frameworks */,
 				38EB52F57CAB6078507DB40F /* Copy Bundle Resources */,
 				A9D8C51BF9A527E4A900F404 /* Embed Frameworks */,
-				7E17A906C9DF546769C7D328 /* Sync Version & Build to Info.plist */,
+				4E60D9B0575F8E1791B6C6FD /* Sync Version to Info.plist */,
+				A331EE3B6CFA7F664A9FC67B /* Modify Build After Compile */,
+				15200D10A7320B2F9132D62E /* Record Integrity Resources Hash */,
 			);
 			buildRules = (
 			);
@@ -732,7 +734,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7E17A906C9DF546769C7D328 /* Sync Version & Build to Info.plist */ = {
+		15200D10A7320B2F9132D62E /* Record Integrity Resources Hash */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -742,7 +744,26 @@
 			);
 			inputPaths = (
 			);
-			name = "Sync Version & Build to Info.plist";
+			name = "Record Integrity Resources Hash";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Tools/integrity_check_after_compile.sh\"\n";
+		};
+		4E60D9B0575F8E1791B6C6FD /* Sync Version to Info.plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sync Version to Info.plist";
 			outputFileListPaths = (
 			);
 			outputPaths = (
@@ -751,7 +772,7 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${SRCROOT}/Tools/update_infoplist_version.sh\"\n";
 		};
-		909F2A61019E898AC3983AFD /* Sync Version & Build xcconfig */ = {
+		7D551F4C5D21B33F74D3DFF6 /* Sync Version xcconfig */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -761,7 +782,7 @@
 			);
 			inputPaths = (
 			);
-			name = "Sync Version & Build xcconfig";
+			name = "Sync Version xcconfig";
 			outputFileListPaths = (
 			);
 			outputPaths = (
@@ -769,6 +790,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${SRCROOT}/Tools/update_version_xcconfig.sh\"\n";
+		};
+		A331EE3B6CFA7F664A9FC67B /* Modify Build After Compile */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Modify Build After Compile";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"${SRCROOT}/../JGSScripts/JGSModifyAfterCompile.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

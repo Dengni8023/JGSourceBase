@@ -159,7 +159,7 @@
 
 #pragma mark - main
 /// 代码仓库本地存放路径地址
-static NSString * const JGSourceRepoLocationDirectory = @"/Users/meijigao/Desktop/Git•GitHub/Dengni8023/JGSourceBase";
+static NSString * const JGSourceRepoLocationDirectory = @"/Users/meijigao/Desktop/Git•GitHub/Dengni8023/JGSourceBase-ALL/JGSourceBase";
 + (void)sortPlistFiles {
     
     // Plist 文件整理

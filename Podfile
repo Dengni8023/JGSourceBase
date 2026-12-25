@@ -38,18 +38,6 @@ abstract_target "JGSBase" do
     project "JGSourceBase.xcodeproj"
   end
   
-  JGSPodsScriptBeforeCompile = <<-CMD
-
-  echo "****** 编译开始前，执行Podfile自定义脚本 ******"
-  
-  echo "执行自定义脚本修改源码 JGSourceBase.xcconfig"
-  chmod +x ${PROJECT_DIR}/../JGSScripts/JGSModifyConfigBeforeCompile.sh # sh执行权限
-  ${PROJECT_DIR}/../JGSScripts/JGSModifyConfigBeforeCompile.sh # 执行sh
-  
-  echo "****** 编译前Podfile自定义脚本执行完成 ******"
-  
-  CMD
-
   JGSPodsScriptAfterCompile = <<-CMD
   
   echo "****** 编译结束后，执行Podfile自定义脚本 ******"
@@ -76,12 +64,8 @@ abstract_target "JGSBase" do
     # 给主工程添加自定义脚本
     # 语法说明：https://blog.csdn.net/holdsky/article/details/87876221
 
-    # 编译前脚本
-    # 为保持Framework、bundle版本一致，JGSourceBase.bundle Target已执行脚本
-    # Framework Target不再重复执行
-    # script_phase :name => "JGSPodsScriptBeforeCompile", :script => JGSPodsScriptBeforeCompile, :execution_position => :before_compile
-
     # 编译后脚本
+    # 修改构建产物 Info.plist 的 CFBundleVersion 由工程内所有 Target 的 JGSModifyAfterCompile 脚本阶段执行
     script_phase :name => "JGSPodsScriptAfterCompile", :script => JGSPodsScriptAfterCompile, :execution_position => :after_compile
     
     # project

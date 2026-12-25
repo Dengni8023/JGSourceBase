@@ -446,7 +446,7 @@
 		D4D96C0D284F2EE800D8B0ED /* JGSBase+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "JGSBase+Private.h"; sourceTree = "<group>"; };
 		D4DEB22A28740A22000CFB67 /* JGSDemoIntegrityCheckAfterCompile.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = JGSDemoIntegrityCheckAfterCompile.sh; sourceTree = "<group>"; };
 		D4DEB22B28740A22000CFB67 /* JGSDemoModifyBuildAfterCompile.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = JGSDemoModifyBuildAfterCompile.sh; sourceTree = "<group>"; };
-		D4DEB22C28740A22000CFB67 /* JGSModifyConfigBeforeCompile.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = JGSModifyConfigBeforeCompile.sh; sourceTree = "<group>"; };
+		D4DEB22C28740A22000CFB67 /* JGSModifyAfterCompile.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = JGSModifyAfterCompile.sh; sourceTree = "<group>"; };
 		D4E651CF2CC6274300AFD4D1 /* JGSMeasurable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSMeasurable.swift; sourceTree = "<group>"; };
 		D4EBE9882850CCC00041E21B /* icon_29pt@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon_29pt@3x.png"; sourceTree = "<group>"; };
 		D4EBE9892850CCC00041E21B /* icon_29pt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = icon_29pt.png; sourceTree = "<group>"; };
@@ -750,7 +750,7 @@
 			children = (
 				D4DEB22A28740A22000CFB67 /* JGSDemoIntegrityCheckAfterCompile.sh */,
 				D4DEB22B28740A22000CFB67 /* JGSDemoModifyBuildAfterCompile.sh */,
-				D4DEB22C28740A22000CFB67 /* JGSModifyConfigBeforeCompile.sh */,
+				D4DEB22C28740A22000CFB67 /* JGSModifyAfterCompile.sh */,
 			);
 			path = JGSScripts;
 			sourceTree = "<group>";
@@ -1230,10 +1230,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = D403B1332850335200F4F304 /* Build configuration list for PBXNativeTarget "JGSourceBase.bundle" */;
 			buildPhases = (
-				D44F3843290BAD5A00654EE3 /* ShellScript */,
 				D403B12E2850335200F4F304 /* Sources */,
 				D403B12F2850335200F4F304 /* Frameworks */,
 				D403B1302850335200F4F304 /* Resources */,
+				D44F3843290BAD5A00654EE3 /* JGSModifyAfterCompile */,
 			);
 			buildRules = (
 			);
@@ -1254,6 +1254,7 @@
 				D4075ADC2863123300E4BFEA /* Resources */,
 				D43E59FD29EF8EF800EDF59F /* Embed Frameworks */,
 				C54659685BDC05FC692DB016 /* [CP] Embed Pods Frameworks */,
+				D4F4E0012C1A000100000002 /* JGSModifyAfterCompile */,
 				6749534C34B4E1FE0283E2BF /* [CP-User] JGSPodsScriptAfterCompile */,
 			);
 			buildRules = (
@@ -1290,6 +1291,7 @@
 				D4F3DA4022F0279D002EF0F0 /* Headers */,
 				D4F3DA4122F0279D002EF0F0 /* Sources */,
 				4B3EA7BF27729F175F83E047 /* Frameworks */,
+				D4F4E0012C1A000100000004 /* JGSModifyAfterCompile */,
 			);
 			buildRules = (
 			);
@@ -1473,22 +1475,62 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-JGSBase-JGSourceBaseDemo/Pods-JGSBase-JGSourceBaseDemo-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		D44F3843290BAD5A00654EE3 /* ShellScript */ = {
+		D44F3843290BAD5A00654EE3 /* JGSModifyAfterCompile */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
 			);
 			inputPaths = (
-				"${PROJECT_DIR}/JGSourceBase/JGSourceBase.xcconfig",
+			);
+			name = JGSModifyAfterCompile;
+			outputFileListPaths = (
 			);
 			outputPaths = (
-				"${PROJECT_DIR}/JGSourceBase.bundle/Info.plist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\n\necho \"执行自定义脚本修改源码 JGSourceBase.xcconfig\"\nchmod +x ${PROJECT_DIR}/JGSScripts/JGSModifyConfigBeforeCompile.sh # sh执行权限\n${PROJECT_DIR}/JGSScripts/JGSModifyConfigBeforeCompile.sh # 执行sh\n";
+			shellScript = "echo \"执行自定义脚本修改构建产物 Info.plist 的 CFBundleVersion\"\nchmod +x \"${PROJECT_DIR}/JGSScripts/JGSModifyAfterCompile.sh\" # sh执行权限\n\"${PROJECT_DIR}/JGSScripts/JGSModifyAfterCompile.sh\" # 执行sh\n";
+		};
+		D4F4E0012C1A000100000002 /* JGSModifyAfterCompile */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = JGSModifyAfterCompile;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "echo \"执行自定义脚本修改构建产物 Info.plist 的 CFBundleVersion\"\nchmod +x \"${PROJECT_DIR}/JGSScripts/JGSModifyAfterCompile.sh\" # sh执行权限\n\"${PROJECT_DIR}/JGSScripts/JGSModifyAfterCompile.sh\" # 执行sh\n";
+		};
+		D4F4E0012C1A000100000004 /* JGSModifyAfterCompile */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = JGSModifyAfterCompile;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "echo \"执行自定义脚本修改构建产物 Info.plist 的 CFBundleVersion\"\nchmod +x \"${PROJECT_DIR}/JGSScripts/JGSModifyAfterCompile.sh\" # sh执行权限\n\"${PROJECT_DIR}/JGSScripts/JGSModifyAfterCompile.sh\" # 执行sh\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1652,7 +1694,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = NO;
-				CURRENT_PROJECT_VERSION = "$(JGSBuild)";
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				ENABLE_BITCODE = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1661,7 +1703,6 @@
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2022 MeiJiGao. All rights reserved.";
 				INFOPLIST_KEY_NSPrincipalClass = "";
 				INSTALL_PATH = "";
-				MARKETING_VERSION = "$(JGSVersion)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBase.bundle;
 				PRODUCT_NAME = "$(PROJECT_NAME)";
 				SDKROOT = iphoneos;
@@ -1681,7 +1722,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = NO;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = "$(JGSBuild)";
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				ENABLE_BITCODE = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1690,7 +1731,6 @@
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2022 MeiJiGao. All rights reserved.";
 				INFOPLIST_KEY_NSPrincipalClass = "";
 				INSTALL_PATH = "";
-				MARKETING_VERSION = "$(JGSVersion)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBase.bundle;
 				PRODUCT_NAME = "$(PROJECT_NAME)";
 				SDKROOT = iphoneos;
@@ -1712,7 +1752,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "${JGSBuild}.${JGSLastCommitDate}.${JGSLastCommitID}";
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1731,7 +1771,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "$(JGSVersion)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBase.Framework;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1753,7 +1792,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "${JGSBuild}.${JGSLastCommitDate}.${JGSLastCommitID}";
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1772,7 +1811,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "$(JGSVersion)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGSourceBase.Framework;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1790,12 +1828,11 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "${JGSBuild}.${JGSLastCommitDate}.${JGSLastCommitID}";
+				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = "$(inherited)";
-				MARKETING_VERSION = "$(JGSVersion)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGCommandLine;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1809,12 +1846,11 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "${JGSBuild}.${JGSLastCommitDate}.${JGSLastCommitID}";
+				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = "$(inherited)";
-				MARKETING_VERSION = "$(JGSVersion)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.meijigao.JGCommandLine;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1823,6 +1859,7 @@
 		};
 		D4F3DA4B22F0279D002EF0F0 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D4B7DF362834EBF200BFAE79 /* JGSourceBase.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
@@ -1861,7 +1898,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -1889,6 +1926,7 @@
 		};
 		D4F3DA4C22F0279D002EF0F0 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D4B7DF362834EBF200BFAE79 /* JGSourceBase.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
@@ -1927,7 +1965,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -1955,7 +1993,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "$(JGSBuild)";
+				CURRENT_PROJECT_VERSION = 1;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				DYLIB_COMPATIBILITY_VERSION = 1;
@@ -1971,7 +2009,6 @@
 					"@loader_path/Frameworks",
 				);
 				MACH_O_TYPE = mh_dylib;
-				MARKETING_VERSION = "$(JGSVersion)";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu11 gnu++14";
 				OTHER_LDFLAGS = "$(inherited)";
@@ -1993,7 +2030,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = "$(JGSBuild)";
+				CURRENT_PROJECT_VERSION = 1;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = Z28L6TKG58;
 				DYLIB_COMPATIBILITY_VERSION = 1;
@@ -2009,7 +2046,6 @@
 					"@loader_path/Frameworks",
 				);
 				MACH_O_TYPE = mh_dylib;
-				MARKETING_VERSION = "$(JGSVersion)";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu11 gnu++14";
 				OTHER_LDFLAGS = "$(inherited)";

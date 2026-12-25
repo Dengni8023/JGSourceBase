@@ -1,7 +1,7 @@
 <!--
  * @Author: 梅继高
  * @Date: 2021-01-12 21:25:08
- * @LastEditTime: 2026-12-13 21:45:00
+ * @LastEditTime: 2026-12-26 00:52:53
  * @LastEditors: Dengni8023
  * @Description: README.md
  * @FilePath: /JGSourceBase/README.md
@@ -74,6 +74,8 @@ xcodebuild -workspace JGSourceBase.xcworkspace -scheme JGSourceBase \
 将 `-scheme` 改为 `JGSourceBaseDemo` 可验证示例工程；两个 `Xcode` 下 `framework` 与 `Demo` 源码均为 0 错误、0 新增弃用告警（第三方 `Pods` 自身告警除外）。
 
 > 说明：`ENABLE_USER_SCRIPT_SANDBOXING=NO` 用于规避受限环境下 `CocoaPods` 的 `Check Pods Manifest.lock` 脚本阶段 `sandbox-exec: Operation not permitted` 报错，与 `JGSourceBase.podspec` 中 `user_target_xcconfig` 默认配置一致。
+
+> 签名配置约束：脚本运行与构建验证过程不得修改工程中已手动配置的证书（`CODE_SIGN_IDENTITY`）、开发团队（`DEVELOPMENT_TEAM`）、描述文件（`PROVISIONING_PROFILE_SPECIFIER`）及授权文件（`CODE_SIGN_ENTITLEMENTS`）等签名相关设置，保持手动配置原样；验证构建仅执行普通 `xcodebuild` 构建，不重写签名字段。`use.sh` 通过 XcodeGen 重新生成工程时会以 `Dependencies/*.yml` 为准，执行前需确认脚本配置与当前手动签名配置一致，避免覆盖已手动修改的签名设置。
 
 ## 功能模块
 
@@ -193,6 +195,7 @@ pod 'JGSourceBase'
 2. XCFramework 已静态合入 `MBProgressHUD`、内嵌 `JGSourceBase.bundle`（`JGSiOSDeviceList.json.sec`、`JGSIntegrityCheckRecordResourcesHash.sh`、`PrivacyInfo.xcprivacy`、图片资源），使用方无需再声明 `MBProgressHUD` 依赖或额外拷贝资源
 3. `JGSourceBaseSDK/JGSourceBase.xcframework` 已纳入版本管理；如使用与已有产物不同的 `Xcode`（`Swift` 接口文件与编译器版本需匹配）或源码有变更，执行 `./JGSBaseLab/Tools/build_xcframework.sh` 重新生成，`use.sh` 会自动检测并按需重建
 4. `JGSourceBase.xcframework` 为动态 `Framework`，`pod` 会将其嵌入到 `YourApp.app/Frameworks/`，`JGSourceBase.bundle` 位于 framework 内部；`JGSBaseUtils` 的 `resourceBundle` / `pathInResourceBundle:` 已兼容该路径
+5. `JGSourceBase.podspec` 的 `spec.version` 优先取 `git describe --abbrev=0 --tags`，获取 Tag 失败时回退读取 `JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig` 的 `MARKETING_VERSION`
 
 ### 源码 / `Framework` 引入
 
@@ -217,7 +220,7 @@ DEVELOPER_DIR="/Applications/Xcode 26.1.app/Contents/Developer" \
 2. `MBProgressHUD` 以静态库 `-force_load` 合入，使用方无需再额外链接
 3. `JGSourceBase.bundle` 内嵌于 `JGSourceBase.framework` 内（`Pod` / `Framework` / `SPM` 产物结构一致），`JGSBaseUtils` 的 `resourceBundle` / `pathInResourceBundle:` 已兼容「Framework 内嵌 bundle」「主工程资源 bundle」「源码直接引入」等资源查找路径
 4. `Swift` 接口文件随构建所用 `Xcode` 的 `Swift` 编译器版本生成，低版本 `Xcode` 无法消费高版本 `Xcode` 生成的接口文件；请始终使用使用方工程所在 `Xcode` 构建 `XCFramework`（`use.sh` 已自动处理）
-5. `JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 记录 `XCODE`、`SDK` 与 `SOURCE_HASH`（`JGSourceBase` 目录全部文件的 `SHA-256`，按路径排序、忽略 `.DS_Store`，并归一化 `JGSourceBase.xcconfig` 中构建脚本自动写入的 `JGSLastCommitDate/Time/ID`）；`use.sh` 在 `Xcode` 版本或源码 Hash 变化时自动重建，单独查看 Hash 可执行 `build_xcframework.sh --source-hash`
+5. `JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 记录 `XCODE`、`SDK` 与 `SOURCE_HASH`（`JGSourceBase` 目录全部文件的 `SHA-256`，按路径排序、忽略 `.DS_Store`）；`use.sh` 在 `Xcode` 版本或源码 Hash 变化时自动重建，单独查看 Hash 可执行 `build_xcframework.sh --source-hash`
 
 ### `Swift Package Manager` 引入
 
@@ -341,6 +344,7 @@ xcodebuild -project JGSBaseLab/JGSBaseLab.xcodeproj -scheme JGSBaseLab \
 5. `JGSourceBaseSDK/JGSourceBase.xcframework` 由 `Tools/build_xcframework.sh` 生成并纳入版本管理（仅 `.build/` 等构建产物忽略），`use.sh` 的 `framework` / `pod` / `spm` 模式开始前均会比对 `JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 中记录的 `Xcode` 版本与 `SOURCE_HASH`（`JGSourceBase` 目录文件 Hash），缺失或任一不一致时自动重建
 6. 源码实时调试（`source` 模式，默认）：通过 `projectReferences` 跨工程引用 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target 与 `JGSourceBase.bundle` Target，并引用根 `Pods/Pods.xcodeproj` 提供 `MBProgressHUD`；修改 `JGSourceBase/` 源码后直接重新构建/运行 `JGSBaseLab` 即可生效，无需重建 `XCFramework`。前置条件：仓库根目录已执行 `pod install`（存在 `Pods/Pods.xcodeproj`）；构建产物位于 `JGSBaseLab/.build/source/`
 7. 模式专属图标与启动资源：各模式分别使用 `Assets.xcassets` 中的 `AppIcon-${type}.appiconset`、`LaunchLogo-${type}.imageset` 与 `Resources/LaunchScreen-${type}.storyboard`（`${type}` ∈ `Framework` / `Pod` / `SPM` / `Source`，与 `JGS_DEPENDENCY_MODE` 一致）；当前内容均复制自既有 `AppIcon` / `LaunchLogo`，后续可直接在对应 `appiconset` / `imageset` 内替换为各模式设计稿。构建配置通过 `ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon-$(JGS_DEPENDENCY_MODE)` 与 Info.plist `UILaunchStoryboardName=LaunchScreen-$(JGS_DEPENDENCY_MODE)` 自动选择
+8. 签名配置保护：脚本运行与构建验证（`use.sh`、`build_xcframework.sh`、`xcodebuild` 等）不得修改工程中已手动修改的证书、开发团队（`DEVELOPMENT_TEAM`）、描述文件（`PROVISIONING_PROFILE_SPECIFIER`）等签名配置；`use.sh` 重新生成工程前应确认 `Dependencies/*.yml` 中的签名配置与工程内手动配置一致，避免重新生成时覆盖
 
 > 受限环境排障：若 `xcodebuild` 解析本地 `Swift Package` 时报 `sandbox-exec: sandbox_apply: Operation not permitted`，可执行 `defaults write com.apple.dt.xcodebuild IDEPackageSupportDisableManifestSandbox -bool YES` 临时关闭 `xcodebuild` 的 `manifest` 沙箱（验证完成后可 `defaults delete com.apple.dt.xcodebuild IDEPackageSupportDisableManifestSandbox` 还原）。
 

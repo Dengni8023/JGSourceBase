@@ -28,21 +28,13 @@ REPO_DIR="$(cd "${LAB_DIR}/.." && pwd)"
 
 # 计算 JGSourceBase 目录全部文件的 SHA-256（路径 + 内容，按路径排序）：
 #   1. 忽略 .DS_Store；
-#   2. 归一化 JGSourceBase.xcconfig 中由 JGSModifyConfigBeforeCompile.sh 自动写入的提交时间/ID，
-#      避免仅构建时间变化导致 Hash 失效。
+#   2. 按路径排序后计算 JGSourceBase 目录全部文件内容的 SHA-256。
 source_hash() {
     (
         cd "${REPO_DIR}"
         find JGSourceBase -type f ! -name '.DS_Store' | LC_ALL=C sort | while IFS= read -r path; do
             printf 'FILE:%s\n' "${path}"
-            case "${path}" in
-                JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig)
-                    awk '!/^JGSLastCommit(Date|Time|ID)[[:space:]]*=/' "${path}"
-                    ;;
-                *)
-                    cat "${path}"
-                    ;;
-            esac
+            cat "${path}"
             printf '\n'
         done | shasum -a 256 | awk '{print $1}'
     )
