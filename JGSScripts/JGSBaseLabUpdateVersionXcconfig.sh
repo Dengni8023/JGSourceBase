@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-#  update_version_xcconfig.sh
+#  JGSBaseLabUpdateVersionXcconfig.sh
 #  JGSBaseLab
 #
 #  Created by 梅继高 on 2026/12/17 23:07.
@@ -16,8 +16,8 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-REPO_DIR="$(cd "${PROJECT_DIR}/.." && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+PROJECT_DIR="${REPO_DIR}/JGSBaseLab"
 CONFIG_FILE="${PROJECT_DIR}/Config/AppVersion.xcconfig"
 JGS_XCCONFIG="${REPO_DIR}/JGSourceBase/JGSourceBase.xcconfig/JGSourceBase.xcconfig"
 
@@ -49,7 +49,7 @@ if [ ! -f "${CONFIG_FILE}" ]; then
 //
 //  Copyright © 2026 MeiJiGao. All rights reserved.
 //
-//  功能说明：应用 Version 配置（工程级 base configuration），由编译前脚本 Tools/update_version_xcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase.xcconfig 的 MARKETING_VERSION；应用 Build（CFBundleVersion）由编译后脚本 JGSScripts/JGSModifyAfterCompile.sh 按构建产物二进制文件最后修改时间生成。
+//  功能说明：应用 Version 配置（工程级 base configuration），由编译前脚本 JGSScripts/JGSBaseLabUpdateVersionXcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase.xcconfig 的 MARKETING_VERSION；应用 Build（CFBundleVersion）由编译后脚本 JGSScripts/JGSModifyAfterCompile.sh 按构建产物二进制文件最后修改时间生成。
 //
 
 MARKETING_VERSION = ${VERSION}

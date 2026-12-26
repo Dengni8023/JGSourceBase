@@ -50,7 +50,7 @@ pod 'JGSourceBase'
 .package(path: "../JGSourceBase")
 ```
 
-`XCFramework` 由 `JGSBaseLab/Tools/build_xcframework.sh` 生成，已静态合入 `MBProgressHUD` 并内嵌 `JGSourceBase.bundle`，使用前需与消费工程使用同一 `Xcode` 构建。
+`XCFramework` 由 `JGSScripts/JGSBuildXCFramework.sh` 生成，已静态合入 `MBProgressHUD` 并内嵌 `JGSourceBase.bundle`，使用前需与消费工程使用同一 `Xcode` 构建。
 
 ## 折叠设备（`iPhone Duo`）适配
 

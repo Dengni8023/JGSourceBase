@@ -5,9 +5,13 @@
  # @LastEditTime: 2023-04-08 12:25:50
  # @LastEditors: 梅继高
  # @Description: 
- # @FilePath: /JGSourceBase/PodInstall.sh
+ # @FilePath: /JGSourceBase/JGSScripts/JGSPodInstall.sh
  # Copyright © 2022 MeiJiGao. All rights reserved.
 ### 
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+cd "${REPO_DIR}"
 
 WriteLogFile=false
 function installPodsInDir() {

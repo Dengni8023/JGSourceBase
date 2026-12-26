@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-#  integrity_check_after_compile.sh
+#  JGSBaseLabIntegrityCheckAfterCompile.sh
 #  JGSBaseLab
 #
 #  Created by 梅继高 on 2026/12/25.
@@ -12,7 +12,7 @@
 #  四种引入方式下 JGSourceBase.bundle 位置不同，脚本自动查找：
 #    Framework / Pod / SPM：JGSBaseLab.app/Frameworks/JGSourceBase.framework/JGSourceBase.bundle
 #    Source：JGSBaseLab.app/JGSourceBase.bundle
-#  要求：在版本与构建号同步脚本 update_infoplist_version.sh、JGSModifyAfterCompile.sh 之后执行（确保记录的是已同步 Version/Build 的 Info.plist），
+#  要求：在版本与构建号同步脚本 JGSScripts/JGSBaseLabUpdateInfoPlistVersion.sh、JGSScripts/JGSModifyAfterCompile.sh 之后执行（确保记录的是已同步 Version/Build 的 Info.plist），
 #        且在 Code Sign 之前执行（生成的记录文件随应用一起签名）。
 #
 

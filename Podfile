@@ -57,9 +57,9 @@ abstract_target "JGSBase" do
     project "JGSourceBase.xcodeproj"
   end
   
-  # JGSBaseLab 使用独立依赖配置（Framework / Pod / SPM 可切换）：
-  #   JGSBaseLab/Dependencies/<mode>.yml + pod/Podfile，切换入口 JGSBaseLab/Tools/use.sh
-  # 不再聚合到根 Podfile / 根 workspace，避免与其它模式互相影响。
+  # JGSBaseLab 引入方式由 JGSScripts/JGSBaseLabUse.sh 切换（Framework / Pod / SPM / Source）：
+  #   JGSBaseLab 工程已添加到根 JGSourceBase.xcworkspace 统一管理；
+  #   仅 pod 模式由脚本在本文件末尾追加 JGSBaseLab target 并执行 pod install，切换其它模式时自动移除。
 
 end
 

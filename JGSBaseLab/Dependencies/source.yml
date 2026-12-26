@@ -5,19 +5,17 @@
 #  Created by 梅继高 on 2026/12/25.
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：源码编译引入模式片段，跨工程引用仓库根目录 JGSourceBase.xcodeproj 的 JGSourceBase framework Target
-#  （与 JGSourceBaseDemo 一致，由源码实时编译），用于实时调试 JGSourceBase 源码修改；
-#  资源 Bundle 复用 JGSourceBase.bundle Target，MBProgressHUD 随 JGSourceBase Target 通过 Swift Package Manager 静态链接合入。
+#  功能说明：源码编译引入模式片段。不通过子工程（projectReferences）引用 JGSourceBase.xcodeproj，
+#  改为在 Link Binary With Libraries 中链接根 Workspace 下 JGSourceBase Target 的构建产物
+#  JGSourceBase.framework（源树为 BUILT_PRODUCTS_DIR，由 JGSScripts/JGSBaseLabUse.sh 生成工程后修正），
+#  资源 Bundle 复用 Workspace 下 JGSourceBase.bundle 构建产物（拷贝至 .app 根目录）；
+#  MBProgressHUD 随 JGSourceBase Target 通过 Swift Package Manager 静态链接合入。
 #
-
-projectReferences:
-  JGSourceBaseProject:
-    path: ../../JGSourceBase.xcodeproj
 
 targets:
   JGSBaseLab:
     dependencies:
-      - target: JGSourceBaseProject/JGSourceBase
+      - framework: JGSourceBase.framework
         embed: true
         codeSign: true
       - bundle: JGSourceBase.bundle

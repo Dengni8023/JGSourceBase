@@ -1,7 +1,7 @@
 #!/bin/sh
 #
-#  build_xcframework.sh
-#  JGSBaseLab
+#  JGSBuildXCFramework.sh
+#  JGSourceBase
 #
 #  Created by 梅继高 on 2026/12/23.
 #  Copyright © 2026 MeiJiGao. All rights reserved.
@@ -13,18 +13,19 @@
 #    3. 将 JGSourceBase.bundle 内嵌到 JGSourceBase.framework 根目录，配合 JGSBaseUtils.resourceBundle 查找；
 #    4. 产出 device（arm64）+ simulator（arm64/x86_64）双平台切片到 JGSourceBaseSDK/JGSourceBase.xcframework。
 #
-#  使用：JGSBaseLab/Tools/build_xcframework.sh
+#  使用：JGSScripts/JGSBuildXCFramework.sh
+#        或在 Xcode 选择 JGSourceBase.xcodeproj 的 BuildFramework Scheme（Aggregate Target）执行
 #  环境变量：
 #    DEVELOPER_DIR  指定 Xcode（默认当前 xcode-select，可设为 "/Applications/Xcode 26.1.app/Contents/Developer"）
 #
-#  调阅源码 Hash（不触发构建）：build_xcframework.sh --source-hash
+#  调阅源码 Hash（不触发构建）：JGSBuildXCFramework.sh --source-hash
 #
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-LAB_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-REPO_DIR="$(cd "${LAB_DIR}/.." && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+LAB_DIR="${REPO_DIR}/JGSBaseLab"
 
 # 计算 JGSourceBase 目录全部文件的 SHA-256（路径 + 内容，按路径排序）：
 #   1. 忽略 .DS_Store；
@@ -136,7 +137,7 @@ xcodebuild -create-xcframework \
     -framework "${SIM_FW}" \
     -output "${OUTPUT_DIR}" >/dev/null
 
-# 记录构建所用 Xcode 与源码 Hash，供 use.sh 判断是否需要重新构建（Swift 二进制模块不保证向旧编译器前向兼容；源码变更后产物需同步）
+# 记录构建所用 Xcode 与源码 Hash，供 JGSBaseLabUse.sh 判断是否需要重新构建（Swift 二进制模块不保证向旧编译器前向兼容；源码变更后产物需同步）
 XCODE_INFO="$(xcodebuild -version 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
 SDK_INFO="$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)"
 SOURCE_HASH="$(source_hash)"

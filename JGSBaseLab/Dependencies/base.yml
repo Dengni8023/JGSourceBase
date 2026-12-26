@@ -6,7 +6,7 @@
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
 #  功能说明：JGSBaseLab 公共工程描述，依赖引入差异由 Dependencies/<framework|pod|spm|source>.yml 提供，
-#  经 project.yml（由 Tools/use.sh 生成）include 合并后交给 XcodeGen。
+#  经 project.yml（由 JGSScripts/JGSBaseLabUse.sh 生成）include 合并后交给 XcodeGen。
 #  注意：XcodeGen 以当前文件所在目录解析相对路径。
 #
 
@@ -50,12 +50,12 @@ targets:
     preBuildScripts:
       - name: Sync Version xcconfig
         script: |
-          "${SRCROOT}/Tools/update_version_xcconfig.sh"
+          "${SRCROOT}/../JGSScripts/JGSBaseLabUpdateVersionXcconfig.sh"
         basedOnDependencyAnalysis: false
     postBuildScripts:
       - name: Sync Version to Info.plist
         script: |
-          "${SRCROOT}/Tools/update_infoplist_version.sh"
+          "${SRCROOT}/../JGSScripts/JGSBaseLabUpdateInfoPlistVersion.sh"
         basedOnDependencyAnalysis: false
       - name: Modify Build After Compile
         script: |
@@ -63,7 +63,7 @@ targets:
         basedOnDependencyAnalysis: false
       - name: Record Integrity Resources Hash
         script: |
-          "${SRCROOT}/Tools/integrity_check_after_compile.sh"
+          "${SRCROOT}/../JGSScripts/JGSBaseLabIntegrityCheckAfterCompile.sh"
         basedOnDependencyAnalysis: false
     settings:
       base:

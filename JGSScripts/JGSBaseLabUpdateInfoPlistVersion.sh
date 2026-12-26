@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-#  update_infoplist_version.sh
+#  JGSBaseLabUpdateInfoPlistVersion.sh
 #  JGSBaseLab
 #
 #  Created by 梅继高 on 2026/12/25 20:27.
@@ -8,7 +8,7 @@
 #
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：编译后脚本，读取 Config/AppVersion.xcconfig（由编译前脚本 update_version_xcconfig.sh 更新）中的
+#  功能说明：编译后脚本，读取 Config/AppVersion.xcconfig（由编译前脚本 JGSScripts/JGSBaseLabUpdateVersionXcconfig.sh 更新）中的
 #  MARKETING_VERSION，同步写入本次构建产物 Info.plist 的 CFBundleShortVersionString，使版本号在本次编译即生效；
 #  CFBundleVersion（Build）由后续 postBuild 阶段调用 JGSScripts/JGSModifyAfterCompile.sh 设置为构建产物二进制文件最后修改时间。
 #
@@ -16,7 +16,8 @@
 set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+PROJECT_DIR="${REPO_DIR}/JGSBaseLab"
 CONFIG_FILE="${PROJECT_DIR}/Config/AppVersion.xcconfig"
 
 if [ -z "${TARGET_BUILD_DIR:-}" ] || [ -z "${INFOPLIST_PATH:-}" ]; then

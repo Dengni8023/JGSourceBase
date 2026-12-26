@@ -5,7 +5,9 @@
 #  Created by 梅继高 on 2026/12/23.
 #  Copyright © 2026 MeiJiGao. All rights reserved.
 #
-#  功能说明：CocoaPods 引入模式片段。工程本身不声明依赖，由 Dependencies/pod/Podfile 在执行 pod install 时注入。
+#  功能说明：CocoaPods 引入模式片段。工程本身不声明依赖，由 JGSScripts/JGSBaseLabUse.sh 在仓库根目录 Podfile
+#  追加 JGSBaseLab target（project 指向 JGSBaseLab/JGSBaseLab.xcodeproj，pod 'JGSourceBase', :path => '.'），
+#  再在仓库根目录执行 pod install 注入依赖，统一经根 JGSourceBase.xcworkspace 管理。
 #
 
 targets:

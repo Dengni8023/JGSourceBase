@@ -7,7 +7,7 @@
 //
 //  Copyright © 2026 MeiJiGao. All rights reserved.
 //
-//  功能说明：应用 Version / Build 统一配置（工程级 base configuration），由编译前脚本 Tools/update_version_xcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase.xcconfig 的 MARKETING_VERSION
+//  功能说明：应用 Version / Build 统一配置（工程级 base configuration），由编译前脚本 JGSScripts/JGSBaseLabUpdateVersionXcconfig.sh 自动更新：MARKETING_VERSION 取 JGSourceBase.xcconfig 的 MARKETING_VERSION
 //
 
 MARKETING_VERSION = 1.4.7

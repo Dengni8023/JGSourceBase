@@ -1,4 +1,4 @@
-# 由 Tools/use.sh 生成（当前引入方式：source），请勿手动修改。
+# 由 JGSScripts/JGSBaseLabUse.sh 生成（当前引入方式：source），请勿手动修改。
 # 公共配置见 Dependencies/base.yml，当前模式片段见 Dependencies/source.yml。
 include:
   - Dependencies/base.yml

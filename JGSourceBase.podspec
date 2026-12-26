@@ -8,7 +8,7 @@
 #
 #  功能说明：JGSourceBase 二进制 Pod 配置，通过 vendored_frameworks 引入预编译 JGSourceBaseSDK/JGSourceBase.xcframework
 #  （与 Package.swift 的 binaryTarget 指向同一产物），不再提供 subspec / 源码 Pod。
-#  XCFramework 由 JGSBaseLab/Tools/build_xcframework.sh 生成：静态合入 MBProgressHUD、内嵌 JGSourceBase.bundle、
+#  XCFramework 由 JGSScripts/JGSBuildXCFramework.sh 生成（或根工程 BuildFramework Scheme）：静态合入 MBProgressHUD、内嵌 JGSourceBase.bundle、
 #  BUILD_LIBRARY_FOR_DISTRIBUTION=YES；需使用与消费工程相同的 Xcode 构建（Swift 接口文件版本与编译器匹配）。
 #
 
@@ -89,7 +89,7 @@ Pod::Spec.new do |spec|
   spec.vendored_frameworks = "JGSourceBaseSDK/JGSourceBase.xcframework"
 
   # XCFramework 产物位于 JGSourceBaseSDK/ 并纳入版本管理（tag 源码已包含）：
-  #   - 本地使用前可执行 ./JGSBaseLab/Tools/build_xcframework.sh 生成/重建（use.sh pod 会自动构建）
+  #   - 本地使用前可执行 ./JGSScripts/JGSBuildXCFramework.sh 生成/重建（JGSBaseLabUse.sh 会自动构建；也可在 Xcode 执行 BuildFramework Scheme）
   #   - 远程发布对应 tag 时需包含 JGSourceBaseSDK/JGSourceBase.xcframework
 
   # ――― Project Settings ――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― #
