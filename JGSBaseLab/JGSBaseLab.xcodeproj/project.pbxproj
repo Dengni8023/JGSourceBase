@@ -39,7 +39,6 @@
 		55CBDE93273B19CD9E1D2394 /* B04DemoCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5590D0745BAEA40D07E8C43 /* B04DemoCatalog.swift */; };
 		55E8A352E9A10E9F4F00425E /* JGSAdaptiveTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7AC28B4FEBE1674128E5506 /* JGSAdaptiveTabController.swift */; };
 		5DBCCD6BB1E08427DAC381C6 /* LabComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 961FF55A073D72511F7FD5F1 /* LabComponents.swift */; };
-		632170EA29346068B8AFDCBF /* MBProgressHUD.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5EF73CB0605989DB695CD346 /* MBProgressHUD.framework */; };
 		6544E58F218ACBC87CF2D729 /* D06ReachabilityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769D545979656EB40E4022F7 /* D06ReachabilityViewController.swift */; };
 		690C85DF09DB8B331BEEB224 /* D04WindowSafeAreaViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE445FB1DBCA6A1025CEE4AC /* D04WindowSafeAreaViewController.swift */; };
 		6B0491B6FDB5A39AA0A809A8 /* JGSFeaturePageFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9574E5680D8973A07E58A7 /* JGSFeaturePageFactory.swift */; };
@@ -66,7 +65,6 @@
 		A167DF64CCB857B920D045C4 /* ReportExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0630427703E405A5A7515100 /* ReportExporter.swift */; };
 		A2FAD5B1D8AD1CAD85F1066D /* JGSFeatureListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 132D7BD53FA7D0908CDEEBA3 /* JGSFeatureListViewController.swift */; };
 		AD69DD9A371B4AE346CFFCC5 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E97FCC1F8E059F43FA5D454 /* L10n.swift */; };
-		AF4BA7C836AA5C7152E94C4E /* MBProgressHUD.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5EF73CB0605989DB695CD346 /* MBProgressHUD.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		B0719220E607F39BA737D8E2 /* U04ColorImageLabViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5A92412D80F55F7DF240AD /* U04ColorImageLabViewController.swift */; };
 		B37BE7F2A85A26359CFBF842 /* FoundationSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2684040F2BF45276ABF67A01 /* FoundationSupport.swift */; };
 		B9942C832E8CF97C178349BD /* D05EnvironmentCheckViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E402EA4BBC3B02C02FA048 /* D05EnvironmentCheckViewController.swift */; };
@@ -102,13 +100,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		01DB1523C6509B04B44727A5 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 579ABCA791963439CB3C6A16 /* JGSourceBasePods */;
-			proxyType = 1;
-			remoteGlobalIDString = 82B0A41D3031FF27D78E17B0A9A46FB0;
-			remoteInfo = MBProgressHUD;
-		};
 		20C6583F42E8A81750374EE2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1802DDDC641240F64F2FE472 /* Project object */;
@@ -122,13 +113,6 @@
 			proxyType = 2;
 			remoteGlobalIDString = D4F3DA4522F0279D002EF0F0;
 			remoteInfo = JGSourceBase;
-		};
-		C5BE837A2AF24D173B5DA5C1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 579ABCA791963439CB3C6A16 /* JGSourceBasePods */;
-			proxyType = 2;
-			remoteGlobalIDString = 8B8FAB0D627B17EDE1366984278705D9;
-			remoteInfo = MBProgressHUD;
 		};
 		CAA122642C3E59AE5052B073 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -158,7 +142,6 @@
 			dstSubfolderSpec = 10;
 			files = (
 				FA61075AE7886DBCF5F3413C /* JGSourceBase.framework in Embed Frameworks */,
-				AF4BA7C836AA5C7152E94C4E /* MBProgressHUD.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -201,7 +184,6 @@
 		53D94B436FFD42BC4E48A10E /* JGSComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JGSComponents.swift; sourceTree = "<group>"; };
 		556D5A3ECC9C8F920D37160F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Device.strings; sourceTree = "<group>"; };
 		5798EC8EB1D6297745DA7BCA /* U02AlertLabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = U02AlertLabViewController.swift; sourceTree = "<group>"; };
-		579ABCA791963439CB3C6A16 /* JGSourceBasePods */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = JGSourceBasePods; path = ../Pods/Pods.xcodeproj; sourceTree = "<group>"; };
 		59B0C4A8402584F510BF3B7C /* V02CaseDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V02CaseDetailViewController.swift; sourceTree = "<group>"; };
 		5A3AF7413A063AF57EFB4A4F /* V03ReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V03ReportViewController.swift; sourceTree = "<group>"; };
 		5A888B6B28FFCC10C6EC004C /* FoundationComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationComponents.swift; sourceTree = "<group>"; };
@@ -274,7 +256,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				31788A4EFC217C6D5A0D7F7F /* JGSourceBase.framework in Frameworks */,
-				632170EA29346068B8AFDCBF /* MBProgressHUD.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -335,7 +316,6 @@
 		0F8600D96912F3CF0986AE09 /* Projects */ = {
 			isa = PBXGroup;
 			children = (
-				579ABCA791963439CB3C6A16 /* JGSourceBasePods */,
 				42A508F5E98F49FD90A27E41 /* JGSourceBaseProject */,
 			);
 			name = Projects;
@@ -440,14 +420,6 @@
 				1DE28773EB38971C52A76903 /* SecurityCases.swift */,
 			);
 			path = Cases;
-			sourceTree = "<group>";
-		};
-		5F64235501C5CF2D669A01D2 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				5EF73CB0605989DB695CD346 /* MBProgressHUD.framework */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 		5F9AFA575A8009892F93CAF3 /* Security */ = {
@@ -635,7 +607,6 @@
 			);
 			dependencies = (
 				FAA47AE22732E1B50CE741F8 /* PBXTargetDependency */,
-				67F3B72EDE0EF0295EF616BD /* PBXTargetDependency */,
 			);
 			name = JGSBaseLab;
 			packageProductDependencies = (
@@ -677,10 +648,6 @@
 			projectDirPath = "";
 			projectReferences = (
 				{
-					ProductGroup = 5F64235501C5CF2D669A01D2 /* Products */;
-					ProjectRef = 579ABCA791963439CB3C6A16 /* JGSourceBasePods */;
-				},
-				{
 					ProductGroup = D9C1D45D70032C85BAFE48EE /* Products */;
 					ProjectRef = 42A508F5E98F49FD90A27E41 /* JGSourceBaseProject */;
 				},
@@ -699,13 +666,6 @@
 			fileType = wrapper.framework;
 			path = JGSourceBase.framework;
 			remoteRef = C5BD7A176F0DE330118025D6 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		5EF73CB0605989DB695CD346 /* MBProgressHUD.framework */ = {
-			isa = PBXReferenceProxy;
-			fileType = wrapper.framework;
-			path = MBProgressHUD.framework;
-			remoteRef = C5BE837A2AF24D173B5DA5C1 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
 /* End PBXReferenceProxy section */
@@ -904,11 +864,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		67F3B72EDE0EF0295EF616BD /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = MBProgressHUD;
-			targetProxy = 01DB1523C6509B04B44727A5 /* PBXContainerItemProxy */;
-		};
 		9B730937136AA94DDE356CE8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 72703932F59A961CD73BBEF0 /* JGSBaseLab */;

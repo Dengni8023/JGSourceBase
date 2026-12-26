@@ -1,0 +1,15 @@
+{
+  "originHash" : "08d61d60ee551945a2f26fc1392d30df3ed69ce3ca83c7a23b2369ebad010fc9",
+  "pins" : [
+    {
+      "identity" : "mbprogresshud",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jdg/MBProgressHUD.git",
+      "state" : {
+        "revision" : "409c52f0496d3a5d0b0659a69d8d625951f9b4d3",
+        "version" : "1.2.1"
+      }
+    }
+  ],
+  "version" : 3
+}

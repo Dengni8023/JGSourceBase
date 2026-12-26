@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		59867B27DF3DFF7986CFA8E2 /* Pods_JGSBase_JGSourceBaseDemo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9C70E3950572E7D1BB3ACDD1 /* Pods_JGSBase_JGSourceBaseDemo.framework */; };
-		B62322A4AFEA61DB451AB92A /* Pods_JGSBase_JGSourceBase.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0AF1BC84BA468BAF5CFD16D4 /* Pods_JGSBase_JGSourceBase.framework */; };
 		D40139362BB452A6007BB1F2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D40139352BB43D51007BB1F2 /* PrivacyInfo.xcprivacy */; };
 		D403B1392850344D00F4F304 /* JGSIntegrityCheckRecordResourcesHash.sh in Resources */ = {isa = PBXBuildFile; fileRef = D4C3ED99282B800C00C5C1F8 /* JGSIntegrityCheckRecordResourcesHash.sh */; };
 		D4075AE22863123300E4BFEA /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = D4075AE12863123300E4BFEA /* AppDelegate.m */; };
@@ -88,6 +87,7 @@
 		D4830D0F29F8F0D200B42377 /* JGSBuildInBasicType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4830D0E29F8F0D200B42377 /* JGSBuildInBasicType.swift */; };
 		D4830D1129F8F0DD00B42377 /* JGSBuildInBridgeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4830D1029F8F0DD00B42377 /* JGSBuildInBridgeType.swift */; };
 		D4830D1329F91CD500B42377 /* JGSJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4830D1229F91CD500B42377 /* JGSJSON.swift */; };
+		D4A6B1C42F0F1A0100A1B2C5 /* MBProgressHUD in Frameworks */ = {isa = PBXBuildFile; productRef = D4A6B1C32F0F1A0100A1B2C4 /* MBProgressHUD */; };
 		D4B0A1C22E3000000000A001 /* JGSDemoAdaptiveRootViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B002 /* JGSDemoAdaptiveRootViewController.m */; };
 		D4B0A1C22E3000000000A002 /* JGSDemoSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B004 /* JGSDemoSplitViewController.m */; };
 		D4B0A1C22E3000000000A003 /* JGSDemoDetailViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D4B0A1C22E3000000000B006 /* JGSDemoDetailViewController.m */; };
@@ -150,6 +150,9 @@
 		D4D698012806E0F900CE1F9F /* UIImage+JGSBase.m in Sources */ = {isa = PBXBuildFile; fileRef = D4D697AA2806E0F900CE1F9F /* UIImage+JGSBase.m */; };
 		D4D698022806E0F900CE1F9F /* JGSCategory+UIImage.h in Headers */ = {isa = PBXBuildFile; fileRef = D4D697AB2806E0F900CE1F9F /* JGSCategory+UIImage.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D4D698032806E0F900CE1F9F /* UIImage+JGSBase.h in Headers */ = {isa = PBXBuildFile; fileRef = D4D697AC2806E0F900CE1F9F /* UIImage+JGSBase.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		D4A6D0112F0F200100A1B2D5 /* JGSCategory+UIImageView.h in Headers */ = {isa = PBXBuildFile; fileRef = D4A6D0012F0F200100A1B2D1 /* JGSCategory+UIImageView.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		D4A6D0122F0F200100A1B2D6 /* UIImageView+JGSBase.h in Headers */ = {isa = PBXBuildFile; fileRef = D4A6D0022F0F200100A1B2D2 /* UIImageView+JGSBase.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		D4A6D0132F0F200100A1B2D7 /* UIImageView+JGSBase.m in Sources */ = {isa = PBXBuildFile; fileRef = D4A6D0032F0F200100A1B2D3 /* UIImageView+JGSBase.m */; };
 		D4D698042806E0F900CE1F9F /* NSDictionary+JGSBase.h in Headers */ = {isa = PBXBuildFile; fileRef = D4D697AE2806E0F900CE1F9F /* NSDictionary+JGSBase.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D4D698052806E0F900CE1F9F /* NSDictionary+JGSBase.m in Sources */ = {isa = PBXBuildFile; fileRef = D4D697AF2806E0F900CE1F9F /* NSDictionary+JGSBase.m */; };
 		D4D698062806E0F900CE1F9F /* JGSCategory+NSDictionary.h in Headers */ = {isa = PBXBuildFile; fileRef = D4D697B02806E0F900CE1F9F /* JGSCategory+NSDictionary.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -223,9 +226,6 @@
 
 /* Begin PBXFileReference section */
 		02E3D4D91AD940B3E013614E /* Pods-JGSBase-JGSourceBaseDemo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JGSBase-JGSourceBaseDemo.debug.xcconfig"; path = "Target Support Files/Pods-JGSBase-JGSourceBaseDemo/Pods-JGSBase-JGSourceBaseDemo.debug.xcconfig"; sourceTree = "<group>"; };
-		0AF1BC84BA468BAF5CFD16D4 /* Pods_JGSBase_JGSourceBase.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_JGSBase_JGSourceBase.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		2FC616F3137645F9C2752BA6 /* Pods-JGSBase-JGSourceBase.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JGSBase-JGSourceBase.debug.xcconfig"; path = "Target Support Files/Pods-JGSBase-JGSourceBase/Pods-JGSBase-JGSourceBase.debug.xcconfig"; sourceTree = "<group>"; };
-		44F47704EE52548EB1D2C86A /* Pods-JGSBase-JGSourceBase.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JGSBase-JGSourceBase.release.xcconfig"; path = "Target Support Files/Pods-JGSBase-JGSourceBase/Pods-JGSBase-JGSourceBase.release.xcconfig"; sourceTree = "<group>"; };
 		4AEB5C4410B3DA7C0E2E65A8 /* Pods-JGSBase-JGSourceBaseDemo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JGSBase-JGSourceBaseDemo.release.xcconfig"; path = "Target Support Files/Pods-JGSBase-JGSourceBaseDemo/Pods-JGSBase-JGSourceBaseDemo.release.xcconfig"; sourceTree = "<group>"; };
 		9C70E3950572E7D1BB3ACDD1 /* Pods_JGSBase_JGSourceBaseDemo.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_JGSBase_JGSourceBaseDemo.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D40139352BB43D51007BB1F2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -408,6 +408,9 @@
 		D4D697AA2806E0F900CE1F9F /* UIImage+JGSBase.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UIImage+JGSBase.m"; sourceTree = "<group>"; };
 		D4D697AB2806E0F900CE1F9F /* JGSCategory+UIImage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "JGSCategory+UIImage.h"; sourceTree = "<group>"; };
 		D4D697AC2806E0F900CE1F9F /* UIImage+JGSBase.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIImage+JGSBase.h"; sourceTree = "<group>"; };
+		D4A6D0012F0F200100A1B2D1 /* JGSCategory+UIImageView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "JGSCategory+UIImageView.h"; sourceTree = "<group>"; };
+		D4A6D0022F0F200100A1B2D2 /* UIImageView+JGSBase.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIImageView+JGSBase.h"; sourceTree = "<group>"; };
+		D4A6D0032F0F200100A1B2D3 /* UIImageView+JGSBase.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UIImageView+JGSBase.m"; sourceTree = "<group>"; };
 		D4D697AE2806E0F900CE1F9F /* NSDictionary+JGSBase.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSDictionary+JGSBase.h"; sourceTree = "<group>"; };
 		D4D697AF2806E0F900CE1F9F /* NSDictionary+JGSBase.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSDictionary+JGSBase.m"; sourceTree = "<group>"; };
 		D4D697B02806E0F900CE1F9F /* JGSCategory+NSDictionary.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "JGSCategory+NSDictionary.h"; sourceTree = "<group>"; };
@@ -465,7 +468,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B62322A4AFEA61DB451AB92A /* Pods_JGSBase_JGSourceBase.framework in Frameworks */,
+				D4A6B1C42F0F1A0100A1B2C5 /* MBProgressHUD in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -498,8 +501,6 @@
 		78C41E8D2B02C0871B492760 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				2FC616F3137645F9C2752BA6 /* Pods-JGSBase-JGSourceBase.debug.xcconfig */,
-				44F47704EE52548EB1D2C86A /* Pods-JGSBase-JGSourceBase.release.xcconfig */,
 				02E3D4D91AD940B3E013614E /* Pods-JGSBase-JGSourceBaseDemo.debug.xcconfig */,
 				4AEB5C4410B3DA7C0E2E65A8 /* Pods-JGSBase-JGSourceBaseDemo.release.xcconfig */,
 			);
@@ -509,7 +510,6 @@
 		8F5566C1186FFED2CCE63677 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				0AF1BC84BA468BAF5CFD16D4 /* Pods_JGSBase_JGSourceBase.framework */,
 				9C70E3950572E7D1BB3ACDD1 /* Pods_JGSBase_JGSourceBaseDemo.framework */,
 			);
 			name = Frameworks;
@@ -971,6 +971,7 @@
 				D4D697B22806E0F900CE1F9F /* UIApplication */,
 				D4D697B62806E0F900CE1F9F /* UIColor */,
 				D4D697A92806E0F900CE1F9F /* UIImage */,
+				D4A6D0042F0F200100A1B2D4 /* UIImageView */,
 			);
 			path = JGSCategory;
 			sourceTree = "<group>";
@@ -984,6 +985,16 @@
 				D44498B029E038AB00BC6D9C /* UIImage+JGSBase.swift */,
 			);
 			path = UIImage;
+			sourceTree = "<group>";
+		};
+		D4A6D0042F0F200100A1B2D4 /* UIImageView */ = {
+			isa = PBXGroup;
+			children = (
+				D4A6D0012F0F200100A1B2D1 /* JGSCategory+UIImageView.h */,
+				D4A6D0022F0F200100A1B2D2 /* UIImageView+JGSBase.h */,
+				D4A6D0032F0F200100A1B2D3 /* UIImageView+JGSBase.m */,
+			);
+			path = UIImageView;
 			sourceTree = "<group>";
 		};
 		D4D697AD2806E0F900CE1F9F /* NSDictionary */ = {
@@ -1167,6 +1178,7 @@
 				D4D697F92806E0F900CE1F9F /* JGSNumberKeyboard.h in Headers */,
 				D4D6981A2806E0F900CE1F9F /* NSObject+JGSBase.h in Headers */,
 				D4D698022806E0F900CE1F9F /* JGSCategory+UIImage.h in Headers */,
+				D4A6D0112F0F200100A1B2D5 /* JGSCategory+UIImageView.h in Headers */,
 				D4D6980E2806E0F900CE1F9F /* UIAlertController+JGSBase.h in Headers */,
 				D4D698162806E0F900CE1F9F /* JGSCategory+NSString.h in Headers */,
 				D4D6980F2806E0F900CE1F9F /* JGSCategory+UIAlertController.h in Headers */,
@@ -1192,6 +1204,7 @@
 				D4D697EC2806E0F900CE1F9F /* JGSWeakStrong.h in Headers */,
 				D4D697E22806E0F900CE1F9F /* JGSDevice.h in Headers */,
 				D4D698032806E0F900CE1F9F /* UIImage+JGSBase.h in Headers */,
+				D4A6D0122F0F200100A1B2D6 /* UIImageView+JGSBase.h in Headers */,
 				D45E3181288A880D001D4119 /* NSArray+JGSBase.h in Headers */,
 				D4D697ED2806E0F900CE1F9F /* JGSLogger.h in Headers */,
 				D4D698002806E0F900CE1F9F /* JGSBaseKeyboard.h in Headers */,
@@ -1270,7 +1283,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = D4F3DA4D22F0279D002EF0F0 /* Build configuration list for PBXNativeTarget "JGSourceBase" */;
 			buildPhases = (
-				3D5321CBEE5F6BE248A8EA91 /* [CP] Check Pods Manifest.lock */,
 				D4F3DA4022F0279D002EF0F0 /* Headers */,
 				D4F3DA4122F0279D002EF0F0 /* Sources */,
 				4B3EA7BF27729F175F83E047 /* Frameworks */,
@@ -1285,6 +1297,9 @@
 				D4B41BF52ECC4D8700E37ADF /* Dispatch */,
 			);
 			name = JGSourceBase;
+			packageProductDependencies = (
+				D4A6B1C32F0F1A0100A1B2C4 /* MBProgressHUD */,
+			);
 			productName = JGSourceBase;
 			productReference = D4F3DA4522F0279D002EF0F0 /* JGSourceBase.framework */;
 			productType = "com.apple.product-type.framework";
@@ -1328,6 +1343,9 @@
 			);
 			mainGroup = D4F3DA3B22F0279D002EF0F0;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D4A6B1C22F0F1A0100A1B2C3 /* XCRemoteSwiftPackageReference "MBProgressHUD" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D4F3DA4622F0279D002EF0F0 /* Products */;
 			projectDirPath = "";
@@ -1384,24 +1402,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		3D5321CBEE5F6BE248A8EA91 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-JGSBase-JGSourceBase-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 		4001C6BE16E3CF5D6204E03A /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -1632,6 +1632,7 @@
 				D4E651D02CC6274300AFD4D1 /* JGSMeasurable.swift in Sources */,
 				D46D0BB829D1EF8000509B02 /* Data+JGSBase.swift in Sources */,
 				D4D698012806E0F900CE1F9F /* UIImage+JGSBase.m in Sources */,
+				D4A6D0132F0F200100A1B2D7 /* UIImageView+JGSBase.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2088,6 +2089,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D4A6B1C22F0F1A0100A1B2C3 /* XCRemoteSwiftPackageReference "MBProgressHUD" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jdg/MBProgressHUD.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 1.2.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D4A6B1C32F0F1A0100A1B2C4 /* MBProgressHUD */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D4A6B1C22F0F1A0100A1B2C3 /* XCRemoteSwiftPackageReference "MBProgressHUD" */;
+			productName = MBProgressHUD;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D4F3DA3C22F0279D002EF0F0 /* Project object */;
 }

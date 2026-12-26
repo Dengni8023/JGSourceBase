@@ -28,16 +28,6 @@ platform :ios, 15.0
 
 abstract_target "JGSBase" do
   
-  # JGSHUD
-  pod 'MBProgressHUD'
-  
-  # JGSourceBase
-  target "JGSourceBase" do
-    
-    # project
-    project "JGSourceBase.xcodeproj"
-  end
-  
   JGSPodsScriptAfterCompile = <<-CMD
   
   echo "****** 编译结束后，执行Podfile自定义脚本 ******"
@@ -55,8 +45,6 @@ abstract_target "JGSBase" do
     
     # pod 'SwiftyJSON'
     pod 'IQKeyboardManager', '~> 6.5.18' #  https://github.com/hackiftekhar/IQKeyboardManager.git
-    
-    pod 'SDWebImage', '~> 5.19.1' # https://github.com/SDWebImage/SDWebImage
     
     # 给主工程添加自定义脚本
     # 语法说明：https://blog.csdn.net/holdsky/article/details/87876221

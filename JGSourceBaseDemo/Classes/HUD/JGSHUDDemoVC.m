@@ -7,7 +7,6 @@
 //
 
 #import "JGSHUDDemoVC.h"
-#import <SDWebImage/SDWebImage.h>
 @import JGSourceBase;
 
 @interface JGSHUDDemoVC ()
@@ -186,7 +185,8 @@
                                           @"LoadingWithoutAlpha-1.gif"][show % 6];
                     show = show >= 6 ? 0 : show;
                     NSData *gifData = [[NSData alloc] initWithContentsOfFile:[[NSBundle mainBundle] pathForResource:gifName ofType:nil]];
-                    UIImageView *gifImgView = [[UIImageView alloc] initWithImage:[UIImage sd_imageWithData:gifData]];
+                    UIImageView *gifImgView = [[UIImageView alloc] init];
+                    [gifImgView jg_setImageWithData:gifData];
                     gifImgView.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.28];
                     
                     NSLayoutConstraint *width = [NSLayoutConstraint constraintWithItem:gifImgView attribute:NSLayoutAttributeWidth relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.f constant:120];

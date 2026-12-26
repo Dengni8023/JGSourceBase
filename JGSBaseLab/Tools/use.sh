@@ -101,10 +101,6 @@ case "${MODE}" in
         echo "[use] 构建：xcodebuild -workspace \"${LAB_DIR}/.build/pod/JGSBaseLab.xcworkspace\" -scheme JGSBaseLab -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Duo' -derivedDataPath \"${LAB_DIR}/.build/pod/DerivedData\" build"
         ;;
     source)
-        if [ ! -d "${REPO_DIR}/Pods/Pods.xcodeproj" ]; then
-            echo "[use] 未找到根目录 Pods/Pods.xcodeproj，请先在仓库根目录执行 pod install（源码模式依赖根工程 Pods 中的 MBProgressHUD）" >&2
-            exit 1
-        fi
         write_project_yml
         generate_project
         echo "[use] 当前为 Source 模式：JGSourceBase.xcodeproj / JGSourceBase Target（源码实时编译，修改源码后直接重新运行即可生效）"

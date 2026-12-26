@@ -17,7 +17,7 @@ import JGSourceBase
 ///
 /// `JGSLoadingHUD` / `JGSToast` are both backed by `MBProgressHUD`, which is inserted as a
 /// subview of the target view (key window or a custom `inView`). The probe resolves the
-/// `MBProgressHUD` class by name at runtime so it does not need to import the pod directly.
+/// `MBProgressHUD` class by name at runtime so it does not need to import the MBProgressHUD module directly.
 enum U01HUDLabProbe {
 
     /// Resolved at runtime so the probe does not need to import the MBProgressHUD module.

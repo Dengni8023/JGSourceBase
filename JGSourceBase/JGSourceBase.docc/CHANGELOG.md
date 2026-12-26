@@ -33,10 +33,11 @@
 
 #### 工程 / 示例 / 分发
 
-12. **`XCFramework` 构建与 SPM 支持**：新增 `Package.swift`（`binaryTarget(path: "JGSourceBaseSDK/JGSourceBase.xcframework")`）与 `JGSBaseLab/Tools/build_xcframework.sh`；产出 `ios-arm64` + `ios-arm64_x86_64-simulator` 双切片，静态 `-force_load` 合入 `MBProgressHUD`、内嵌 `JGSourceBase.bundle`、开启 `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`；`JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 记录构建 `Xcode`、`SDK` 与 `JGSourceBase` 目录文件 `SOURCE_HASH`，`use.sh` 在 `Xcode` 或源码 Hash 变化时自动重建
+12. **`XCFramework` 构建与 SPM 支持**：新增 `Package.swift`（`binaryTarget(path: "JGSourceBaseSDK/JGSourceBase.xcframework")`）与 `JGSBaseLab/Tools/build_xcframework.sh`；产出 `ios-arm64` + `ios-arm64_x86_64-simulator` 双切片，`MBProgressHUD` 通过 `Swift Package Manager` 引入（`JGSourceBase.xcodeproj` 远程包 + `Package.resolved` 锁定 `1.4.0`）并静态链接合入、内嵌 `JGSourceBase.bundle`、开启 `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`；`JGSourceBaseSDK/JGSourceBase.xcframework.buildinfo` 记录构建 `Xcode`、`SDK` 与 `JGSourceBase` 目录文件 `SOURCE_HASH`，`use.sh` 在 `Xcode` 或源码 Hash 变化时自动重建
 13. **`JGSourceBase.podspec` 二进制化**：仅保留 `vendored_frameworks` 引用 `JGSourceBaseSDK/JGSourceBase.xcframework`，移除全部 `subspec`、`source_files`、`resource_bundles`、`script_phase` 与 `MBProgressHUD` 依赖，仅保留 `ENABLE_USER_SCRIPT_SANDBOXING=NO`
 14. **`JGSBaseLab` 多功能验证工程**：支持 `framework` / `pod` / `spm` / `source` 四种引入方式（默认 `source`，统一入口 `JGSBaseLab/Tools/use.sh [mode]`），业务代码统一 `import JGSourceBase`；`Dependencies/{base,framework,pod,spm,source}.yml` 拆分工程配置，各模式产物隔离于 `JGSBaseLab/.build/<mode>/`，根 `Podfile` / `JGSourceBase.xcworkspace` 不再包含 `JGSBaseLab`；各模式使用独立 `Bundle ID`、`AppIcon-${type}`、`LaunchLogo-${type}`、`LaunchScreen-${type}.storyboard`，关于页（V05）新增「引入方式」只读展示
 15. **`JGSourceBaseDemo` 自适应布局**：新增 `Classes/Split/` 左右分屏方案，折叠态、展开态竖屏与普通直板机使用单栏 UI，展开态横屏使用 `UISplitViewController`；新增分屏导航栏样式开关（顶部通栏 / 左右分别展示，`NSUserDefaults` 持久化）；适配 `UIScene` 生命周期与新 `UIWindowScene` 几何变化回调；单栏导航栏贴顶处理解决折叠设备外屏悬浮状态栏区域露底问题，分屏仅在铰链完全展开时启用，避免外屏横屏误入分屏
+16. **`UIImageView` 未知格式图片加载**：`JGSCategory` 新增 `UIImageView+JGSBase`（`jg_setImageWithData:` / `jg_setImageWithURL:`，支持占位图与完成回调）：自动识别 `GIF` 逐帧播放动画，普通图片静态展示；基于系统 `ImageIO` 按需解码帧（缓存上限 `16MB`）与 `CADisplayLink` 驱动，视图移出窗口自动暂停、回到窗口自动恢复；`URL` 支持 `file` / `http` / `https` 异步加载并自动取消旧请求；`JGSourceBaseDemo` 的 `HUD` `GIF` 示例改用该接口，移除 Demo 内 `JGSGIFImageView` 与 `SDWebImage` 依赖
 
 ### V1.4.6 - 2026.03.18
 

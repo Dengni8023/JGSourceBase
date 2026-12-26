@@ -7,7 +7,7 @@
 `JGSourceBase` 将 `iOS` 开发中反复出现的通用能力收敛为一套模块，以预编译 `XCFramework` 形态分发（`CocoaPods` `vendored_frameworks` / `Swift Package Manager` `binaryTarget` 引用 `JGSourceBaseSDK/JGSourceBase.xcframework`，不提供 `subspec`）：
 
 - 基础能力：宏定义、日志、文件工具、窗口与屏幕安全取值
-- 系统类分类：`NSString`、`NSDictionary`、`NSData`、`UIColor`、`UIImage`、`UIApplication` 等
+- 系统类分类：`NSString`、`NSDictionary`、`NSData`、`UIColor`、`UIImage`、`UIImageView`（`Data` / `URL` 图片加载，`GIF` 自动播放动画）、`UIApplication` 等
 - 数据存储：`Keychain`、`UserDefaults`
 - 设备信息：型号映射、安全区、越狱检测、折叠设备（`iPhone Duo`）姿态与铰链
 - 加解密：`AES`、`RSA`、`SHA256`、`Base64`

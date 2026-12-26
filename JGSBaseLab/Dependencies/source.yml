@@ -7,22 +7,17 @@
 #
 #  功能说明：源码编译引入模式片段，跨工程引用仓库根目录 JGSourceBase.xcodeproj 的 JGSourceBase framework Target
 #  （与 JGSourceBaseDemo 一致，由源码实时编译），用于实时调试 JGSourceBase 源码修改；
-#  资源 Bundle 复用 JGSourceBase.bundle Target，MBProgressHUD 复用根 Pods 工程（需先在仓库根目录执行 pod install）。
+#  资源 Bundle 复用 JGSourceBase.bundle Target，MBProgressHUD 随 JGSourceBase Target 通过 Swift Package Manager 静态链接合入。
 #
 
 projectReferences:
   JGSourceBaseProject:
     path: ../../JGSourceBase.xcodeproj
-  JGSourceBasePods:
-    path: ../../Pods/Pods.xcodeproj
 
 targets:
   JGSBaseLab:
     dependencies:
       - target: JGSourceBaseProject/JGSourceBase
-        embed: true
-        codeSign: true
-      - target: JGSourceBasePods/MBProgressHUD
         embed: true
         codeSign: true
       - bundle: JGSourceBase.bundle

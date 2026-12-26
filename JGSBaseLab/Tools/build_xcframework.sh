@@ -9,7 +9,7 @@
 #  功能说明：构建可独立分发的 JGSourceBase.xcframework，供 Framework 直接嵌入与 Swift Package Manager（binaryTarget）使用。
 #  构建内容：
 #    1. 复用 JGSourceBase.xcodeproj 的 JGSourceBase（动态 framework）与 JGSourceBase.bundle（资源）Target；
-#    2. 将 Pods 中的 MBProgressHUD 静态编译并合入 JGSourceBase.framework，避免消费端额外引入第三方依赖；
+#    2. 工程通过 Swift Package Manager 引入 MBProgressHUD 并静态链接合入 JGSourceBase.framework，避免消费端额外引入第三方依赖；
 #    3. 将 JGSourceBase.bundle 内嵌到 JGSourceBase.framework 根目录，配合 JGSBaseUtils.resourceBundle 查找；
 #    4. 产出 device（arm64）+ simulator（arm64/x86_64）双平台切片到 JGSourceBaseSDK/JGSourceBase.xcframework。
 #
@@ -47,100 +47,22 @@ fi
 
 OUTPUT_DIR="${REPO_DIR}/JGSourceBaseSDK/JGSourceBase.xcframework"
 WORK_DIR="${LAB_DIR}/.build/xcframework"
-MB_HUD_SRC_DIR="${REPO_DIR}/Pods/MBProgressHUD"
 XCODEPROJECT="${REPO_DIR}/JGSourceBase.xcodeproj"
 SCHEME="JGSourceBase"
 CONFIGURATION="Release"
-IOS_MIN_VERSION="15.0"
 
 log() {
     echo "[build_xcframework] $*"
 }
 
-if [ ! -f "${MB_HUD_SRC_DIR}/MBProgressHUD.h" ] || [ ! -f "${MB_HUD_SRC_DIR}/MBProgressHUD.m" ]; then
-    echo "[build_xcframework] 未找到 Pods/MBProgressHUD 源码，请先在仓库根目录执行 pod install" >&2
-    exit 1
-fi
-
 mkdir -p "${WORK_DIR}"
 rm -rf "${WORK_DIR}"/*
-
-INCLUDE_DIR="${WORK_DIR}/include"
-mkdir -p "${INCLUDE_DIR}/MBProgressHUD"
-cp "${MB_HUD_SRC_DIR}/MBProgressHUD.h" "${INCLUDE_DIR}/MBProgressHUD/MBProgressHUD.h"
-
-# 静态编译 MBProgressHUD（按平台合并架构）
-compile_and_link_static() {
-    platform_sdk="$1"
-    platform_min_flag="$2"
-    output_lib="$3"
-    shift 3
-
-    sdk_path="$(xcrun --sdk "${platform_sdk}" --show-sdk-path)"
-    object_files=""
-    for arch in "$@"; do
-        obj_file="${WORK_DIR}/MBProgressHUD-${platform_sdk}-${arch}.o"
-        log "编译 MBProgressHUD (${platform_sdk}/${arch})"
-        xcrun --sdk "${platform_sdk}" clang \
-            -arch "${arch}" \
-            "-m${platform_min_flag}-version-min=${IOS_MIN_VERSION}" \
-            -isysroot "${sdk_path}" \
-            -fobjc-arc -fmodules \
-            -Wno-deprecated-declarations \
-            -I "${MB_HUD_SRC_DIR}" \
-            -c "${MB_HUD_SRC_DIR}/MBProgressHUD.m" \
-            -o "${obj_file}"
-        object_files="${object_files} ${obj_file}"
-    done
-
-    # shellcheck disable=SC2086
-    xcrun libtool -static -o "${output_lib}" ${object_files}
-}
-
-DEVICE_LIB="${WORK_DIR}/libMBProgressHUD-device.a"
-SIM_LIB="${WORK_DIR}/libMBProgressHUD-simulator.a"
-compile_and_link_static "iphoneos" "iphoneos" "${DEVICE_LIB}" arm64
-compile_and_link_static "iphonesimulator" "ios-simulator" "${SIM_LIB}" arm64 x86_64
-
-# Pods 集成时工程 Link Binary With Libraries 会引用 CocoaPods 生成的空壳聚合 framework
-# （Pods_JGSBase_JGSourceBase.framework，仅含 dummy 符号）。独立构建 XCFramework 时不依赖 Pods 工程，
-# 这里生成同名空壳 framework 满足链接阶段，实际 MBProgressHUD 通过静态库 -force_load 合入。
-create_pods_stub_framework() {
-    stub_dir="$1"
-    platform_sdk="$2"
-    shift 2
-    touch "${WORK_DIR}/pods_stub.c"
-    fw_dir="${stub_dir}/Pods_JGSBase_JGSourceBase.framework"
-    mkdir -p "${fw_dir}"
-    objects=""
-    sdk_path="$(xcrun --sdk "${platform_sdk}" --show-sdk-path)"
-    for arch in "$@"; do
-        dylib="${fw_dir}/Pods_JGSBase_JGSourceBase-${arch}"
-        xcrun --sdk "${platform_sdk}" clang \
-            -dynamiclib -arch "${arch}" \
-            -m${platform_min_flag_for_stub}-version-min=${IOS_MIN_VERSION} \
-            -isysroot "${sdk_path}" \
-            -install_name "@rpath/Pods_JGSBase_JGSourceBase.framework/Pods_JGSBase_JGSourceBase" \
-            -o "${dylib}" "${WORK_DIR}/pods_stub.c"
-        objects="${objects} ${dylib}"
-    done
-    # shellcheck disable=SC2086
-    lipo -create ${objects} -output "${fw_dir}/Pods_JGSBase_JGSourceBase"
-    # shellcheck disable=SC2086
-    rm -f ${objects}
-}
-platform_min_flag_for_stub="iphoneos"
-create_pods_stub_framework "${WORK_DIR}/stub-device" "iphoneos" arm64
-platform_min_flag_for_stub="ios-simulator"
-create_pods_stub_framework "${WORK_DIR}/stub-simulator" "iphonesimulator" arm64 x86_64
 
 build_framework() {
     platform_sdk="$1"
     destination="$2"
     archs="$3"
-    static_lib="$4"
-    derived_data="$5"
-    framework_search_path="$6"
+    derived_data="$4"
 
     mkdir -p "${derived_data}"
     log "构建 ${SCHEME} (${platform_sdk}, ${archs})"
@@ -158,9 +80,6 @@ build_framework() {
         CODE_SIGN_IDENTITY="" \
         ENABLE_USER_SCRIPT_SANDBOXING=NO \
         BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
-        HEADER_SEARCH_PATHS="${INCLUDE_DIR}" \
-        FRAMEWORK_SEARCH_PATHS="${framework_search_path}" \
-        OTHER_LDFLAGS="-ObjC -Wl,-dead_strip_dylibs -force_load ${static_lib}" \
         build > "${derived_data}/build.log" 2>&1 || {
             echo "[build_xcframework] 构建失败（${platform_sdk}），日志：${derived_data}/build.log" >&2
             tail -n 40 "${derived_data}/build.log" >&2
@@ -170,8 +89,8 @@ build_framework() {
 
 DEVICE_DD="${WORK_DIR}/DerivedData-device"
 SIM_DD="${WORK_DIR}/DerivedData-simulator"
-build_framework "iphoneos" "generic/platform=iOS" "arm64" "${DEVICE_LIB}" "${DEVICE_DD}" "${WORK_DIR}/stub-device"
-build_framework "iphonesimulator" "generic/platform=iOS Simulator" "arm64 x86_64" "${SIM_LIB}" "${SIM_DD}" "${WORK_DIR}/stub-simulator"
+build_framework "iphoneos" "generic/platform=iOS" "arm64" "${DEVICE_DD}"
+build_framework "iphonesimulator" "generic/platform=iOS Simulator" "arm64 x86_64" "${SIM_DD}"
 
 DEVICE_FW="${DEVICE_DD}/Build/Products/${CONFIGURATION}-iphoneos/JGSourceBase.framework"
 DEVICE_BUNDLE="${DEVICE_DD}/Build/Products/${CONFIGURATION}-iphoneos/JGSourceBase.bundle"

@@ -102,4 +102,11 @@
 #import "JGSCategory+UIImage.h"
 #endif
 
+// UIImageView
+#if __has_include(<JGSourceBase/JGSCategory+UIImageView.h>)
+#import <JGSourceBase/JGSCategory+UIImageView.h>
+#elif __has_include("JGSCategory+UIImageView.h")
+#import "JGSCategory+UIImageView.h"
+#endif
+
 #endif /* JGSCategory_h */

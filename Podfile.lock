@@ -1,26 +1,16 @@
 PODS:
   - IQKeyboardManager (6.5.18)
-  - MBProgressHUD (1.2.0)
-  - SDWebImage (5.19.1):
-    - SDWebImage/Core (= 5.19.1)
-  - SDWebImage/Core (5.19.1)
 
 DEPENDENCIES:
   - IQKeyboardManager (~> 6.5.18)
-  - MBProgressHUD
-  - SDWebImage (~> 5.19.1)
 
 SPEC REPOS:
   https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git:
     - IQKeyboardManager
-    - MBProgressHUD
-    - SDWebImage
 
 SPEC CHECKSUMS:
   IQKeyboardManager: 67f92bb29b650c094c40bd11c0545b47bdd25c5b
-  MBProgressHUD: 3ee5efcc380f6a79a7cc9b363dd669c5e1ae7406
-  SDWebImage: 40b0b4053e36c660a764958bff99eed16610acbb
 
-PODFILE CHECKSUM: 4674ed778d93453ac0c72559e298d7c619a49cc4
+PODFILE CHECKSUM: fa0af32a9011b8d00b95bdb3132d304fc6b14ad1
 
 COCOAPODS: 1.16.2

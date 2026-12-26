@@ -92,7 +92,7 @@
 
 1. 只使用公开 API；不得使用私有 API、动态代码下发、Jailbreak 绕过逻辑。
 2. 不请求任何系统敏感权限（无相机、麦克风、定位、通讯录、相册、通知、ATT）；不读取 IDFA/IDFV 用于追踪。
-3. 除 `JGSourceBase`（含传递依赖 `MBProgressHUD`）外，不引入其他第三方 Pod。
+3. 除 `JGSourceBase`（其内部静态合入 `MBProgressHUD`，根 `JGSourceBase.xcodeproj` 通过 `Swift Package Manager` 引入 `MBProgressHUD`）外，不引入其他第三方依赖。
 4. 所有窗口、屏幕、方向、安全区取值使用 `JGSKeyWindow()`、`JGSWindowSize()`、`JGSDisplayScale()`、`JGSInterfaceOrientation()`、`JGSDevice.safeAreaInsets`，禁止 `UIScreen.mainScreen`、`UIApplication.keyWindow`、`statusBarOrientation`。
 5. 设备信息、安全区、键盘尺寸不做单例缓存，姿态/尺寸变化后实时取值。
 6. 禁止在 UI 线程做文件 Hash、大文件加解密等耗时操作。
@@ -776,7 +776,7 @@ struct VerificationResult: Codable {
   - `framework`：嵌入 `JGSourceBaseSDK/JGSourceBase.xcframework`（`Tools/build_xcframework.sh` 生成，`device` + `simulator` 双切片、静态合入 `MBProgressHUD`、内嵌 `JGSourceBase.bundle`，`BUILD_LIBRARY_FOR_DISTRIBUTION=YES`）
   - `pod`：CocoaPods 本地 Pod（`Dependencies/pod/Podfile`，`:path` 指向仓库根目录；`JGSourceBase.podspec` 仅以 `vendored_frameworks` 引用 `JGSourceBaseSDK/JGSourceBase.xcframework`，不再提供 `subspec` / 源码 Pod），产物在 `JGSBaseLab/.build/pod/`
   - `spm`：本地 Swift Package（仓库根 `Package.swift`，`binaryTarget` 指向 `JGSourceBaseSDK/JGSourceBase.xcframework`）
-  - `source`：源码实时编译（`Dependencies/source.yml` 通过 XcodeGen `projectReferences` 跨工程引用 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target 与 `JGSourceBase.bundle` Target，并引用根 `Pods/Pods.xcodeproj` 提供 `MBProgressHUD`；与 `JGSourceBaseDemo` 的源码依赖方式一致，修改 `JGSourceBase/` 源码后直接重新构建即可生效，产物在 `JGSBaseLab/.build/source/`；前置条件：根目录已执行 `pod install`）
+  - `source`：源码实时编译（`Dependencies/source.yml` 通过 XcodeGen `projectReferences` 跨工程引用 `JGSourceBase.xcodeproj` 的 `JGSourceBase` Target 与 `JGSourceBase.bundle` Target，`MBProgressHUD` 随 `JGSourceBase` Target 经 `Swift Package Manager` 引入并静态链接合入；与 `JGSourceBaseDemo` 的源码依赖方式一致，修改 `JGSourceBase/` 源码后直接重新构建即可生效，产物在 `JGSBaseLab/.build/source/`，无需执行 `pod install`）
   - 工程由 XcodeGen 生成：`Dependencies/base.yml` 为公共配置，`Dependencies/{framework,pod,spm,source}.yml` 仅声明依赖，`project.yml` 由 `use.sh` 生成 `include` 内容（默认模式 `source`，仓库内提交的工程即 `source` 模式）；各模式使用独立资源命名 `AppIcon-${type}` / `LaunchLogo-${type}` / `LaunchScreen-${type}.storyboard`（`${type}` 为 `Framework` / `Pod` / `SPM` / `Source`，当前内容均复制自既有 `AppIcon` / `LaunchLogo`，后续按模式替换设计稿）；各模式使用独立 `DerivedData`（`JGSBaseLab/.build/<mode>/`），根 `Podfile` / 根 `JGSourceBase.xcworkspace` 不再包含 `JGSBaseLab`
   - `JGSourceBaseSDK/JGSourceBase.xcframework` 按消费者所用 `Xcode` 构建（`buildinfo` 记录 `Xcode` 版本与 `SOURCE_HASH`「`JGSourceBase` 目录文件 `SHA-256`」，`use.sh` 自动检测重建），`JGSourceBaseSDK/` 纳入版本管理（含 `JGSourceBase.xcframework` 与 `buildinfo`），`.build/` 不纳入版本管理
   - `JGS_DEPENDENCY_MODE` 构建设置写入 `Info.plist` 的 `JGS_DependencyMode`，用于 `Bundle ID` 后缀与关于页（V05）「引入方式」只读展示
